@@ -1,9 +1,12 @@
+# User stories
+Our user stories follow the scheme:
+As a student I want to \<Capability\>, so that I can \<Result\>.
 
-User Story for Alice:
-User Story for Ben:
-User Story for Chris:
+In the tabels we determined the Impact a feature would make on the average user, and also the Implementation Compexity of the feature.
+To expressly link our User Hypotheses to the User Stories we grouped the stories to our personas defined earlier, while also including a table containing the stories all of our personas would want.
+Some user stories can form groups, because they have a similar backend and even though their complete implementation one-by-one would be highly complex, together they should not be all high complexity, since implementing one makes the rest trivial. We tried to account for this by lowering their complexity.
 
-As a student I want to ..., so that I can...
+Common User Stories:
 | ID | Capability| Result | Priority/Impact | Implementation Compexity |
 |:--:| ------- | ------- | :-----: | ------: |
 | 1  | Add subject | Track my progress in that subject | High | Medium |
@@ -16,21 +19,52 @@ As a student I want to ..., so that I can...
 | 8  | Access information about my progress for a class | Plan for future exams | High | Medium |
 | 9  | Look up statistics of my performance | Estimate future results | High | High |
 | 10 | View automatic estimates | See if I am on the right track | High | High |
-| 11 | Mark a subject as completed | Completion progress | High | Low |
 | 12 | Filter subjects based on semester | Search up past results | Medium | Medium |
 | 13 | Filter subjects based on completion | Filter out unnecessary information | Medium | Medium |
-| 14 | See a graph showing my progress for a subject | Have a more intuitive display of results | Medium | High |
-| 15 | Use neptun to import classes | Automate class creation | Medium | High |
 | 16 | Temporarily hide subject | I can better control my classes | Low | Low |
-| 17 | See if I am failing in any classes | Avoid failing the classes | Low | Medium |
+
+User Story for Alice:
+| ID | Capability| Result | Priority/Impact | Implementation Compexity |
+|:--:| ------- | ------- | :-----: | ------: |
+| 11 | Mark a subject as completed | Completion progress | High | Low |
 | 18 | Look up previous semester results | Have easy access to data if required | Low | Low |
 | 19 | Download data | Access my progress offline | Low | Medium |
+| 23 | Add future subjects | Plan ahead | Low | Medium |
+| 26 | Give manual prediction to exam results | Get an estimate of my performance in a class | Medium | Medium |
+
+User Story for Ben:
+| ID | Capability| Result | Priority/Impact | Implementation Compexity |
+|:--:| ------- | ------- | :-----: | ------: |
+| 14 | See a graph showing my progress for a subject | Have a more intuitive display of results | Medium | High |
 | 20 | Share template for a class | Help my classmates | Low | High |
 | 21 | Add my classmates as contacts | Compare our results | Low | High |
 | 22 | Send messages to contacts in a given class | Discuss information about subject | Low | High |
-| 23 | Add future subjects | Plan ahead | Low | Medium |
+
+User Story for Chris:
+| ID | Capability| Result | Priority/Impact | Implementation Compexity |
+|:--:| ------- | ------- | :-----: | ------: |
+| 15 | Use Neptun to import classes | Automate class creation | Medium | High |
+| 17 | See if I am failing in any classes | Avoid failing the classes | Low | Medium |
 | 24 | Define prerequisite classes | Track what classes require the completion of an other | Low | Low |
 | 25 | See if failing a class results in falling behind by a semester | Pay extra atention to that class | Low | Medium |
 
-MVP content:
-1,2,3,4,5,6,7,8,//9,10,11,12,13
+
+# MVP content:
+
+1,2,3,4,5,6,7,8,9,11,12,13,26
+In our opinion this application's main goal was to give an easier access to study relate data, and with our MVP goal we tried to reflect the core principles required for this kind of application. Additional features not included in our MVP are mainly ease-of-use and viualization of already existing data, thus not necessary.
+
+# KPI
+Our KPI is:
+
+Users will have 2 options with 2 corresponding KPIs
+
+1. Free users
+Usage of the app is free, but ads are present in the applicatin, which we can measure. <br>
+The target for this KPI is 20 AD impressions per user per tracked subject (Over the semester)
+
+2. Permium users
+Users can upgrade to remove ads forever, with a one-time payment. We can track the ratio of Premium users to free users. <br>
+The target for this KPI is 5%
+
+
