@@ -1,0 +1,8 @@
+﻿<maui:MauiWinUIApplication
+    x:Class="Grade_tracking_for_scholarship.WinUI.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:maui="using:Microsoft.Maui"
+    xmlns:local="using:Grade_tracking_for_scholarship.WinUI">
+
+</maui:MauiWinUIApplication>
