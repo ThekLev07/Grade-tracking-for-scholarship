@@ -26,6 +26,8 @@ Some user stories can form groups, because they have a similar backend and even 
 | 12  | Filter subjects based on semester                | Search up past results                  |     Medium      |                    Medium |
 | 13  | Filter subjects based on completion              | Filter out unnecessary information      |     Medium      |                    Medium |
 | 16  | Temporarily hide subject                         | I can better control my classes         |       Low       |                       Low |
+| 27  | Add Location and Timing info to subjects	      |I can view subject info in the application|	Medium         |	Medium                   |
+| 28  | Add Location and Timing info to exams	         |I can view exam info in the application  |	Medium         |	Medium                   |
 
 ### User Story for Alice
 
@@ -54,10 +56,11 @@ Some user stories can form groups, because they have a similar backend and even 
 | 17  | See if I am failing in any classes                             | Avoid failing the classes                            |       Low       |                    Medium |
 | 24  | Define prerequisite classes                                    | Track what classes require the completion of another |       Low       |                       Low |
 | 25  | See if failing a class results in falling behind by a semester | Pay extra attention to that class                    |       Low       |                    Medium |
+| 29  | Set reminder for an exam                                       | Get reminded of upcoming exams                       |     Medium      |                    Medium |
 
 ## MVP content
 
-1,2,3,4,5,6,7,8,9,11,12,13,26 <br>
+1,2,3,4,5,6,7,8,9,11,12,13,26,27,28 <br>
 In our opinion this application's main goal was to give an easier access to study related data, and with our MVP goal we tried to reflect the core principles required for this kind of application. Additional features not included in our MVP are mainly ease-of-use and visualization of already existing data, thus not necessary.
 
 ## KPI (Key Performance Indicator)
