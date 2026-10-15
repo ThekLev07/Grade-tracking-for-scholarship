@@ -2,4 +2,70 @@
 
 <h1>Hello, world!</h1>
 
-Welcome to your new app.
+@using MyMauiApp.Models
+@inject Supabase.Client SupabaseClient
+
+<h3>User List</h3>
+
+<div class="mb-3">
+    <input @bind="newUsername" placeholder="New User" />
+    <button @onclick="AddUserAsync">Add</button>
+</div>
+
+@if (isLoading)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <ul>
+        @foreach (var user in users)
+        {
+            <li>
+                <span>@user.Username</span>
+                <button @onclick="() => DeleteAsync(user)">Delete</button>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private List<User> users = new();
+    private string newUsername = string.Empty;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await SupabaseClient.InitializeAsync();
+        await LoadUsersAsync();
+    }
+
+    private async Task LoadUsersAsync()
+    {
+        isLoading = true;
+        var response = await SupabaseClient
+            .From<User>()
+            .Order(x => x.CreatedAt, Supabase.Postgrest.Constants.Ordering.Descending)
+            .Get();
+
+        users = response.Models;
+        isLoading = false;
+    }
+
+    private async Task AddUserAsync()
+    {
+        if (string.IsNullOrWhiteSpace(newUsername)) return;
+
+        var newUser = new User { Username = newUsername};
+        await SupabaseClient.From<User>().Insert(newUser);
+
+        newUsername = string.Empty;
+        await LoadUsersAsync();
+    }
+
+    private async Task DeleteAsync(User user)
+    {
+        await user.Delete<User>();
+        users.Remove(user);
+    }
+}
