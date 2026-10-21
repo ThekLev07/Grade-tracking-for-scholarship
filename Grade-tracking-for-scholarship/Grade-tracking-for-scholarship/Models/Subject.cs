@@ -23,9 +23,14 @@ namespace Grade_tracking_for_scholarship.Models
         public string Name { get; }
         public int Id { get; }
         public int Credit { get; }
-        public SubjectRequirements ?Requirements { get; }
+        public SubjectRequirements ?Requirements { get; private set; }
         public bool Completed { get; set; }
 
+        public bool AddRequirement(SubjectRequirements requirement)
+        {
+            Requirements = requirement;
+            return true;
+        }
         public static bool operator== (Subject l, Subject r)
         {
             return l.Id == r.Id;

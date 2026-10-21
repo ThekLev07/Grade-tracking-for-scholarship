@@ -29,6 +29,7 @@ else
     </ul>
 }
 
+@using Grade_tracking_for_scholarship.Models;
 @code {
     private List<User> users = new();
     private string newUsername = string.Empty;
@@ -67,5 +68,31 @@ else
     {
         await user.Delete<User>();
         users.Remove(user);
+    }
+
+    private void DataTypeExample(){
+        Semester semester = new Semester(2026, false, 1);
+        Subject math = new Subject("Math", 5);
+
+        IRequirementResults halfOfsixty = new ScoreResults(20, 60);
+        IRequirementResults finalGrade = new GradeResults(3);
+        Exam exam1 = new Exam(ExamTypes.TEST, halfOfsixty);
+        Exam exam2 = new Exam(ExamTypes.TEST, halfOfsixty);
+        Exam exam3 = new Exam(ExamTypes.TEST, halfOfsixty);
+        Exam finalExam = new Exam(ExamTypes.ORAL, finalGrade);
+
+        List<IRequirement> reqs = new(){ exam1, exam2, exam3 };
+        SubjectRequirements subReq = new SubjectRequirements();
+        SumRequirementGroup examSum = new SumRequirementGroup(reqs, 90);
+        IndividualRequirementGroup examIndividual = new IndividualRequirementGroup(reqs);
+        IndividualRequirementGroup finalIndividual = new IndividualRequirementGroup(new List<IRequirement> { finalExam});
+
+        subReq.AddRequirement(examSum);
+        subReq.AddRequirement(examIndividual);
+        subReq.AddRequirement(finalIndividual);
+
+        math.AddRequirement(subReq);
+
+        semester.AddNewSubject(math);
     }
 }

@@ -4,11 +4,8 @@ using System.Text;
 
 namespace Grade_tracking_for_scholarship.Models
 {
-    public enum ExamTypes
+    public interface IRequirementResults
     {
-        ORAL,
-        WRITTEN,
-        MIXED,
-        TEST
+        (float, float, ResultType) GetResult();
     }
 }

@@ -6,6 +6,12 @@ namespace Grade_tracking_for_scholarship.Models
 {
     public class Semester
     {
+        /// <summary>
+        /// Creates a new semester
+        /// </summary>
+        /// <param name="year">Year of the Semester i.e. 2026/27/1 would be year=2026 fall=false, 2026/27/2 would be year=2026 fall=true</param>
+        /// <param name="fall">Whether it is a fall semester i.e. 2026/27/1 would be year=2026 fall=false, 2026/27/2 would be year=2026 fall=true</param>
+        /// <param name="number">Number of the Semester</param>
         public Semester(uint year, bool fall, UInt16 number)
         {
             Year = year;
