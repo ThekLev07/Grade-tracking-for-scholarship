@@ -364,3 +364,6 @@ FodyWeavers.xsd
 
 # Supabase local keys
 **/SupabaseSecrets.cs
+
+# Tailwind generated file
+tailwind.css
