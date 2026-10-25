@@ -7,41 +7,44 @@ namespace Grade_tracking_for_scholarship.Models
     public class SumRequirementGroup : IRequirementGroup
     {
         private float _treshold;
-        private List<IRequirement> _reqs;
-        public SumRequirementGroup(List<IRequirement> reqs,float treshold)
+        private List<int> _reqs;
+        /// <summary>
+        /// Initializes a new instance of the SumRequirementGroup class with the specified requirements and threshold.
+        /// </summary>
+        /// <param name="treshold">The threshold value for the group. (The sum of all "reqs" scores must be above this value for completion)</param>
+        /// <param name="reqs">A list of Requirement Ids.</param>
+        public SumRequirementGroup(float treshold, params int[] reqs)
         {
-            _reqs = reqs;
             _treshold = treshold;
+            _reqs = reqs.ToList();
         }
-        public bool CheckSatisfaction(List<IRequirement> allReqs)
+        public bool CheckSatisfaction(List<Requirement> allReqs)
         {
-            IEnumerable<IRequirement> intersect = allReqs.Where(
-                areq => _reqs.Select((req,ind) => 
-                req.Id).ToList().Contains(areq.Id));
-            return intersect.Select((req,ind) => req.GetResults().Item1).Sum() >= _treshold;
+            IEnumerable<Requirement> intersect = allReqs.Where(areq => _reqs.Contains(areq.Id));
+            return intersect.Sum(req => req.GetResults()) >= _treshold;
         }
     }
     public class IndividualRequirementGroup : IRequirementGroup
     {
-        private List<IRequirement> _reqs;
-        public IndividualRequirementGroup(List<IRequirement> reqs)
-        {
-            _reqs = reqs;
-        }
-        public bool CheckSatisfaction(List<IRequirement> allReqs)
-        {
-            IEnumerable<IRequirement> intersect = allReqs.Where(
-                areq => _reqs.Select((req, ind) =>
-                req.Id).ToList().Contains(areq.Id));
-            bool sufficient = true;
-            foreach (IRequirement req in intersect) {
-                IRequirement pair = _reqs.Where(r => r.Id == req.Id).FirstOrDefault(dummyReq);
-                sufficient &= req.GetResults().Item1 > pair.GetResults().Item1;
-            }
-            return sufficient;
-        }
+        private float _treshold;
+        private List<int> _reqs;
 
-        private static IRequirement dummyReq = new Exam(ExamTypes.MIXED, new ScoreResults(0, 0));//Used if no matching IDs are found does not contain valid data
+        /// <summary>
+        /// Initializes a new instance of the IndividualRequirementGroup class with the specified requirements and
+        /// threshold.
+        /// </summary>
+        /// <param name="treshold">The threshold value for the group. (Each of the "reqs" scores must be above this value for completion)</param>
+        /// <param name="reqs">A list of Requirement Ids.</param>
+        public IndividualRequirementGroup(float treshold, params int[] reqs)
+        {
+            _reqs = reqs.ToList();
+            _treshold = treshold;
+        }
+        public bool CheckSatisfaction(List<Requirement> allReqs)
+        {
+            IEnumerable<Requirement> intersect = allReqs.Where(areq => _reqs.Contains(areq.Id));
+            return intersect.All(req => req.GetResults() >= _treshold);
+        }
     }
 
 }

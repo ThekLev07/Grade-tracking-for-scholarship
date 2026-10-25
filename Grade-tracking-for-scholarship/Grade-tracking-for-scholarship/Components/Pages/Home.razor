@@ -5,7 +5,7 @@
 @using MyMauiApp.Models
 @inject Supabase.Client SupabaseClient
 
-<h3>User List</h3>
+<h3 class="bg-black">User List</h3>
 
 <div class="mb-3">
     <input @bind="newUsername" placeholder="New User" />
@@ -74,25 +74,21 @@ else
         Semester semester = new Semester(2026, false, 1);
         Subject math = new Subject("Math", 5);
 
-        IRequirementResults halfOfsixty = new ScoreResults(20, 60);
-        IRequirementResults finalGrade = new GradeResults(3);
-        Exam exam1 = new Exam(ExamTypes.TEST, halfOfsixty);
-        Exam exam2 = new Exam(ExamTypes.TEST, halfOfsixty);
-        Exam exam3 = new Exam(ExamTypes.TEST, halfOfsixty);
-        Exam finalExam = new Exam(ExamTypes.ORAL, finalGrade);
+        Requirement Requirement1 = new Requirement(RequirementTypes.TEST, "ZH1", 1);
+        Requirement Requirement2 = new Requirement(RequirementTypes.TEST, "ZH2", 2);
+        Requirement Requirement3 = new Requirement(RequirementTypes.TEST, "ZH3", 3);
+        Requirement finalExam = new Requirement(RequirementTypes.ORAL, "FinalExam", 4);
 
-        List<IRequirement> reqs = new(){ exam1, exam2, exam3 };
-        SubjectRequirements subReq = new SubjectRequirements();
-        SumRequirementGroup examSum = new SumRequirementGroup(reqs, 90);
-        IndividualRequirementGroup examIndividual = new IndividualRequirementGroup(reqs);
-        IndividualRequirementGroup finalIndividual = new IndividualRequirementGroup(new List<IRequirement> { finalExam});
+        math.AddRequirement(Requirement1, Requirement2, Requirement3, finalExam);
 
-        subReq.AddRequirement(examSum);
-        subReq.AddRequirement(examIndividual);
-        subReq.AddRequirement(finalIndividual);
+        int[] reqs = [Requirement1.Id, Requirement2.Id, Requirement3.Id];
+        SumRequirementGroup examSum = new SumRequirementGroup(90, reqs);
+        IndividualRequirementGroup examIndividual = new IndividualRequirementGroup(20, reqs);
+        IndividualRequirementGroup finalIndividual = new IndividualRequirementGroup(45, finalExam.Id);
 
-        math.AddRequirement(subReq);
-
+        math.AddRequirementGroup(examSum, examIndividual, finalIndividual);
         semester.AddNewSubject(math);
+
+        math.AddScoreForRequirement(1, 15);
     }
 }

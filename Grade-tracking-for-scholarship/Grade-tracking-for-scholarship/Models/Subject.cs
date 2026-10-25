@@ -15,20 +15,53 @@ namespace Grade_tracking_for_scholarship.Models
             Credit = creditCount;
         }
 
-        public Subject(string name, int creditCount, SubjectRequirements subReq):this(name, creditCount)
+        public Subject(string name, int creditCount, List<IRequirementGroup> subReq):this(name, creditCount)
         {
-            Requirements = subReq;
+            _requirementGroups = subReq;
         }
 
         public string Name { get; }
         public int Id { get; }
         public int Credit { get; }
-        public SubjectRequirements ?Requirements { get; private set; }
         public bool Completed { get; set; }
+        private List<IRequirementGroup> _requirementGroups;
+        private List<Requirement> _requirements;
 
-        public bool AddRequirement(SubjectRequirements requirement)
+
+        public bool AddRequirementGroup(params IRequirementGroup[] req)
         {
-            Requirements = requirement;
+            _requirementGroups.AddRange(req);
+            return true;
+        }
+
+        public bool RemoveRequirementGroup(params IRequirementGroup[] req)
+        {
+            foreach (IRequirementGroup r in req)
+            {
+                _requirementGroups.Remove(r);
+            }
+            return true;
+        }
+
+        public bool AddRequirement(params Requirement[] req)
+        {
+            _requirements.AddRange(req); 
+            return true;
+        }
+
+        public bool RemoveRequirement(params Requirement[] req)
+        {
+            foreach (Requirement r in _requirements)
+            {
+                _requirements.Remove(r);
+            }
+            return true;
+        }
+
+        public bool AddScoreForRequirement(int reqId, float score)
+        {
+            Requirement r = _requirements.Where(req => req.Id == reqId).First();
+            r.AddResult(score);
             return true;
         }
         public static bool operator== (Subject l, Subject r)
