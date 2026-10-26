@@ -1,10 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Grade_tracking_for_scholarship.Models;
 
 namespace Grade_tracking_for_scholarship.Services
 {
-    internal interface ICourseService
+    public interface ICourseService
     {
+        Semester CreateSemester(uint year, bool fall, ushort number);
+        bool AddSubjectToSemester(Semester semester, Subject subject);
+        IReadOnlyList<Subject> GetSubjects(Semester semester);
+        Semester BuildDemoSemester();
     }
 }

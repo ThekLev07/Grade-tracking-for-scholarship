@@ -63,12 +63,12 @@ namespace Grade_tracking_for_scholarship.Models
             }
         }
 
-        public float GetPredictedResults()
+        public float GetPredictedResult()
         {
             return _predictedResult;
         }
 
-        public float GetResults()
+        public float GetResult()
         {
             return _result;
         }

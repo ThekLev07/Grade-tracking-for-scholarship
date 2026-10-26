@@ -21,7 +21,7 @@ namespace Grade_tracking_for_scholarship.Models
         public bool CheckSatisfaction(List<Requirement> allReqs)
         {
             IEnumerable<Requirement> intersect = allReqs.Where(areq => _reqs.Contains(areq.Id));
-            return intersect.Sum(req => req.GetResults()) >= _treshold;
+            return intersect.Sum(req => req.GetResult()) >= _treshold;
         }
     }
     public class IndividualRequirementGroup : IRequirementGroup
@@ -43,7 +43,7 @@ namespace Grade_tracking_for_scholarship.Models
         public bool CheckSatisfaction(List<Requirement> allReqs)
         {
             IEnumerable<Requirement> intersect = allReqs.Where(areq => _reqs.Contains(areq.Id));
-            return intersect.All(req => req.GetResults() >= _treshold);
+            return intersect.All(req => req.GetResult() >= _treshold);
         }
     }
 

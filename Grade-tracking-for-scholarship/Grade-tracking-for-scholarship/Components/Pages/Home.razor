@@ -2,8 +2,26 @@
 
 <h1>Hello, world!</h1>
 
-@using MyMauiApp.Models
-@inject Supabase.Client SupabaseClient
+@if (currentSemester is not null)
+{
+    <p>Semester @currentSemester.Number: @currentSemester.Year/@(currentSemester.Year+1)/@(currentSemester.Fall ? 1 : 2)</p>
+    <p>Subjects in semester: @currentSemester.Subjects.Count</p>
+
+    @if (currentSubject is not null)
+    {
+        <p>Current subject: @currentSubject.Name (@currentSubject.Credit credits)</p>
+        <p>Can Pass?: @currentSubject.CheckSatisfaction()</p>
+        <p>Name | ID | Score | Max Score</p>
+        foreach (var r in currentSubject.GetRequirements())
+        {
+            <p>@r.Name, @r.Id @r.GetResult() / @r.MaxScore </p>
+        }
+        <input @bind="requirementId" placeholder="Id of Requirement" />
+        <input @bind="score" placeholder="Score for Requirement" />
+        <button @onclick="AddScore">Add</button>
+
+    }
+}
 
 <h3 class="bg-black">User List</h3>
 
@@ -27,68 +45,4 @@ else
             </li>
         }
     </ul>
-}
-
-@using Grade_tracking_for_scholarship.Models;
-@code {
-    private List<User> users = new();
-    private string newUsername = string.Empty;
-    private bool isLoading = true;
-
-    protected override async Task OnInitializedAsync()
-    {
-        await SupabaseClient.InitializeAsync();
-        await LoadUsersAsync();
-    }
-
-    private async Task LoadUsersAsync()
-    {
-        isLoading = true;
-        var response = await SupabaseClient
-            .From<User>()
-            .Order(x => x.CreatedAt, Supabase.Postgrest.Constants.Ordering.Descending)
-            .Get();
-
-        users = response.Models;
-        isLoading = false;
-    }
-
-    private async Task AddUserAsync()
-    {
-        if (string.IsNullOrWhiteSpace(newUsername)) return;
-
-        var newUser = new User { Username = newUsername};
-        await SupabaseClient.From<User>().Insert(newUser);
-
-        newUsername = string.Empty;
-        await LoadUsersAsync();
-    }
-
-    private async Task DeleteAsync(User user)
-    {
-        await user.Delete<User>();
-        users.Remove(user);
-    }
-
-    private void DataTypeExample(){
-        Semester semester = new Semester(2026, false, 1);
-        Subject math = new Subject("Math", 5);
-
-        Requirement Requirement1 = new Requirement(RequirementTypes.TEST, "ZH1", 1);
-        Requirement Requirement2 = new Requirement(RequirementTypes.TEST, "ZH2", 2);
-        Requirement Requirement3 = new Requirement(RequirementTypes.TEST, "ZH3", 3);
-        Requirement finalExam = new Requirement(RequirementTypes.ORAL, "FinalExam", 4);
-
-        math.AddRequirement(Requirement1, Requirement2, Requirement3, finalExam);
-
-        int[] reqs = [Requirement1.Id, Requirement2.Id, Requirement3.Id];
-        SumRequirementGroup examSum = new SumRequirementGroup(90, reqs);
-        IndividualRequirementGroup examIndividual = new IndividualRequirementGroup(20, reqs);
-        IndividualRequirementGroup finalIndividual = new IndividualRequirementGroup(45, finalExam.Id);
-
-        math.AddRequirementGroup(examSum, examIndividual, finalIndividual);
-        semester.AddNewSubject(math);
-
-        math.AddScoreForRequirement(1, 15);
-    }
 }

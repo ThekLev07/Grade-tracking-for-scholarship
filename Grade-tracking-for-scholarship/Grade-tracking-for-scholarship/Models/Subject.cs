@@ -13,6 +13,8 @@ namespace Grade_tracking_for_scholarship.Models
             Id = name.GetHashCode();
             Completed = false;
             Credit = creditCount;
+            _requirementGroups = new List<IRequirementGroup>();
+            _requirements = new List<Requirement>();
         }
 
         public Subject(string name, int creditCount, List<IRequirementGroup> subReq):this(name, creditCount)
@@ -27,7 +29,15 @@ namespace Grade_tracking_for_scholarship.Models
         private List<IRequirementGroup> _requirementGroups;
         private List<Requirement> _requirements;
 
+        public List<IRequirementGroup> GetRequirementGroups()
+        {
+            return _requirementGroups;
+        }
 
+        public List<Requirement> GetRequirements()
+        {
+            return _requirements;
+        }
         public bool AddRequirementGroup(params IRequirementGroup[] req)
         {
             _requirementGroups.AddRange(req);
@@ -63,6 +73,16 @@ namespace Grade_tracking_for_scholarship.Models
             Requirement r = _requirements.Where(req => req.Id == reqId).First();
             r.AddResult(score);
             return true;
+        }
+
+        public bool CheckSatisfaction()
+        {
+            bool canPass = true;
+            foreach (IRequirementGroup r in _requirementGroups)
+            {
+                canPass &= r.CheckSatisfaction(_requirements);
+            }
+            return canPass;
         }
         public static bool operator== (Subject l, Subject r)
         {
