@@ -28,6 +28,13 @@ namespace Grade_tracking_for_scholarship.Models
         public bool Completed { get; set; }
         private List<IRequirementGroup> _requirementGroups;
         private List<Requirement> _requirements;
+        public GradingTable GradingTable { get; private set; }
+
+        public bool SetGradingTable(params float[] treshold)
+        {
+            GradingTable = new GradingTable(treshold.ToList());
+            return true;
+        }
 
         public List<IRequirementGroup> GetRequirementGroups()
         {
