@@ -1,8 +1,8 @@
 
 using Grade_tracking_for_scholarship.Models;
+using Grade_tracking_for_scholarship.Models.Tables;
 using Grade_tracking_for_scholarship.Services;
 using Microsoft.AspNetCore.Components;
-using MyMauiApp.Models;
 using Supabase;
 
 namespace Grade_tracking_for_scholarship.Components.Pages
@@ -11,9 +11,10 @@ namespace Grade_tracking_for_scholarship.Components.Pages
     {
         [Inject]
         private Client SupabaseClient { get; set; } = default!;
-
         [Inject]
         private ICourseService CourseService { get; set; } = default!;
+        [Inject]
+        private IAuthService UserService { get; set; } = default!;
 
         private List<User> users = new();
         private string newUsername = string.Empty;
@@ -23,13 +24,17 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
         private int requirementId;
         private float score;
+        private string createdAtString = string.Empty;
 
         protected override async Task OnInitializedAsync()
         {
             currentSemester = CourseService.BuildDemoSemester();
             currentSubject = CourseService.GetSubjects(currentSemester).FirstOrDefault();
-            await SupabaseClient.InitializeAsync();
+            await UserService.RegisterAsync("example1@example.com", "password", "exampleuser");
+            //await SupabaseClient.InitializeAsync();
             await LoadUsersAsync();
+            //Supabase.Gotrue.Session s = await UserService.LoginAsync("example1@example.com", "password");
+            //createdAtString = s.CreatedAt.ToString();
         }
 
         private async Task AddScore()

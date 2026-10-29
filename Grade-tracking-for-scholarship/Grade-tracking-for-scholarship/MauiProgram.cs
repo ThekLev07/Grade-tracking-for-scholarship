@@ -1,7 +1,7 @@
-﻿using Supabase;
+﻿using Grade_tracking_for_scholarship.Services;
 using Microsoft.Extensions.Logging;
 using MyMauiApp;
-using Grade_tracking_for_scholarship.Services;
+using Supabase;
 
 namespace Grade_tracking_for_scholarship
 {
@@ -20,11 +20,13 @@ namespace Grade_tracking_for_scholarship
             builder.Services.AddMauiBlazorWebView();
             builder.Services.AddSingleton<ISubjectService, SubjectService>();
             builder.Services.AddSingleton<ICourseService, CourseService>();
+            builder.Services.AddSingleton<IAuthService, AuthService>();
 
             var options = new SupabaseOptions
             {
                 AutoRefreshToken = true,
-                AutoConnectRealtime = true
+                AutoConnectRealtime = true,
+                //SessionHandler = new SessionPersistence()
             };
 
             builder.Services.AddSingleton(_ => new Supabase.Client(SupabaseSecrets.Url, SupabaseSecrets.AnonKey, options));

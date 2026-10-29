@@ -1,0 +1,37 @@
+﻿using Supabase.Postgrest.Attributes;
+using Supabase.Postgrest.Models;
+using System.Runtime.Serialization;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+
+namespace Grade_tracking_for_scholarship.Models.Tables;
+
+[Table("user")]
+public class User : BaseModel
+{
+    [PrimaryKey("id", shouldInsert: false)]
+    public Guid Id { get; set; }
+
+    [Column("email")]
+    public string Email { get; set; } = string.Empty;
+
+    [Column("username")]
+    public string Username { get; set; } = string.Empty;
+
+    [Column("created_at")]
+    public DateTime CreatedAt { get; set; }
+
+    [Column("type")]
+    public UserType Type { get; set; } = UserType.NORMAL;
+}
+
+
+[JsonConverter(typeof(StringEnumConverter))]
+public enum UserType
+{
+    [EnumMember(Value = "NORMAL")]
+    NORMAL,
+
+    [EnumMember(Value = "PREMIUM")]
+    PREMIUM
+}
