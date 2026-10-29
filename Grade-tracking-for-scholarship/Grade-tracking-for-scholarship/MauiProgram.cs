@@ -26,7 +26,7 @@ namespace Grade_tracking_for_scholarship
             {
                 AutoRefreshToken = true,
                 AutoConnectRealtime = true,
-                //SessionHandler = new SessionPersistence()
+                SessionHandler = new SessionPersistence()
             };
 
             builder.Services.AddSingleton(_ => new Supabase.Client(SupabaseSecrets.Url, SupabaseSecrets.AnonKey, options));

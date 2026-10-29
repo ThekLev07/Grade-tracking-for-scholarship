@@ -1,7 +1,15 @@
 ﻿@page "/"
 
 <h1>Hello, world!</h1>
-<p>Created At: @createdAtString</p>
+
+@if (currentSession?.User is not null)
+{
+    <p>Login status: Logged in as @currentSession.User.Email</p>
+}
+else
+{
+    <p>Login status: Not logged in</p>
+}
 
 @if (currentSemester is not null)
 {
@@ -23,27 +31,3 @@
 
     }
 }
-
-<h3 class="bg-black">User List</h3>
-
-@* <div class="mb-3">
-    <input @bind="newUsername" placeholder="New User" />
-    <button @onclick="AddUserAsync">Add</button>
-</div>
-
-@if (isLoading)
-{
-    <p>Loading...</p>
-}
-else
-{
-    <ul>
-        @foreach (var user in users)
-        {
-            <li>
-                <span>@user.Username</span>
-                <button @onclick="() => DeleteAsync(user)">Delete</button>
-            </li>
-        }
-    </ul>
-} *@

@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+﻿using Newtonsoft.Json;
 using Supabase.Gotrue;
 using Supabase.Gotrue.Interfaces;
 
@@ -10,27 +10,60 @@ public class SessionPersistence : IGotrueSessionPersistence<Session>
 
     public void SaveSession(Session session)
     {
-        var json = JsonSerializer.Serialize(session);
-        Task.Run(() => SecureStorage.Default.SetAsync(SessionKey, json));
+        if (session is null || !IsValidJwt(session.AccessToken) || string.IsNullOrWhiteSpace(session.RefreshToken))
+        {
+            return;
+        }
+
+        try
+        {
+            var json = JsonConvert.SerializeObject(session);
+            Preferences.Default.Set(SessionKey, json);
+        }
+        catch
+        {
+        }
     }
 
     public Session? LoadSession()
     {
         try
         {
-            var json = Task.Run(() => SecureStorage.Default.GetAsync(SessionKey)).Result;
-            return string.IsNullOrEmpty(json)
-                ? null
-                : JsonSerializer.Deserialize<Session>(json);
+            SecureStorage.Default.Remove(SessionKey);
+
+            var json = Preferences.Default.Get<string?>(SessionKey, null);
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return null;
+            }
+
+            var session = JsonConvert.DeserializeObject<Session>(json);
+
+            if (session is null || !IsValidJwt(session.AccessToken) || string.IsNullOrWhiteSpace(session.RefreshToken))
+            {
+                DestroySession();
+                return null;
+            }
+
+            return session;
         }
         catch
         {
+            DestroySession();
             return null;
         }
     }
 
     public void DestroySession()
     {
+        Preferences.Default.Remove(SessionKey);
         SecureStorage.Default.Remove(SessionKey);
+    }
+
+    private static bool IsValidJwt(string? token)
+    {
+        if (string.IsNullOrWhiteSpace(token)) return false;
+        var parts = token.Split('.');
+        return parts.Length == 3;
     }
 }

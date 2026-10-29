@@ -1,9 +1,6 @@
 ﻿
 
 using Supabase.Gotrue;
-using Microsoft.AspNetCore.Components;
-
-
 namespace Grade_tracking_for_scholarship.Services;
 
 public class AuthService : IAuthService
@@ -14,7 +11,7 @@ public class AuthService : IAuthService
         this.supabaseClient = supabaseClient;
     }
 
-    public async Task<Session> RegisterAsync(string email, string password, string username)
+    public async Task<Session?> RegisterAsync(string email, string password, string username)
     {
         try
         {
@@ -32,13 +29,13 @@ public class AuthService : IAuthService
                 return session;
             }
         }
-        catch (Exception ex)
+        catch
         {
         }
-        return null!;
+        return null;
     }
 
-    public async Task<Session> LoginAsync(string email, string password)
+    public async Task<Session?> LoginAsync(string email, string password)
     {
         try
         {
@@ -49,10 +46,10 @@ public class AuthService : IAuthService
                 return session;
             }
         }
-        catch (Exception ex)
+        catch
         {
         }
-        return null!;
+        return null;
     }
 
     public async Task LogoutAsync()
