@@ -2,7 +2,7 @@
 
 namespace Grade_tracking_for_scholarship.Services
 {
-    public interface ICourseService
+    public interface ISemesterService
     {
         Semester CreateSemester(uint year, bool fall, ushort number);
         bool AddSubjectToSemester(Semester semester, Subject subject);

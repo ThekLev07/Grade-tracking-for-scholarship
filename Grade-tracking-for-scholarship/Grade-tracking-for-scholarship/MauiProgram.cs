@@ -19,7 +19,7 @@ namespace Grade_tracking_for_scholarship
 
             builder.Services.AddMauiBlazorWebView();
             builder.Services.AddSingleton<ISubjectService, SubjectService>();
-            builder.Services.AddSingleton<ICourseService, CourseService>();
+            builder.Services.AddSingleton<ISemesterService, SemesterService>();
             builder.Services.AddSingleton<IAuthService, AuthService>();
 
             var options = new SupabaseOptions

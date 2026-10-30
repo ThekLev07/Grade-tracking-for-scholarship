@@ -12,14 +12,14 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         [Inject]
         private Client SupabaseClient { get; set; } = default!;
         [Inject]
-        private ICourseService CourseService { get; set; } = default!;
-
+        private ISemesterService CourseService { get; set; } = default!;
+   
 
         private List<User> users = new();
         private string newUsername = string.Empty;
         private bool isLoading = true;
-        private Semester? currentSemester;
-        private Subject? currentSubject;
+        private Models.Semester? currentSemester;
+        private Models.Subject? currentSubject;
 
         private int requirementId;
         private float score;

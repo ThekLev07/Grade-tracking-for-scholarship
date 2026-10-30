@@ -1,7 +1,7 @@
 ﻿using Supabase.Postgrest.Attributes;
 using Supabase.Postgrest.Models;
 
-namespace MyMauiApp.Models;
+namespace Grade_tracking_for_scholarship.Models.Tables;
 
 [Table("subject_templates")]
 public class SubjectTemplate : BaseModel

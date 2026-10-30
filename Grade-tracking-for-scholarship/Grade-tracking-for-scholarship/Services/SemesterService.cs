@@ -2,11 +2,11 @@
 
 namespace Grade_tracking_for_scholarship.Services
 {
-    public class CourseService : ICourseService
+    public class SemesterService : ISemesterService
     {
         private readonly ISubjectService _subjectService;
 
-        public CourseService(ISubjectService subjectService)
+        public SemesterService(ISubjectService subjectService)
         {
             _subjectService = subjectService;
         }
