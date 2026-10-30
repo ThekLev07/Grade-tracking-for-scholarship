@@ -9,7 +9,7 @@ namespace Grade_tracking_for_scholarship.Models.Tables;
 [Table("user")]
 public class User : BaseModel
 {
-    [PrimaryKey("id", shouldInsert: false)]
+    [PrimaryKey("id", shouldInsert: true)]
     public Guid Id { get; set; }
 
     [Column("email")]

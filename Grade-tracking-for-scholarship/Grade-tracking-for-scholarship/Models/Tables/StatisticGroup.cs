@@ -1,0 +1,39 @@
+﻿using Newtonsoft.Json.Converters;
+using Supabase.Postgrest.Attributes;
+using Supabase.Postgrest.Models;
+using System.Runtime.Serialization;
+using Newtonsoft.Json;
+
+namespace Grade_tracking_for_scholarship.Models.Tables;
+
+[Table("statistic_group")]
+public class StatisticGroup : BaseModel
+{
+    [PrimaryKey("id", shouldInsert: true)]
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    [Column("type")]
+    public GroupType Type { get; set; }
+
+    [Column("treshold")]
+    public float Treshold { get; set; }
+
+    [Column("value_list")]
+    public List<float> ValueList { get; set; } = new List<float>();
+
+    [Column("subject_id")]
+    public Guid SubjectId { get; set; }
+}
+
+[JsonConverter(typeof(StringEnumConverter))]
+public enum GroupType
+{
+    [EnumMember(Value = "SUM")]
+    SUM,
+
+    [EnumMember(Value = "INDIVIDUAL")]
+    INDIVIDUAL,
+
+    [EnumMember(Value = "GRADETABLE")]
+    GRADETABLE,
+}
