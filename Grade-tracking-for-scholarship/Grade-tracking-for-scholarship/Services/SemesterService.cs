@@ -4,48 +4,19 @@ namespace Grade_tracking_for_scholarship.Services
 {
     public class SemesterService : ISemesterService
     {
-        private readonly ISubjectService _subjectService;
-
-        public SemesterService(ISubjectService subjectService)
+        public Guid AddSubjectToSemester(Guid semesterId, Guid subjectId)
         {
-            _subjectService = subjectService;
+            throw new NotImplementedException();
         }
 
-        public Semester CreateSemester(uint year, bool fall, ushort number)
+        public Guid CreateSemester(Guid programId, int number = -1)
         {
-            return new Semester(year, fall, number);
+            throw new NotImplementedException();
         }
 
-        public bool AddSubjectToSemester(Semester semester, Subject subject)
+        public IReadOnlyList<Models.Tables.Subject> GetSubjects(Guid semesterId)
         {
-            return semester.AddNewSubject(subject);
-        }
-
-        public IReadOnlyList<Subject> GetSubjects(Semester semester)
-        {
-            return semester.Subjects;
-        }
-
-        public Semester BuildDemoSemester()
-        {
-            var semester = CreateSemester(2026, false, 1);
-            var subject = _subjectService.CreateSubject("Math", 5);
-
-            var requirements = _subjectService.BuildDefaultRequirements().ToArray();
-            _subjectService.AddRequirements(subject, requirements);
-
-            int[] examRequirementIds = [requirements[0].Id, requirements[1].Id, requirements[2].Id];
-            _subjectService.AddRequirementGroups(
-                subject,
-                new SumRequirementGroup(90, examRequirementIds)
-                //new IndividualRequirementGroup(20, examRequirementIds),
-                //new IndividualRequirementGroup(45, requirements[3].Id)
-                );
-
-            _subjectService.AddScoreForRequirement(subject, requirements[0].Id, 15);
-            AddSubjectToSemester(semester, subject);
-
-            return semester;
+            throw new NotImplementedException();
         }
     }
 }

@@ -4,40 +4,44 @@ namespace Grade_tracking_for_scholarship.Services
 {
     public class SubjectService : ISubjectService
     {
-        public Subject CreateSubject(string name, int creditCount)
+        public bool AddGradeTable(Guid subjectId, Guid gradeTableId)
         {
-            return new Subject(name, creditCount);
+            throw new NotImplementedException();
         }
 
-        public bool AddRequirements(Subject subject, params Requirement[] requirements)
+        public bool AddRequirementGroups(Guid subjectId, params Guid[] requirementGroupIds)
         {
-            return subject.AddRequirement(requirements);
+            throw new NotImplementedException();
         }
 
-        public bool AddRequirementGroups(Subject subject, params IRequirementGroup[] requirementGroups)
+        public bool AddRequirements(Guid subjectId, params Guid[] requirementIds)
         {
-            return subject.AddRequirementGroup(requirementGroups);
+            throw new NotImplementedException();
         }
 
-        public bool AddScoreForRequirement(Subject subject, int requirementId, float score)
+        public bool CheckSatisfaction(Guid subjectId)
         {
-            return subject.AddScoreForRequirement(requirementId, score);
+            throw new NotImplementedException();
         }
 
-        public bool CheckSatisfaction(Subject subject)
+        public Guid CreateSubject(string name, int creditCount)
         {
-            return subject.CheckSatisfaction();
+            throw new NotImplementedException();
         }
 
-        public IReadOnlyList<Requirement> BuildDefaultRequirements()
+        public GradeTable GetGradeTable(Guid subjectId)
         {
-            return
-            [
-                new Requirement(RequirementTypes.TEST, "ZH1", 1),
-                new Requirement(RequirementTypes.TEST, "ZH2", 2),
-                new Requirement(RequirementTypes.TEST, "ZH3", 3),
-                new Requirement(RequirementTypes.ORAL, "FinalExam", 4)
-            ];
+            throw new NotImplementedException();
+        }
+
+        public IReadOnlyList<RequirementGroup> GetRequirementGroups(Guid subjectId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public IReadOnlyList<Models.Tables.Requirement> GetRequirements(Guid subjectId)
+        {
+            throw new NotImplementedException();
         }
     }
 }
