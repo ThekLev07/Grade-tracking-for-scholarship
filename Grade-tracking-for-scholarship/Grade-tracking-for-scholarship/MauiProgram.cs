@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using MyMauiApp;
 using Supabase;
+using Microsoft.AspNetCore.Components.Authorization;
 
 namespace Grade_tracking_for_scholarship
 {
@@ -24,6 +25,15 @@ namespace Grade_tracking_for_scholarship
             builder.Services.AddSingleton<ISubjectService, SubjectService>();
             builder.Services.AddSingleton<IRequirementService, RequirementService>();
             builder.Services.AddSingleton<IAuthService, AuthService>();
+
+            builder.Services.AddAuthorizationCore();
+
+            builder.Services.AddCascadingAuthenticationState();
+
+            builder.Services.AddScoped<SupabaseAuthenticationStateProvider>();
+
+            builder.Services.AddScoped<AuthenticationStateProvider>(sp =>
+                sp.GetRequiredService<SupabaseAuthenticationStateProvider>());
 
             var options = new SupabaseOptions
             {

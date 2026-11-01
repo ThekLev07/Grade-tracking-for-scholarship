@@ -8,17 +8,38 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         [Inject]
         private IAuthService UserService { get; set; } = default!;
 
+        [Inject]
+        private SupabaseAuthenticationStateProvider AuthStateProvider { get; set; } = default!;
+
+        [Inject]
+        private NavigationManager Navigation { get; set; } = default!;
+
         private string email = string.Empty;
         private string password = string.Empty;
         private string message = string.Empty;
 
         private async Task LoginUser()
         {
-            var session = await UserService.LoginAsync(email, password);
+            try
+            {
+                var session = await UserService.LoginAsync(email, password);
 
-            message = session is null
-                ? "Login failed."
-                : "Login successful.";
+                if (session is null)
+                {
+                    message = "Login failed.";
+                    return;
+                }
+
+                await AuthStateProvider.RefreshAuthenticationStateAsync();
+
+                message = "Login successful.";
+
+                Navigation.NavigateTo("/");
+            }
+            catch (Exception ex)
+            {
+                message = $"Login failed: {ex.Message}";
+            }
         }
 
         private async Task LogoutUser()
@@ -26,11 +47,16 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             try
             {
                 await UserService.LogoutAsync();
+
+                await AuthStateProvider.RefreshAuthenticationStateAsync();
+
                 message = "Logout successful.";
+
+                Navigation.NavigateTo("/login");
             }
-            catch
+            catch (Exception ex)
             {
-                message = "Logout failed.";
+                message = $"Logout failed: {ex.Message}";
             }
         }
     }

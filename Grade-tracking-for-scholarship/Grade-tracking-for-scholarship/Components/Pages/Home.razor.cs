@@ -13,6 +13,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private Client SupabaseClient { get; set; } = default!;
         [Inject]
         private IProgramService ProgramService { get; set; } = default!;
+        [Inject]
+        private NavigationManager Navigation { get; set; } = default!;
 
         private string newUsername = string.Empty;
         private bool isLoading = true;
@@ -29,17 +31,21 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             {
                 await SupabaseClient.InitializeAsync();
 
-                if (SupabaseClient.Auth.CurrentUser is not null && SupabaseClient.Auth.CurrentUser.Id != null)
+                if (SupabaseClient.Auth.CurrentUser is not null &&
+                    SupabaseClient.Auth.CurrentUser.Id is not null)
                 {
-                    //Load data
                     currentSession = SupabaseClient.Auth.CurrentSession;
-                    //await ProgramService.CreatProgram("Sample Program");
+                }
+                else
+                {
+                    Navigation.NavigateTo("/login");
                 }
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Supabase initialization error: {ex.Message}");
                 await SupabaseClient.Auth.SignOut();
+                Navigation.NavigateTo("/login");
             }
             finally
             {
@@ -48,9 +54,18 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
         }
 
-        private async void CreateProgram()
+        private async Task CreateProgram()
         {
-            await ProgramService.CreateProgram("Sample Program", Guid.Parse(currentSession?.User.Id));
+            if (currentSession?.User?.Id is null)
+            {
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            await ProgramService.CreateProgram(
+                "Sample Program",
+                Guid.Parse(currentSession.User.Id)
+            );
         }
     }
 }
