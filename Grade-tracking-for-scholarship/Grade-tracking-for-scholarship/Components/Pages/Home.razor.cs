@@ -12,14 +12,10 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         [Inject]
         private Client SupabaseClient { get; set; } = default!;
         [Inject]
-        private ISemesterService CourseService { get; set; } = default!;
-   
+        private IProgramService ProgramService { get; set; } = default!;
 
-        private List<User> users = new();
         private string newUsername = string.Empty;
         private bool isLoading = true;
-        private Models.Semester? currentSemester;
-        private Models.Subject? currentSubject;
 
         private int requirementId;
         private float score;
@@ -33,12 +29,11 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             {
                 await SupabaseClient.InitializeAsync();
 
-                if (SupabaseClient.Auth.CurrentUser is not null)
+                if (SupabaseClient.Auth.CurrentUser is not null && SupabaseClient.Auth.CurrentUser.Id != null)
                 {
                     //Load data
                     currentSession = SupabaseClient.Auth.CurrentSession;
-                    currentSemester = CourseService.BuildDemoSemester();
-                    currentSubject = CourseService.GetSubjects(currentSemester).FirstOrDefault();
+                    //await ProgramService.CreatProgram("Sample Program");
                 }
             }
             catch (Exception ex)
@@ -53,9 +48,9 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
         }
 
-        private async Task AddScore()
+        private async void CreateProgram()
         {
-            currentSubject?.AddScoreForRequirement(requirementId,score);
+            await ProgramService.CreateProgram("Sample Program", Guid.Parse(currentSession?.User.Id));
         }
     }
 }

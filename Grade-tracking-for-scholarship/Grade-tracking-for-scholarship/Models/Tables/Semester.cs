@@ -20,4 +20,7 @@ public class Semester : BaseModel
 
     [Column("number")]
     public int Number { get; set; }
+
+    [Reference(typeof(Subject))]
+    public List<Subject> Subjects { get; set; } = new();
 }

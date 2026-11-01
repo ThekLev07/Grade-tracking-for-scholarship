@@ -23,4 +23,10 @@ public class Subject : BaseModel
 
     [Column("grade_table_id")]
     public Guid GradeTableId { get; set; }
+
+    [Reference(typeof(Requirement))]
+    public List<Requirement> Requirements { get; set; } = new();
+
+    [Reference(typeof(StatisticGroup))]
+    public StatisticGroup? GradeTable { get; set; }
 }

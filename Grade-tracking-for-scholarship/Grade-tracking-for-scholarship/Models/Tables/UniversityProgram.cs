@@ -4,7 +4,7 @@ using Supabase.Postgrest.Models;
 namespace Grade_tracking_for_scholarship.Models.Tables;
 
 [Table("program")]
-public class Program : BaseModel
+public class UniversityProgram : BaseModel
 {
     [PrimaryKey("id", shouldInsert: true)]
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -14,4 +14,7 @@ public class Program : BaseModel
 
     [Column("user_id")]
     public Guid UserId { get; set; }
+
+    [Reference(typeof(Semester))]
+    public List<Semester> Semesters { get; set; } = new();
 }
