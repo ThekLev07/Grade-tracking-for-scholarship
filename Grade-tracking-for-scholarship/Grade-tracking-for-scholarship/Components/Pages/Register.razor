@@ -1,0 +1,28 @@
+﻿@page "/register"
+
+<h1>Register</h1>
+
+<form @onsubmit="RegisterUser" @onsubmit:preventDefault="true">
+    <div>
+        <label for="username">Username</label>
+        <input id="username" type="text" @bind="username" required />
+    </div>
+
+    <div>
+        <label for="email">Email</label>
+        <input id="email" type="email" @bind="email" required />
+    </div>
+
+    <div>
+        <label for="password">Password</label>
+        <input id="password" type="password" @bind="password" required />
+    </div>
+
+    <button type="submit">Register</button>
+</form>
+
+@if (!string.IsNullOrWhiteSpace(message))
+{
+    <p>@message</p>
+}
+

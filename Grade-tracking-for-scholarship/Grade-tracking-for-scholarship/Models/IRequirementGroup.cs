@@ -6,6 +6,6 @@ namespace Grade_tracking_for_scholarship.Models
 {
     public interface IRequirementGroup
     {
-        bool CheckSatisfaction(List<IRequirement> allReqs);
+        bool CheckSatisfaction(List<Requirement> allReqs);
     }
 }

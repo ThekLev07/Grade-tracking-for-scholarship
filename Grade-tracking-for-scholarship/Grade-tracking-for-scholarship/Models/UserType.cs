@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace Grade_tracking_for_scholarship.Models
 {
-    public interface IRequirementResults
+    public enum UserType
     {
-        (float, float, ResultType) GetResult();
+        NORMAL,
+        PREMIUM
     }
 }
