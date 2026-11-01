@@ -1,15 +1,5 @@
 ﻿@page "/"
 
-<h1>Hello, world!</h1>
-
-@if (currentSession?.User is not null)
-{
-    <p>Login status: Logged in as @currentSession.User.Email</p>
-}
-else
-{
-    <p>Login status: Not logged in</p>
-}
+<h1>Semester name</h1>
 
 <button @onclick=CreateProgram>TEST PROGRAM</button>
-

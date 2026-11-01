@@ -6,7 +6,7 @@
 
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">Grade-tracking-for-scholarship</a>
+        <a class="navbar-brand" href="">GTFS</a>
     </div>
 </div>
 
@@ -14,9 +14,13 @@
 
 <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
     <nav class="nav flex-column">
-        <AuthorizeView>
+        <AuthorizeView Context="authContext">
             <Authorized>
                 <div class="nav-item px-3">
+                    <div class="nav-link">
+                        <span class="bi bi-person-circle" aria-hidden="true"></span>
+                        @authContext.User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value
+                    </div>
                     <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
                         <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span>
                         Home

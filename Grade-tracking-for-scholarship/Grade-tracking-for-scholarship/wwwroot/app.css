@@ -1,5 +1,7 @@
 html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background-color: #dce1de;
+    color: #216869;
 }
 
 a, .btn-link {
