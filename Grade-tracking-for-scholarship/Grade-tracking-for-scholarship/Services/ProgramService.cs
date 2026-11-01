@@ -1,23 +1,39 @@
 ﻿using Grade_tracking_for_scholarship.Models.Tables;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Microsoft.AspNetCore.Components;
+using Supabase;
+
 
 namespace Grade_tracking_for_scholarship.Services
 {
     public class ProgramService : IProgramService
     {
-        public Guid CreatProgram(string name)
+        private readonly Client supabaseClient;
+
+        public ProgramService(Client supabaseClient)
         {
+            this.supabaseClient = supabaseClient;
+        }
+
+        public async Task<Guid> CreateProgram(string name, Guid userId)
+        {
+           UniversityProgram program = new UniversityProgram
+            {
+                Id = Guid.NewGuid(),
+                Name = name,
+                UserId = userId,
+                Semesters = new List<Semester>()
+            };
+            var res = await supabaseClient.From<UniversityProgram>().Insert(program);
+            return res.Models.First().Id;
+        }
+
+        public Task<bool> DeleteProgram(Guid programId)
+        {
+            
             throw new NotImplementedException();
         }
 
-        public bool DeleteProgram(Guid programId)
-        {
-            throw new NotImplementedException();
-        }
-
-        public IReadOnlyList<Semester> GetSemesters(Guid programId)
+        public Task<IReadOnlyList<Semester>> GetSemesters(Guid programId)
         {
             throw new NotImplementedException();
         }

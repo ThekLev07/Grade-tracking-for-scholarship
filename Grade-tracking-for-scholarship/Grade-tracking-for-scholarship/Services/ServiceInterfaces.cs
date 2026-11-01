@@ -30,10 +30,10 @@ namespace Grade_tracking_for_scholarship.Services
 
     public interface IProgramService
     {
-        public Guid CreatProgram(string name);
+        public Task<Guid> CreateProgram(string name, Guid userId);
         public void ModifyProgram(Guid programId, string newName);
-        public bool DeleteProgram(Guid programId);
-        public IReadOnlyList<Semester> GetSemesters(Guid programId);
+        public Task<bool> DeleteProgram(Guid programId);
+        public Task<IReadOnlyList<Semester>> GetSemesters(Guid programId);
     }
 
     public interface ISemesterService

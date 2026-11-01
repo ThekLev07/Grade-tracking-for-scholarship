@@ -11,23 +11,5 @@ else
     <p>Login status: Not logged in</p>
 }
 
-@if (currentSemester is not null)
-{
-    <p>Semester @currentSemester.Number: @currentSemester.Year/@(currentSemester.Year+1)/@(currentSemester.Fall ? 1 : 2)</p>
-    <p>Subjects in semester: @currentSemester.Subjects.Count</p>
+<button @onclick=CreateProgram>TEST PROGRAM</button>
 
-    @if (currentSubject is not null)
-    {
-        <p>Current subject: @currentSubject.Name (@currentSubject.Credit credits)</p>
-        <p>Can Pass?: @currentSubject.CheckSatisfaction()</p>
-        <p>Name | ID | Score | Max Score</p>
-        foreach (var r in currentSubject.GetRequirements())
-        {
-            <p>@r.Name, @r.Id @r.GetResult() / @r.MaxScore </p>
-        }
-        <input @bind="requirementId" placeholder="Id of Requirement" />
-        <input @bind="score" placeholder="Score for Requirement" />
-        <button @onclick="AddScore">Add</button>
-
-    }
-}
