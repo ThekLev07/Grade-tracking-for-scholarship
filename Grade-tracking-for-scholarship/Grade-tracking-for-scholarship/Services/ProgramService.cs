@@ -14,7 +14,7 @@ namespace Grade_tracking_for_scholarship.Services
             this.supabaseClient = supabaseClient;
         }
 
-        public async Task<Guid> CreateProgram(string name, Guid userId)
+        public async Task<UniversityProgram> CreateProgram(string name, Guid userId)
         {
            UniversityProgram program = new UniversityProgram
             {
@@ -24,23 +24,33 @@ namespace Grade_tracking_for_scholarship.Services
                 Semesters = new List<Semester>()
             };
             var res = await supabaseClient.From<UniversityProgram>().Insert(program);
-            return res.Models.First().Id;
+            return res.Models.First();
         }
 
-        public Task<bool> DeleteProgram(Guid programId)
+        public async Task<bool> DeleteProgram(UniversityProgram program)
         {
-            
-            throw new NotImplementedException();
+            var res = await supabaseClient.From<UniversityProgram>().Delete(program);
+            return res.Models.Count > 0;
         }
 
-        public Task<IReadOnlyList<Semester>> GetSemesters(Guid programId)
+        public async Task<UniversityProgram> GetProgram(UniversityProgram program)
         {
-            throw new NotImplementedException();
+            var res = supabaseClient
+                .From<UniversityProgram>()
+                .Where(p => p.Id == program.Id)
+                .Get();
+            return await Task.FromResult( res.Result.Models.First()); 
         }
 
-        public void ModifyProgram(Guid programId, string newName)
+        public async Task<UniversityProgram> ModifyProgram(Guid programId, string newName)
         {
-            throw new NotImplementedException();
+            var program = await GetProgram(new UniversityProgram { Id = programId });
+            if (program != null)
+            {
+                program.Name = newName;
+            }
+            var res = await program.Update<UniversityProgram>();
+            return await Task.FromResult(res.Models.First());
         }
     }
 }
