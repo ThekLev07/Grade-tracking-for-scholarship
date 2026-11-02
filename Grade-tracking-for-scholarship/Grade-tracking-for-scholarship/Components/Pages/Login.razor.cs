@@ -17,11 +17,15 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private string email = string.Empty;
         private string password = string.Empty;
         private string message = string.Empty;
+        private bool isLoading = false;
 
         private async Task LoginUser()
         {
+            if (isLoading) return;
+
             try
             {
+                isLoading = true;
                 var session = await UserService.LoginAsync(email, password);
 
                 if (session is null)
@@ -40,12 +44,19 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             {
                 message = $"Login failed: {ex.Message}";
             }
+            finally
+            {
+                isLoading = false;
+            }
         }
 
         private async Task LogoutUser()
         {
+            if (isLoading) return;
             try
             {
+                isLoading = true;
+
                 await UserService.LogoutAsync();
 
                 await AuthStateProvider.RefreshAuthenticationStateAsync();
@@ -57,6 +68,10 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             catch (Exception ex)
             {
                 message = $"Logout failed: {ex.Message}";
+            }
+            finally
+            {
+                isLoading = false;
             }
         }
     }

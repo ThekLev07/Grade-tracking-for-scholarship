@@ -12,14 +12,26 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private string email = string.Empty;
         private string password = string.Empty;
         private string message = string.Empty;
+        private bool isLoading = false;
 
         private async Task RegisterUser()
         {
-            var session = await UserService.RegisterAsync(email, password, username);
+            if (isLoading)
+                return;
 
-            message = session is null
-                ? "Registration failed."
-                : "Registration successful.";
+            isLoading = true;
+            try
+            {
+                await UserService.RegisterAsync(username, email, password);
+            }
+            catch (Exception ex)
+            {
+                message = $"Registration failed: {ex.Message}";
+            }
+            finally
+            {
+                isLoading = false;
+            }
         }
     }
 }
