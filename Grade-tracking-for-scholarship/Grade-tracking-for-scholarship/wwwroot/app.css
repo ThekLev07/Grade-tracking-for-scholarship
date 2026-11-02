@@ -101,3 +101,56 @@ h1:focus {
         padding-left: env(safe-area-inset-left);
     }
 }
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]) {
+    background-color: white;
+    border: 1px solid black;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 16px;
+    color: black;
+    outline: none;
+    box-sizing: border-box;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus {
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+}
+
+button,
+input[type="button"],
+input[type="submit"],
+input[type="reset"] {
+    background-color: #a8c9ad;
+    color: white;
+    border: 2px solid #82a98a;
+    border-radius: 15px;
+    padding: 9px 13px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+button:hover,
+input[type="button"]:hover,
+input[type="submit"]:hover,
+input[type="reset"]:hover {
+   background-color: #91b99a;
+   border-color: #729c7c;
+}
+
+button:active,
+input[type="button"]:active,
+input[type="submit"]:active,
+input[type="reset"]:active {
+    transform: scale(0.97);
+}
+
+button:disabled,
+input[type="button"]:disabled,
+input[type="submit"]:disabled,
+input[type="reset"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
