@@ -12,44 +12,66 @@ namespace Grade_tracking_for_scholarship.Services
             this.supabaseClient = supabaseClient;
         }
 
-        public async Task<UniversityProgram> AddSemesterToProgram(UniversityProgram program, Semester semester){
+        public async Task<UniversityProgram> AddSemesterToProgram(Guid programId, Guid semesterId){
             //Latest version of UniProgram in DB
-            var queryRes = await supabaseClient.From<UniversityProgram>().Where(p => p.Id == program.Id).Get();
+            var queryRes = await supabaseClient
+                .From<UniversityProgram>()
+                .Where(p => p.Id == programId)
+                .Get();
+            var currentSemRes = await supabaseClient
+                .From<Semester>()
+                .Where(s => s.Id == semesterId)
+                .Get();
             UniversityProgram? existingProgram = queryRes.Models.FirstOrDefault();
+            Semester? semester = currentSemRes.Models.First();
             if (existingProgram == null)
             {
                 throw new Exception("Program not found");
+            }
+            if (semester == null)
+            {
+                throw new Exception("Semester not found");
             }
             if (existingProgram.Id == semester.ProgramId)
             {
                 return existingProgram; //Already linked
             }
-            if (existingProgram.Semesters.Any(s => s.Id == semester.Id))
+            if (existingProgram.Semesters.Any(s => s.Id == semesterId))
             {
                 throw new Exception("Semester with this number already exists in the program");
             }
             //Latest version of Semester in DB
-            var semesterRes = await supabaseClient.From<Semester>().Where(s => s.Id == semester.Id).Get();
+            var semesterRes = await supabaseClient
+                .From<Semester>()
+                .Where(s => s.Id == semesterId)
+                .Get();
             Semester? existingSemester = semesterRes.Models.FirstOrDefault();
             if (existingSemester != null) //Already stored in DB
             {
-                var programRes = await supabaseClient.From<UniversityProgram>().Where(p => p.Id == existingSemester.ProgramId).Get();
+                var programRes = await supabaseClient
+                    .From<UniversityProgram>()
+                    .Where(p => p.Id == existingSemester.ProgramId)
+                    .Get();
                 UniversityProgram? currentProgram = programRes.Models.FirstOrDefault();
                 if (currentProgram != null && currentProgram.Id != existingProgram.Id)
                 {
-                    await RemoveSemesterFromProgram(existingProgram, existingSemester);
+                    await RemoveSemesterFromProgram(existingProgram.Id, existingSemester.Id);
                 }
             }
-            semester.ProgramId = program.Id;
-            var insertRes = await supabaseClient.From<Semester>().Insert(semester);
-            return existingProgram;
+            semester.ProgramId = programId;
+            await supabaseClient.From<Semester>().Insert(semester);
+            var updatedProgramRes = await supabaseClient
+                .From<UniversityProgram>()
+                .Where(p => p.Id == programId)
+                .Get();
+            return updatedProgramRes.Models.First();
         }
 
-        public async Task<Semester> CreateSemester(UniversityProgram program, int number = -1)
+        public async Task<Semester> CreateSemester(Guid programId, int number = -1)
         {
             var queryRes = await supabaseClient
                 .From<UniversityProgram>()
-                .Where(p => p.Id == program.Id)
+                .Where(p => p.Id == programId)
                 .Get();
             UniversityProgram? existingProgram = queryRes.Models.FirstOrDefault();
             if (existingProgram == null)
@@ -67,7 +89,7 @@ namespace Grade_tracking_for_scholarship.Services
             Semester newSemester = new Semester
             {
                 Id = Guid.NewGuid(),
-                ProgramId = program.Id,
+                ProgramId = programId,
                 Year = DateTime.Now.Year,
                 Fall = false,
                 Number = number,
@@ -79,11 +101,11 @@ namespace Grade_tracking_for_scholarship.Services
             return res.Models.First(); 
         }
 
-        public async Task<Semester> ModifySemester(Semester semester, int newNumber)
+        public async Task<Semester> ModifySemester(Guid semesterId, int newNumber)
         {
             var res = await supabaseClient
                 .From<Semester>()
-                .Where(s => s.Id == semester.Id)
+                .Where(s => s.Id == semesterId)
                 .Get();
             Semester? existingSemester = res.Models.FirstOrDefault();
             if (existingSemester == null)
@@ -108,23 +130,31 @@ namespace Grade_tracking_for_scholarship.Services
             return updateRes.Models.First();
         }
 
-        public async Task<Semester> RemoveSemesterFromProgram(UniversityProgram program, Semester semester)
+        public async Task<UniversityProgram> RemoveSemesterFromProgram(Guid programId, Guid semesterId)
         {
             var queryRes = await supabaseClient
                 .From<UniversityProgram>()
-                .Where(p => p.Id == program.Id)
+                .Where(p => p.Id == programId)
                 .Get();
             UniversityProgram? existingProgram = queryRes.Models.FirstOrDefault();
             if (existingProgram == null)
             {
                 throw new Exception("Program not found");
             }
-            if (!existingProgram.Semesters.Any(s => s.Id == semester.Id))
+            if (!existingProgram.Semesters.Any(s => s.Id == semesterId))
             {
                 throw new Exception("Semester not found in the program");
             }
-            var res = await supabaseClient.From<Semester>().Where(s => s.Id == semester.Id).Delete();
-            return res.Models.First();
+            var res = await supabaseClient
+                .From<Semester>()
+                .Where(s => s.Id == semesterId)
+                .Delete();
+            var updatedProgramRes = await supabaseClient
+                .From<UniversityProgram>()
+                .Where(p => p.Id == existingProgram.Id)
+                .Get();
+            UniversityProgram updatedProgram = updatedProgramRes.Models.First();
+            return updatedProgram;
         }
     }
 }

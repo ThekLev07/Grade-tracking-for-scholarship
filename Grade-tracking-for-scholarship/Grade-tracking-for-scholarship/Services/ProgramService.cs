@@ -14,6 +14,12 @@ namespace Grade_tracking_for_scholarship.Services
             this.supabaseClient = supabaseClient;
         }
 
+        public async Task<List<UniversityProgram>> GetProgramsForUser(Guid userId)
+        {
+            var res = await supabaseClient.From<UniversityProgram>().Where(p => p.UserId == userId).Get();
+            return res.Models;
+        }
+
         public async Task<UniversityProgram> CreateProgram(string name, Guid userId)
         {
            UniversityProgram program = new UniversityProgram
@@ -27,13 +33,13 @@ namespace Grade_tracking_for_scholarship.Services
             return res.Models.First();
         }
 
-        public async Task<bool> DeleteProgram(UniversityProgram program)
+        public async Task<bool> DeleteProgram(Guid programId)
         {
-            var res = await supabaseClient.From<UniversityProgram>().Delete(program);
+            var res = await supabaseClient.From<UniversityProgram>().Where(p => p.Id == programId).Delete();
             return res.Models.Count > 0;
         }
 
-        public async Task<UniversityProgram> GetProgram(UniversityProgram program)
+        private async Task<UniversityProgram> GetProgram(UniversityProgram program)
         {
             var res = supabaseClient
                 .From<UniversityProgram>()
@@ -44,11 +50,12 @@ namespace Grade_tracking_for_scholarship.Services
 
         public async Task<UniversityProgram> ModifyProgram(Guid programId, string newName)
         {
-            var program = await GetProgram(new UniversityProgram { Id = programId });
-            if (program != null)
+            UniversityProgram program = await GetProgram(new UniversityProgram { Id = programId });
+            if (program == null)
             {
-                program.Name = newName;
+                throw new Exception("Program not found");
             }
+            program.Name = newName;
             var res = await program.Update<UniversityProgram>();
             return await Task.FromResult(res.Models.First());
         }

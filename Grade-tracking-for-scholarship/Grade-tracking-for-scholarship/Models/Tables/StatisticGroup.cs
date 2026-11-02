@@ -15,14 +15,17 @@ public class StatisticGroup : BaseModel
     [Column("type")]
     public GroupType Type { get; set; }
 
-    [Column("treshold")]
-    public float Treshold { get; set; }
+    [Column("threshold")]
+    public float Threshold { get; set; }
 
     [Column("value_list")]
     public List<float> ValueList { get; set; } = new List<float>();
 
     [Column("subject_id")]
     public Guid SubjectId { get; set; }
+
+    [Reference(typeof(RequirementStatisticGroup))]
+    public List<RequirementStatisticGroup> RequirementLinks { get; set; } = new();
 }
 
 [JsonConverter(typeof(StringEnumConverter))]

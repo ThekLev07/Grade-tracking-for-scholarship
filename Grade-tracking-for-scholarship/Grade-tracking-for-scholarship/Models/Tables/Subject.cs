@@ -28,5 +28,8 @@ public class Subject : BaseModel
     public List<Requirement> Requirements { get; set; } = new();
 
     [Reference(typeof(StatisticGroup))]
+    public List<StatisticGroup> StatisticGroups { get; set; } = new();
+
+    [Reference(typeof(StatisticGroup))]
     public StatisticGroup? GradeTable { get; set; }
 }

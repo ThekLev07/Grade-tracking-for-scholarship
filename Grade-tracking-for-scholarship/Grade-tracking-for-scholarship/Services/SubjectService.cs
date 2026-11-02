@@ -1,47 +1,194 @@
-﻿using Grade_tracking_for_scholarship.Models;
+﻿using Supabase;
+using Grade_tracking_for_scholarship.Models.Tables;
 
 namespace Grade_tracking_for_scholarship.Services
 {
     public class SubjectService : ISubjectService
     {
-        public bool AddGradeTable(Guid subjectId, Guid gradeTableId)
+        private readonly Client supabaseClient;
+
+        public SubjectService(Client supabaseClient)
         {
-            throw new NotImplementedException();
+            this.supabaseClient = supabaseClient;
         }
 
-        public bool AddRequirementGroups(Guid subjectId, params Guid[] requirementGroupIds)
+        public async Task<Semester> AddSubjectToSemester(Guid semesterId, Guid subjectId)
         {
-            throw new NotImplementedException();
+            var semesterRes = await supabaseClient
+                .From<Semester>()
+                .Where(s => s.Id == semesterId)
+                .Get();
+            Semester? existingSemester = semesterRes.Models.FirstOrDefault();
+            if (existingSemester == null)
+            {
+                throw new Exception("Semester not found");
+            }
+            var subjectRes = await supabaseClient
+                .From<Subject>()
+                .Where(s => s.Id == subjectId)
+                .Get();
+            Subject? existingSubject = subjectRes.Models.FirstOrDefault();
+            if (existingSubject == null)
+            {
+                throw new Exception("Subject not found");
+            }
+            if (existingSubject.SemesterId == semesterId)
+            {
+                return existingSemester; //Already linked
+            }
+            existingSubject.SemesterId = semesterId;
+            await existingSubject.Update<Subject>();
+            var updateRes = await supabaseClient
+                .From<Semester>()
+                .Where(s => s.Id == semesterId)
+                .Get();
+            return updateRes.Models.First();
         }
 
-        public bool AddRequirements(Guid subjectId, params Guid[] requirementIds)
+        public async Task<bool> CheckSatisfaction(Guid subjectId)
         {
-            throw new NotImplementedException();
+            var subjectRes = await supabaseClient
+                .From<Subject>()
+                .Select("*, statistic_group(*, requirement_statistic_group(*, requirement(*)))")
+                .Where(s => s.Id == subjectId)
+                .Get();
+            Subject? existingSubject = subjectRes.Models.FirstOrDefault();
+            if (existingSubject == null)
+            {
+                throw new Exception("Subject not found");
+            }
+            if (existingSubject.StatisticGroups == null || existingSubject.StatisticGroups.Count == 0)
+            {
+                return true;
+            }
+            bool canSatisfy = true;
+            foreach (var reqGroup in existingSubject.StatisticGroups)
+            {
+                bool sumGroup = reqGroup.Type == GroupType.SUM;
+                float goal = reqGroup.Threshold;
+                float acc = 0;
+                foreach (var link in reqGroup.RequirementLinks)
+                {
+                    Requirement requirement = link.Requirement;
+                    if (requirement == null)
+                    {
+                        throw new Exception("Requirement not found for the statistic group");
+                    }
+                    if (sumGroup)
+                    {
+                        acc += requirement.Result;
+                    }
+                    else if (requirement.Result < goal)
+                    {
+                        return false;
+                    }
+
+                }
+                if (sumGroup && acc < goal)
+                {
+                    return false;
+                }
+            }
+            return canSatisfy;
         }
 
-        public bool CheckSatisfaction(Guid subjectId)
+        public async Task<Subject> CreateSubject(Guid semesterId, string name, int creditCount)
         {
-            throw new NotImplementedException();
+            Subject newSub = new Subject
+            {
+                Id = Guid.NewGuid(),
+                Name = name,
+                Credit = creditCount,
+                SemesterId = semesterId
+            };
+            var semesterRes = supabaseClient.From<Semester>().Where(s => s.Id == semesterId).Get();
+            Semester semester = semesterRes.Result.Models.First();
+            if (semester == null)
+            {
+                throw new Exception("Semester not found");
+            }
+            if (semester.Subjects.Any(s => s.Name == name))
+            {
+                throw new Exception("Subject with this name already exists in the semester");
+            }
+            var res = await supabaseClient
+                .From<Subject>()
+                .Insert(newSub);
+            return res.Models.First();
         }
 
-        public Guid CreateSubject(string name, int creditCount)
+        public async Task<Subject> ModifySubject(Guid subjectId, string newName = "", int newCreditCount = -1)
         {
-            throw new NotImplementedException();
+            var queryRes = await supabaseClient
+                .From<Subject>()
+                .Where(s => s.Id == subjectId)
+                .Get();
+            Subject? existingSubject = queryRes.Models.FirstOrDefault();
+            if (existingSubject == null)
+            {
+                throw new Exception("Subject not found");
+            }
+            if (!string.IsNullOrEmpty(newName))
+            {
+                existingSubject.Name = newName;
+            }
+            if (newCreditCount != -1)
+            {
+                existingSubject.Credit = newCreditCount;
+            }
+            var updateRes = await existingSubject.Update<Subject>();
+            return updateRes.Models.First();
         }
 
-        public GradeTable GetGradeTable(Guid subjectId)
+        public async Task<Semester> RemoveSubjectFromSemester(Guid semesterId, Guid subjectId)
         {
-            throw new NotImplementedException();
+            var semesterRes = await supabaseClient
+                .From<Semester>()
+                .Where(s => s.Id == semesterId)
+                .Get();
+            Semester? existingSemester = semesterRes.Models.FirstOrDefault();
+            if (existingSemester == null)
+            {
+                throw new Exception("Semester not found");
+            }
+            var subjectRes = await supabaseClient
+                .From<Subject>()
+                .Where(s => s.Id == subjectId)
+                .Get();
+            Subject? existingSubject = subjectRes.Models.FirstOrDefault();
+            if (existingSubject == null)
+            {
+                throw new Exception("Subject not found");
+            }
+            if (existingSubject.SemesterId != semesterId)
+            {
+                throw new Exception("Subject does not belong to the specified semester");
+            }
+            var res = await supabaseClient
+                .From<Subject>()
+                .Where(s => s.Id == subjectId)
+                .Delete();
+            var updatedSemesterRes = await supabaseClient
+                .From<Semester>()
+                .Where(s => s.Id == semesterId)
+                .Get();
+            return updatedSemesterRes.Models.First();
         }
 
-        public IReadOnlyList<RequirementGroup> GetRequirementGroups(Guid subjectId)
+        public async Task<Subject> ToggleCompletion(Guid subjectId)
         {
-            throw new NotImplementedException();
-        }
-
-        public IReadOnlyList<Models.Tables.Requirement> GetRequirements(Guid subjectId)
-        {
-            throw new NotImplementedException();
+            var subjectRes = await supabaseClient
+                .From<Subject>()
+                .Where(s => s.Id == subjectId)
+                .Get();
+            Subject? existingSubject = subjectRes.Models.FirstOrDefault();
+            if (existingSubject == null)
+            {
+                throw new Exception("Subject not found");
+            }
+            existingSubject.Completed = !existingSubject.Completed;
+            var updateRes = await existingSubject.Update<Subject>();
+            return updateRes.Models.First();
         }
     }
 }

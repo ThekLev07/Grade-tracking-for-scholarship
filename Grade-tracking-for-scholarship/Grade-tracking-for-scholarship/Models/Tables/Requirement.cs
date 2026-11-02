@@ -39,6 +39,8 @@ public class Requirement : BaseModel
     [Column("type")]
     public RequirementType Type { get; set; }
 
+    [Reference(typeof(RequirementStatisticGroup))]
+    public List<RequirementStatisticGroup> StatisticGroupLinks { get; set; } = new();
 }
 
 

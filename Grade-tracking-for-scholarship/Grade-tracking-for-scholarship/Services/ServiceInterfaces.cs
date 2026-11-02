@@ -30,38 +30,50 @@ namespace Grade_tracking_for_scholarship.Services
 
     public interface IProgramService
     {
+        public Task<List<UniversityProgram>> GetProgramsForUser(Guid userId);
         public Task<UniversityProgram> CreateProgram(string name, Guid userId);
         public Task<UniversityProgram> ModifyProgram(Guid programId, string newName);
-        public Task<UniversityProgram> GetProgram(Guid programId);
         public Task<bool> DeleteProgram(Guid programId);
     }
 
     public interface ISemesterService
     {
-        public Task<Semester> CreateSemester(UniversityProgram program, int number = -1);
-        public Task<UniversityProgram> AddSemesterToProgram(UniversityProgram program, Semester semester);
-        public Task<Semester> RemoveSemesterFromProgram(UniversityProgram program, Semester semester);
-        public Task<Semester> ModifySemester(Semester semester, int newNumber);
+        public Task<Semester> CreateSemester(Guid programId, int number = -1);
+        public Task<Semester> ModifySemester(Guid semesterId, int newNumber);
+        public Task<UniversityProgram> AddSemesterToProgram(Guid programId, Guid semesterId);
+        public Task<UniversityProgram> RemoveSemesterFromProgram(Guid programId, Guid semesterId);
 
         //public Task<IReadOnlyList<Subject>> GetSubjects(Semester semester);
     }
     public interface ISubjectService
     {
-        Guid CreateSubject(string name, int creditCount);
-        bool AddRequirements(Guid subjectId, params Guid[] requirementIds);
-        bool AddRequirementGroups(Guid subjectId, params Guid[] requirementGroupIds);
-        bool AddGradeTable(Guid subjectId, Guid gradeTableId);
-        bool CheckSatisfaction(Guid subjectId);
-        public IReadOnlyList<Requirement> GetRequirements(Guid subjectId);
-        public IReadOnlyList<RequirementGroup> GetRequirementGroups(Guid subjectId);
-        public GradeTable GetGradeTable(Guid subjectId);
+        public Task<Subject> CreateSubject(Guid semesterId, string name, int creditCount);
+        public Task<Subject> ModifySubject(Guid subjectId, string newName = "", int newCreditCount = -1);
+        public Task<Semester> AddSubjectToSemester(Guid semesterId, Guid subjectId);
+        public Task<Semester> RemoveSubjectFromSemester(Guid semesterId, Guid subjectId);
+        public Task<bool> CheckSatisfaction(Guid subjectId);
+        public Task<Subject> ToggleCompletion(Guid subjectId);
+        //bool AddRequirements(Guid subjectId, params Guid[] requirementIds);
+        //bool AddRequirementGroups(Guid subjectId, params Guid[] requirementGroupIds);
+        //bool AddGradeTable(Guid subjectId, Guid gradeTableId);
+        //public IReadOnlyList<Requirement> GetRequirements(Guid subjectId);
+        //public IReadOnlyList<RequirementGroup> GetRequirementGroups(Guid subjectId);
+        //public GradeTable GetGradeTable(Guid subjectId);
     }
 
     public interface IRequirementService
     {
-        Guid CreateRequirement(RequirementType type, string name);
-        bool ModifyRequirement(Guid requirementId, RequirementType? type, string? name, float? maxScore, float? score, bool? isCompleted);
-        bool DeleteRequirement(Guid requirementId);
+        public Task<Requirement> CreateRequirement(Guid subjectId, RequirementType type, string name, float maxScore = -1, float score = -1);
+        public Task<Requirement> ModifyRequirement(Guid requirementId, RequirementType? type, string name = "", float maxScore = -1, float score = -1);
+        public Task<Subject> RemoveRequirementFromSubject(Guid semesterId, Guid requirementId);
+        public Task<StatisticGroup> CreateStatisticGroup(Guid subjectId, GroupType type, float threshold);
+        public Task<StatisticGroup> ModifyStatisticGroup(Guid groupId, GroupType? type = null, float? threshold = -1);
+        public Task<StatisticGroup> RemoveStatisticGroupFromSubject(Guid subjectId, Guid groupId);
+        public Task<StatisticGroup> CreateGradeTable(Guid subjectId, List<float> value_list);
+        public Task<StatisticGroup> ModifyGradeTable(Guid subjectId, List<float> value_list);
+        public Task<StatisticGroup> RemoveGradeTableFromSubject(Guid subjectId, Guid gradeTableId);
+        public Task<Subject> AddRequirementToGroup(Guid groupId, Guid requirementId);
+        public Task<Subject> RemoveRequirementFromGroup(Guid groupId, Guid requirementId);
     }
 
 }
