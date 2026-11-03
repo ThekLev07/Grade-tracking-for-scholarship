@@ -1,172 +1,181 @@
 ﻿@page "/"
+<div class="flex flex-col gap-5 w-full min-w-0">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 w-full mb-5">
+        <h1 class="font-bold !text-4xl">
+            Create test data
+        </h1>
 
-<h1>Semester name</h1>
+        <button @onclick="LoadPrograms"
+                disabled="@isLoadingPrograms"
+                class="w-full lg:w-auto shrink-0">
+            LOAD PROGRAM HIERARCHY
+        </button>
+    </div>
+    <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-3 lg:gap-5 w-full">
+        <div class="lg:min-w-[150px] shrink-0">Create program</div>
+        <input placeholder="Name" @bind="programName" class="flex-1 min-w-0" />
+        <input placeholder="User ID" @bind="programUserId" class="flex-1 min-w-0" />
+        <button @onclick="CreateProgram" disabled="@isCreating" class="w-full lg:w-auto shrink-0">
+            Create
+        </button>
+    </div>
+    <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-3 lg:gap-5 w-full">
+        <div class="lg:min-w-[150px] shrink-0">Create semester</div>
+        <input placeholder="Program ID" @bind="semesterProgramId" class="flex-1 min-w-0" />
+        <input type="number" placeholder="Number" @bind="semesterNumber" class="flex-1 min-w-0" />
+        <button @onclick="CreateSemester" disabled="@isCreating" class="w-full lg:w-auto shrink-0">
+            Create
+        </button>
+    </div>
+    <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-3 lg:gap-5 w-full">
+        <div class="lg:min-w-[150px] shrink-0">Create subject</div>
+        <input placeholder="Semester ID" @bind="subjectSemesterId" class="flex-1 min-w-0" />
+        <input placeholder="Name" @bind="subjectName" class="flex-1 min-w-0" />
+        <input type="number" placeholder="Credit count" @bind="subjectCreditCount" class="flex-1 min-w-0" />
+        <button @onclick="CreateSubject" disabled="@isCreating" class="w-full lg:w-auto shrink-0">
+            Create
+        </button>
+    </div>
+    <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-3 lg:gap-5 w-full">
+        <div class="lg:min-w-[150px] shrink-0">Create requirement</div>
+        <input placeholder="Subject ID" @bind="requirementSubjectId" class="flex-1 min-w-0" />
+        <select @bind="requirementType" class="flex-1 min-w-0">
+            <option value="ORAL">ORAL</option>
+            <option value="WRITTEN">WRITTEN</option>
+            <option value="MIXED">MIXED</option>
+            <option value="TEST">TEST</option>
+            <option value="TASK">TASK</option>
+        </select>
+        <input placeholder="Name" @bind="requirementName" class="flex-1 min-w-0" />
+        <input type="number" placeholder="Maximum score" @bind="requirementMaxScore" class="flex-1 min-w-0" />
+        <input type="number" placeholder="Score" @bind="requirementScore" class="flex-1 min-w-0" />
+        <button @onclick="CreateRequirement" disabled="@isCreating" class="w-full lg:w-auto shrink-0">
+            Create
+        </button>
+    </div>
+    <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-3 lg:gap-5 w-full">
+        <div class="lg:min-w-[150px] shrink-0">Create statistic group</div>
+        <input placeholder="Subject ID" @bind="statisticGroupSubjectId" class="flex-1 min-w-0" />
+        <select @bind="statisticGroupType" class="flex-1 min-w-0">
+            <option value="SUM">SUM</option>
+            <option value="INDIVIDUAL">INDIVIDUAL</option>
+        </select>
+        <input type="number" placeholder="Threshold" @bind="statisticGroupThreshold" class="flex-1 min-w-0" />
+        <button @onclick="CreateStatisticGroup" disabled="@isCreating" class="w-full lg:w-auto shrink-0">
+            Create
+        </button>
+    </div>
+    <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-3 lg:gap-5 w-full">
+        <div class="lg:min-w-[150px] shrink-0">Create grade table</div>
+        <input placeholder="Subject ID" @bind="gradeTableSubjectId" class="flex-1 min-w-0" />
+        <input placeholder="Values, comma-separated" @bind="gradeTableValues" class="flex-1 min-w-0" />
+        <button @onclick="CreateGradeTable" disabled="@isCreating" class="w-full lg:w-auto shrink-0">
+            Create
+        </button>
+    </div>
 
-<button @onclick="LoadPrograms" disabled="@isLoadingPrograms">LOAD PROGRAM HIERARCHY</button>
+</div>
 
-<h2>Create test data</h2>
-
-<p>
-    <strong>Create program</strong>
-    <input placeholder="Name" @bind="programName" />
-    <input placeholder="User ID" @bind="programUserId" />
-    <button @onclick="CreateProgram" disabled="@isCreating">Create</button>
-</p>
-
-<p>
-    <strong>Create semester</strong>
-    <input placeholder="Program ID" @bind="semesterProgramId" />
-    <input type="number" placeholder="Number" @bind="semesterNumber" />
-    <button @onclick="CreateSemester" disabled="@isCreating">Create</button>
-</p>
-
-<p>
-    <strong>Create subject</strong>
-    <input placeholder="Semester ID" @bind="subjectSemesterId" />
-    <input placeholder="Name" @bind="subjectName" />
-    <input type="number" placeholder="Credit count" @bind="subjectCreditCount" />
-    <button @onclick="CreateSubject" disabled="@isCreating">Create</button>
-</p>
-
-<p>
-    <strong>Create requirement</strong>
-    <input placeholder="Subject ID" @bind="requirementSubjectId" />
-    <select @bind="requirementType">
-        <option value="ORAL">ORAL</option>
-        <option value="WRITTEN">WRITTEN</option>
-        <option value="MIXED">MIXED</option>
-        <option value="TEST">TEST</option>
-        <option value="TASK">TASK</option>
-    </select>
-    <input placeholder="Name" @bind="requirementName" />
-    <input type="number" placeholder="Maximum score" @bind="requirementMaxScore" />
-    <input type="number" placeholder="Score" @bind="requirementScore" />
-    <button @onclick="CreateRequirement" disabled="@isCreating">Create</button>
-</p>
-
-<p>
-    <strong>Create statistic group</strong>
-    <input placeholder="Subject ID" @bind="statisticGroupSubjectId" />
-    <select @bind="statisticGroupType">
-        <option value="SUM">SUM</option>
-        <option value="INDIVIDUAL">INDIVIDUAL</option>
-    </select>
-    <input type="number" placeholder="Threshold" @bind="statisticGroupThreshold" />
-    <button @onclick="CreateStatisticGroup" disabled="@isCreating">Create</button>
-</p>
-
-<p>
-    <strong>Create grade table</strong>
-    <input placeholder="Subject ID" @bind="gradeTableSubjectId" />
-    <input placeholder="Values, comma-separated" @bind="gradeTableValues" />
-    <button @onclick="CreateGradeTable" disabled="@isCreating">Create</button>
-</p>
 
 @if (createError is not null)
 {
-    <p>Error: @createError</p>
-}
-
-@if (isLoadingPrograms)
+    <div>Error: @createError</div>
+} else if (isLoadingPrograms)
 {
-    <p>Loading programs...</p>
-}
-
-@if (programsError is not null)
+    <div>Loading programs...</div>
+} else if (programsError is not null)
 {
-    <p>Error: @programsError</p>
-}
-
-@if (!isLoadingPrograms && programs.Count == 0 && programsError is null)
+    <div>Error: @programsError</div>
+} else if (!isLoadingPrograms && programs.Count == 0 && programsError is null)
 {
-    <p>No programs found.</p>
-}
-
-@foreach (var program in programs)
+    <div>No programs found.</div>
+} else
 {
-    <ul>
-        <li>
-            Program: @program.Id - @program.Name
+    foreach (var program in programs)
+    {
+        <ul>
+            <li>
+                Program: @program.Id - @program.Name
 
-            @if (program.Semesters.Count == 0)
-            {
-                <p>No semesters.</p>
-            }
-            else
-            {
-                <ul>
-                    @foreach (var semester in program.Semesters)
-                    {
-                        <li>
-                            Semester: @semester.Id - Number: @semester.Number
+                @if (program.Semesters.Count == 0)
+                {
+                    <div>No semesters.</div>
+                }
+                else
+                {
+                    <ul>
+                        @foreach (var semester in program.Semesters)
+                        {
+                            <li>
+                                Semester: @semester.Id - Number: @semester.Number
 
-                            @if (semester.Subjects.Count == 0)
-                            {
-                                <p>No subjects.</p>
-                            }
-                            else
-                            {
-                                <ul>
-                                    @foreach (var subject in semester.Subjects)
-                                    {
-                                        <li>
-                                            Subject: @subject.Id - @subject.Name
+                                @if (semester.Subjects.Count == 0)
+                                {
+                                    <div>No subjects.</div>
+                                }
+                                else
+                                {
+                                    <ul>
+                                        @foreach (var subject in semester.Subjects)
+                                        {
+                                            <li>
+                                                Subject: @subject.Id - @subject.Name
 
-                                            <ul>
-                                                <li>
-                                                    Requirements
-                                                    @if (subject.Requirements.Count == 0)
-                                                    {
-                                                        <p>None.</p>
-                                                    }
-                                                    else
-                                                    {
-                                                        <ul>
-                                                            @foreach (var requirement in subject.Requirements)
-                                                            {
-                                                                <li>Requirement: @requirement.Id - @requirement.Name</li>
-                                                            }
-                                                        </ul>
-                                                    }
-                                                </li>
-                                                <li>
-                                                    Statistic groups
-                                                    @if (subject.StatisticGroups.Count == 0)
-                                                    {
-                                                        <p>None.</p>
-                                                    }
-                                                    else
-                                                    {
-                                                        <ul>
-                                                            @foreach (var statisticGroup in subject.StatisticGroups)
-                                                            {
-                                                                <li>Statistic group: @statisticGroup.Id - Type: @statisticGroup.Type</li>
-                                                            }
-                                                        </ul>
-                                                    }
-                                                </li>
-                                                <li>
-                                                    Grade table
-                                                    @if (subject.GradeTable is null)
-                                                    {
-                                                        <p>(null)</p>
-                                                    }
-                                                    else
-                                                    {
-                                                        <p>Grade table: @subject.GradeTable.Id - Type: @subject.GradeTable.Type</p>
-                                                    }
-                                                </li>
-                                            </ul>
-                                        </li>
-                                    }
-                                </ul>
-                            }
-                        </li>
-                    }
-                </ul>
-            }
-        </li>
-    </ul>
+                                                <ul>
+                                                    <li>
+                                                        Requirements
+                                                        @if (subject.Requirements.Count == 0)
+                                                        {
+                                                            <div>None.</div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <ul>
+                                                                @foreach (var requirement in subject.Requirements)
+                                                                {
+                                                                    <li>Requirement: @requirement.Id - @requirement.Name</li>
+                                                                }
+                                                            </ul>
+                                                        }
+                                                    </li>
+                                                    <li>
+                                                        Statistic groups
+                                                        @if (subject.StatisticGroups.Count == 0)
+                                                        {
+                                                            <div>None.</div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <ul>
+                                                                @foreach (var statisticGroup in subject.StatisticGroups)
+                                                                {
+                                                                    <li>Statistic group: @statisticGroup.Id - Type: @statisticGroup.Type</li>
+                                                                }
+                                                            </ul>
+                                                        }
+                                                    </li>
+                                                    <li>
+                                                        Grade table
+                                                        @if (subject.GradeTable is null)
+                                                        {
+                                                            <div>(null)</div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div>Grade table: @subject.GradeTable.Id - Type: @subject.GradeTable.Type</div>
+                                                        }
+                                                    </li>
+                                                </ul>
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </li>
+        </ul>
 
+    }
 }
-
