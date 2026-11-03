@@ -2,7 +2,7 @@
 using Supabase.Gotrue;
 using Supabase.Gotrue.Interfaces;
 
-namespace Grade_tracking_for_scholarship.Services;
+namespace Grade_tracking_for_scholarship.Models;
 
 public class SessionPersistence : IGotrueSessionPersistence<Session>
 {

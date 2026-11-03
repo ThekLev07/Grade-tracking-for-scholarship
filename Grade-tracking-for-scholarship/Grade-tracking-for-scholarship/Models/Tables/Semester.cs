@@ -1,4 +1,5 @@
-﻿using Supabase.Postgrest.Attributes;
+﻿using Newtonsoft.Json;
+using Supabase.Postgrest.Attributes;
 using Supabase.Postgrest.Models;
 
 namespace Grade_tracking_for_scholarship.Models.Tables;
@@ -6,6 +7,7 @@ namespace Grade_tracking_for_scholarship.Models.Tables;
 [Table("semester")]
 public class Semester : BaseModel
 {
+    public const string DeepQuery = "*,subject(*,reqs:requirement(*),stat_groups:statistic_group!statistic_group_subject_id_fkey(*,requirement_statistic_group(*,linked_req:requirement(*))),grade_table:statistic_group!subject_grade_table_fkey(*))";
     [PrimaryKey("id")]
     public Guid Id { get; set; } = Guid.NewGuid();
 
@@ -21,6 +23,8 @@ public class Semester : BaseModel
     [Column("number")]
     public int Number { get; set; }
 
-    [Reference(typeof(Subject))]
+    //[Reference(typeof(Subject))]
+    [JsonProperty("subject")]
     public List<Subject> Subjects { get; set; } = new();
+    public bool ShouldSerializeSubjects() => false;
 }

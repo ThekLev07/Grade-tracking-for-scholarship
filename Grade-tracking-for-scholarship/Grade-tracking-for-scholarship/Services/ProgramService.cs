@@ -1,5 +1,5 @@
-﻿using Grade_tracking_for_scholarship.Models.Tables;
-using Microsoft.AspNetCore.Components;
+﻿using Grade_tracking_for_scholarship.Models;
+using Grade_tracking_for_scholarship.Models.Tables;
 using Supabase;
 
 
@@ -8,13 +8,20 @@ namespace Grade_tracking_for_scholarship.Services
     public class ProgramService : IProgramService
     {
         private readonly Client supabaseClient;
+        private readonly IQuerryService querryService;
 
-        public ProgramService(Client supabaseClient)
+        public ProgramService(Client supabaseClient, IQuerryService querryService)
         {
             this.supabaseClient = supabaseClient;
+            this.querryService = querryService;
         }
 
-        public async Task<Guid> CreateProgram(string name, Guid userId)
+        public Task<List<UniversityProgram>> GetProgramsForUser(Guid userId)
+        {
+            return querryService.GetFullProgramsForUser(userId);
+        }
+
+        public async Task<UniversityProgram> CreateProgram(string name, Guid userId)
         {
            UniversityProgram program = new UniversityProgram
             {
@@ -24,23 +31,30 @@ namespace Grade_tracking_for_scholarship.Services
                 Semesters = new List<Semester>()
             };
             var res = await supabaseClient.From<UniversityProgram>().Insert(program);
-            return res.Models.First().Id;
+            return await querryService.GetFullProgram(res.Models.First().Id);
         }
 
-        public Task<bool> DeleteProgram(Guid programId)
+        public async Task<bool> DeleteProgram(Guid programId)
         {
-            
-            throw new NotImplementedException();
+            var res = await supabaseClient.From<UniversityProgram>().Where(p => p.Id == programId).Delete();
+            return res.Models.Count > 0;
         }
 
-        public Task<IReadOnlyList<Semester>> GetSemesters(Guid programId)
+        private async Task<UniversityProgram> GetProgram(UniversityProgram program)
         {
-            throw new NotImplementedException();
+            return await querryService.GetFullProgram(program.Id);
         }
 
-        public void ModifyProgram(Guid programId, string newName)
+        public async Task<UniversityProgram> ModifyProgram(Guid programId, string newName)
         {
-            throw new NotImplementedException();
+            UniversityProgram program = await GetProgram(new UniversityProgram { Id = programId });
+            if (program == null)
+            {
+                throw new Exception("Program not found");
+            }
+            program.Name = newName;
+            await program.Update<UniversityProgram>();
+            return await querryService.GetFullProgram(program.Id);
         }
     }
 }

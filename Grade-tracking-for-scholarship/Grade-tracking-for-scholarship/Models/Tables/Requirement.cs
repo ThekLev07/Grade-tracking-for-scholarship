@@ -9,6 +9,7 @@ namespace Grade_tracking_for_scholarship.Models.Tables;
 [Table("requirement")]
 public class Requirement : BaseModel
 {
+    public const string DeepQuery = "*";
     [PrimaryKey("id", shouldInsert: true)]
     public Guid Id { get; set; } = Guid.NewGuid();
 
@@ -39,6 +40,8 @@ public class Requirement : BaseModel
     [Column("type")]
     public RequirementType Type { get; set; }
 
+    [Reference(typeof(RequirementStatisticGroup))]
+    public List<RequirementStatisticGroup> StatisticGroupLinks { get; set; } = new();
 }
 
 
