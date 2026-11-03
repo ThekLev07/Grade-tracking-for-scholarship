@@ -6,10 +6,12 @@ namespace Grade_tracking_for_scholarship.Services
     public class SemesterService : ISemesterService
     {
         private readonly Client supabaseClient;
+        private readonly IQuerryService querryService;
 
-        public SemesterService(Client supabaseClient)
+        public SemesterService(Client supabaseClient, IQuerryService querryService)
         {
             this.supabaseClient = supabaseClient;
+            this.querryService = querryService;
         }
 
         public async Task<UniversityProgram> AddSemesterToProgram(Guid programId, Guid semesterId){
@@ -34,7 +36,7 @@ namespace Grade_tracking_for_scholarship.Services
             }
             if (existingProgram.Id == semester.ProgramId)
             {
-                return existingProgram; //Already linked
+                return await querryService.GetFullProgram(existingProgram.Id); //Already linked
             }
             if (existingProgram.Semesters.Any(s => s.Id == semesterId))
             {
@@ -64,7 +66,7 @@ namespace Grade_tracking_for_scholarship.Services
                 .From<UniversityProgram>()
                 .Where(p => p.Id == programId)
                 .Get();
-            return updatedProgramRes.Models.First();
+            return await querryService.GetFullProgram(updatedProgramRes.Models.First().Id);
         }
 
         public async Task<Semester> CreateSemester(Guid programId, int number = -1)
@@ -93,12 +95,11 @@ namespace Grade_tracking_for_scholarship.Services
                 Year = DateTime.Now.Year,
                 Fall = false,
                 Number = number,
-                Subjects = new List<Subject>()
             };
             var res = await supabaseClient
                 .From<Semester>()
                 .Insert(newSemester);
-            return res.Models.First(); 
+            return await querryService.GetFullSemester(res.Models.First().Id);
         }
 
         public async Task<Semester> ModifySemester(Guid semesterId, int newNumber)
@@ -126,8 +127,8 @@ namespace Grade_tracking_for_scholarship.Services
                 throw new Exception($"Semester number {newNumber} already exists for this program");
             }
             existingSemester.Number = newNumber;
-            var updateRes = await existingSemester.Update<Semester>();
-            return updateRes.Models.First();
+            await existingSemester.Update<Semester>();
+            return await querryService.GetFullSemester(existingSemester.Id);
         }
 
         public async Task<UniversityProgram> RemoveSemesterFromProgram(Guid programId, Guid semesterId)
@@ -153,8 +154,7 @@ namespace Grade_tracking_for_scholarship.Services
                 .From<UniversityProgram>()
                 .Where(p => p.Id == existingProgram.Id)
                 .Get();
-            UniversityProgram updatedProgram = updatedProgramRes.Models.First();
-            return updatedProgram;
+            return await querryService.GetFullProgram(updatedProgramRes.Models.First().Id);
         }
     }
 }

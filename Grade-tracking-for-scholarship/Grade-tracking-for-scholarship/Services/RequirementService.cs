@@ -7,10 +7,12 @@ namespace Grade_tracking_for_scholarship.Services
     public class RequirementService : IRequirementService
     {
         private readonly Client supabaseClient;
+        private readonly IQuerryService querryService;
 
-        public RequirementService(Client supabaseClient)
+        public RequirementService(Client supabaseClient, IQuerryService querryService)
         {
             this.supabaseClient = supabaseClient;
+            this.querryService = querryService;
         }
 
         public async Task<Subject> AddRequirementToGroup(Guid groupId, Guid requirementId)
@@ -39,7 +41,7 @@ namespace Grade_tracking_for_scholarship.Services
                     .From<Subject>()
                     .Where(s => s.Id == existingRequirement.SubjectId)
                     .Get();
-                return subjectRes.Models.FirstOrDefault(); //Already linked
+                return await querryService.GetFullSubject(subjectRes.Models.First().Id); //Already linked
             }
             var link = new RequirementStatisticGroup
             {
@@ -51,7 +53,7 @@ namespace Grade_tracking_for_scholarship.Services
                 .From<Subject>()
                 .Where(s => s.Id == existingRequirement.SubjectId)
                 .Get();
-            return finalRes.Models.FirstOrDefault();
+            return await querryService.GetFullSubject(finalRes.Models.First().Id);
         }
 
         public async Task<StatisticGroup> CreateGradeTable(Guid subjectId, List<float> value_list)
@@ -72,12 +74,8 @@ namespace Grade_tracking_for_scholarship.Services
                 ValueList = value_list,
                 SubjectId = subjectId
             };
-            await supabaseClient.From<StatisticGroup>().Insert(newGradeTable);
-            var updatedSubjectRes = await supabaseClient
-                .From<Subject>()
-                .Where(s => s.Id == subjectId)
-                .Get();
-            return updatedSubjectRes.Models.First().GradeTable;
+            var insertedGradeTable = await supabaseClient.From<StatisticGroup>().Insert(newGradeTable);
+            return await querryService.GetFullStatisticGroup(insertedGradeTable.Models.First().Id);
         }
 
         public async Task<Requirement> CreateRequirement(Guid subjectId, RequirementType type, string name, float maxScore = -1, float score = -1)
@@ -105,7 +103,7 @@ namespace Grade_tracking_for_scholarship.Services
                 SubjectId = subjectId
             };
             await supabaseClient.From<Requirement>().Insert(newRequirement);
-            return newRequirement;
+            return await querryService.GetFullRequirement(newRequirement.Id);
         }
 
         public async Task<StatisticGroup> CreateStatisticGroup(Guid subjectId, GroupType type, float threshold)
@@ -132,12 +130,8 @@ namespace Grade_tracking_for_scholarship.Services
                 SubjectId = subjectId
                 
             };
-            await supabaseClient.From<StatisticGroup>().Insert(newStatisticGroup);
-            var updatedSubjectRes = await supabaseClient
-                .From<Subject>()
-                .Where(s => s.Id == subjectId)
-                .Get();
-            return updatedSubjectRes.Models.First().StatisticGroups.Find(sg => sg.Id == newStatisticGroup.Id);
+            var insertedStatisticGroup = await supabaseClient.From<StatisticGroup>().Insert(newStatisticGroup);
+            return await querryService.GetFullStatisticGroup(insertedStatisticGroup.Models.First().Id);
         }
 
         public async Task<StatisticGroup> ModifyGradeTable(Guid subjectId, List<float> value_list)

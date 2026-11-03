@@ -1,10 +1,6 @@
 ﻿
 using Grade_tracking_for_scholarship.Models.Tables;
 using Supabase.Gotrue;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 
 namespace Grade_tracking_for_scholarship.Services
 {
@@ -15,18 +11,18 @@ namespace Grade_tracking_for_scholarship.Services
         Task LogoutAsync();
     }
 
-    public interface ITemplateService
-    {
-        public IReadOnlyList<ProgramTemplate> GetPrograms();
-        public IReadOnlyList<SemesterTemplate> GetSemesters(Guid programId);
-        public IReadOnlyList<SubjectTemplate> GetSubjects(Guid semesterId);
-        public IReadOnlyList<RequirementTemplate> GetRequirements(Guid subjectId);
-        public IReadOnlyList<RequirementGroup> GetRequirementGroups(Guid subjectId);  
-        public GradeTable GetGradeTable(Guid subjectId);
-        public Guid UseProgramTemplate(Guid programId, params Guid[] semesterIds);
-        public Guid UseSubjectTemplate(Guid semesterId, Guid subjectId);
-        public Guid UseRequirementGroupTemplate(Guid subjectId, Guid requirementGroupId);
-    }
+    //public interface ITemplateService
+    //{
+    //    public IReadOnlyList<ProgramTemplate> GetPrograms();
+    //    public IReadOnlyList<SemesterTemplate> GetSemesters(Guid programId);
+    //    public IReadOnlyList<SubjectTemplate> GetSubjects(Guid semesterId);
+    //    public IReadOnlyList<RequirementTemplate> GetRequirements(Guid subjectId);
+    //    public IReadOnlyList<RequirementGroup> GetRequirementGroups(Guid subjectId);  
+    //    public GradeTable GetGradeTable(Guid subjectId);
+    //    public Guid UseProgramTemplate(Guid programId, params Guid[] semesterIds);
+    //    public Guid UseSubjectTemplate(Guid semesterId, Guid subjectId);
+    //    public Guid UseRequirementGroupTemplate(Guid subjectId, Guid requirementGroupId);
+    //}
 
     public interface IProgramService
     {
@@ -74,6 +70,16 @@ namespace Grade_tracking_for_scholarship.Services
         public Task<StatisticGroup> RemoveGradeTableFromSubject(Guid subjectId, Guid gradeTableId);
         public Task<Subject> AddRequirementToGroup(Guid groupId, Guid requirementId);
         public Task<Subject> RemoveRequirementFromGroup(Guid groupId, Guid requirementId);
+    }
+
+    public interface IQuerryService
+    {
+        public Task<List<UniversityProgram>> GetFullProgramsForUser(Guid userId) ;
+        public Task<UniversityProgram> GetFullProgram(Guid programId);
+        public Task<Semester> GetFullSemester(Guid semesterId);
+        public Task<Subject> GetFullSubject(Guid subjectId);
+        public Task<Requirement> GetFullRequirement(Guid requirementId);
+        public Task<StatisticGroup> GetFullStatisticGroup(Guid groupId);
     }
 
 }

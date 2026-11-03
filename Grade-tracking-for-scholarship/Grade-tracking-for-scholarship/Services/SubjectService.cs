@@ -6,10 +6,12 @@ namespace Grade_tracking_for_scholarship.Services
     public class SubjectService : ISubjectService
     {
         private readonly Client supabaseClient;
+        private readonly IQuerryService querryService;
 
-        public SubjectService(Client supabaseClient)
+        public SubjectService(Client supabaseClient, IQuerryService querryService)
         {
             this.supabaseClient = supabaseClient;
+            this.querryService = querryService;
         }
 
         public async Task<Semester> AddSubjectToSemester(Guid semesterId, Guid subjectId)
@@ -34,7 +36,7 @@ namespace Grade_tracking_for_scholarship.Services
             }
             if (existingSubject.SemesterId == semesterId)
             {
-                return existingSemester; //Already linked
+                return await querryService.GetFullSemester(existingSemester.Id); //Already linked
             }
             existingSubject.SemesterId = semesterId;
             await existingSubject.Update<Subject>();
@@ -42,7 +44,7 @@ namespace Grade_tracking_for_scholarship.Services
                 .From<Semester>()
                 .Where(s => s.Id == semesterId)
                 .Get();
-            return updateRes.Models.First();
+            return await querryService.GetFullSemester(updateRes.Models.First().Id);
         }
 
         public async Task<bool> CheckSatisfaction(Guid subjectId)
@@ -114,7 +116,7 @@ namespace Grade_tracking_for_scholarship.Services
             var res = await supabaseClient
                 .From<Subject>()
                 .Insert(newSub);
-            return res.Models.First();
+            return await querryService.GetFullSubject(res.Models.First().Id);
         }
 
         public async Task<Subject> ModifySubject(Guid subjectId, string newName = "", int newCreditCount = -1)
@@ -136,8 +138,8 @@ namespace Grade_tracking_for_scholarship.Services
             {
                 existingSubject.Credit = newCreditCount;
             }
-            var updateRes = await existingSubject.Update<Subject>();
-            return updateRes.Models.First();
+            await existingSubject.Update<Subject>();
+            return await querryService.GetFullSubject(existingSubject.Id);
         }
 
         public async Task<Semester> RemoveSubjectFromSemester(Guid semesterId, Guid subjectId)
@@ -172,7 +174,7 @@ namespace Grade_tracking_for_scholarship.Services
                 .From<Semester>()
                 .Where(s => s.Id == semesterId)
                 .Get();
-            return updatedSemesterRes.Models.First();
+            return await querryService.GetFullSemester(updatedSemesterRes.Models.First().Id);
         }
 
         public async Task<Subject> ToggleCompletion(Guid subjectId)
@@ -187,8 +189,8 @@ namespace Grade_tracking_for_scholarship.Services
                 throw new Exception("Subject not found");
             }
             existingSubject.Completed = !existingSubject.Completed;
-            var updateRes = await existingSubject.Update<Subject>();
-            return updateRes.Models.First();
+            await existingSubject.Update<Subject>();
+            return await querryService.GetFullSubject(existingSubject.Id);
         }
     }
 }

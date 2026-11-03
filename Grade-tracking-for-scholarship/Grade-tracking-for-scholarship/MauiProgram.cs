@@ -1,5 +1,6 @@
 ﻿using Grade_tracking_for_scholarship.Services;
 using Microsoft.Extensions.Logging;
+using Grade_tracking_for_scholarship.Models;
 using MyMauiApp;
 using Supabase;
 
@@ -18,12 +19,13 @@ namespace Grade_tracking_for_scholarship
                 });
 
             builder.Services.AddMauiBlazorWebView();
-            builder.Services.AddSingleton<ITemplateService, TemplateService>();
+            //builder.Services.AddSingleton<ITemplateService, TemplateService>();
             builder.Services.AddSingleton<IProgramService, ProgramService>();
             builder.Services.AddSingleton<ISemesterService, SemesterService>();
             builder.Services.AddSingleton<ISubjectService, SubjectService>();
             builder.Services.AddSingleton<IRequirementService, RequirementService>();
             builder.Services.AddSingleton<IAuthService, AuthService>();
+            builder.Services.AddSingleton<IQuerryService, QuerryService>();
 
             var options = new SupabaseOptions
             {
