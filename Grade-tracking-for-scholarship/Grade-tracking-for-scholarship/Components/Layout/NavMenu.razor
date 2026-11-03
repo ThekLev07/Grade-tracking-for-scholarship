@@ -4,30 +4,30 @@
 @inject SupabaseAuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Navigation
 
-<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">GTFS</a>
+<div class="flex items-center justify-center py-2 border-solid border-b-3 border-white">
+    <div class="">
+        <a href="" class="!text-white font-bold text-2xl">GTFS</a>
     </div>
 </div>
 
 <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="nav flex-column">
+<div class="nav-scrollable pt-3" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="flex-column text-white">
         <AuthorizeView Context="authContext">
             <Authorized>
-                <div class="nav-item px-3">
-                    <div class="nav-link">
-                        <span class="bi bi-person-circle" aria-hidden="true"></span>
+                <div class="py-2">
+                    <div class="text-center py-3">
                         @authContext.User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value
                     </div>
-                    <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                        <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span>
-                        Home
+                    <NavLink class="!text-white font-bold" href="" Match="NavLinkMatch.All">
+                        <div class="flex justify-center items-center py-3 hover:bg-[#91b99a]">
+                            <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span>
+                                Home
+                        </div>
                     </NavLink>
-                    <div class="nav-item px-3">
+                    <div class="flex justify-center items-center py-3">
                         <button class="nav-link" @onclick="Logout">
-                            <span class="bi bi-box-arrow-right" aria-hidden="true"></span>
                             Logout
                         </button>
                     </div>
@@ -37,19 +37,16 @@
 
         <AuthorizeView>
             <NotAuthorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="login">
-                        <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span>
-                        Login
-                    </NavLink>
-                </div>
-
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="register">
-                        <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span>
-                        Register
-                    </NavLink>
-                </div>
+                <NavLink class="!text-white font-bold" href="login">
+                    <div class="flex justify-center items-center py-3 hover:bg-[#91b99a]">
+                            Login
+                    </div>
+                </NavLink>
+                <NavLink class="!text-white font-bold" href="register">
+                    <div class="flex justify-center items-center py-3 hover:bg-[#91b99a]">
+                            Register
+                    </div>
+                </NavLink>
             </NotAuthorized>
         </AuthorizeView>
 

@@ -20,7 +20,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private ISubjectService SubjectService { get; set; } = default!;
         [Inject]
         private IRequirementService RequirementService { get; set; } = default!;
-
+        [Inject]
         private NavigationManager Navigation { get; set; } = default!;
 
         private string newUsername = string.Empty;
