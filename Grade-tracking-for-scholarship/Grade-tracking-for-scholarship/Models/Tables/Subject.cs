@@ -23,18 +23,18 @@ public class Subject : BaseModel
     [Column("credit")]
     public int Credit { get; set; }
 
-    [Column("grade_table_id")]
-    public Guid GradeTableId { get; set; }
+    //[Column("grade_table_id")]
+    //public Guid GradeTableId { get; set; }
 
-    //[Reference(typeof(Requirement))]
-    [JsonProperty("reqs")]
+    //[JsonProperty("reqs")]
+    [Reference(typeof(Requirement))]
     public List<Requirement> Requirements { get; set; } = new();
 
-    //[Reference(typeof(StatisticGroup))]
-    [JsonProperty("stat_groups")]
+    //[JsonProperty("stat_groups")]
+    [Reference(typeof(StatisticGroup))]
     public List<StatisticGroup> StatisticGroups { get; set; } = new();
 
+    //[JsonProperty("grade_table")]
     //[Reference(typeof(StatisticGroup))]
-    [JsonProperty("grade_table")]
-    public StatisticGroup? GradeTable { get; set; }
+    //public StatisticGroup? GradeTable { get; set; }
 }

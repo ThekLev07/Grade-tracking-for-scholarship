@@ -16,7 +16,7 @@ namespace Grade_tracking_for_scholarship.Services
         {
             var res = await supabaseClient
                 .From<UniversityProgram>()
-                .SelectDeep()
+                //.SelectDeep()
                 .Where(p => p.UserId == userId)
                 .Get();
 
@@ -27,7 +27,7 @@ namespace Grade_tracking_for_scholarship.Services
         {
             var res = await supabaseClient
                 .From<UniversityProgram>()
-                .SelectDeep()
+                //.SelectDeep()
                 .Where(p => p.Id == programId)
                 .Single();
 
@@ -42,7 +42,7 @@ namespace Grade_tracking_for_scholarship.Services
         {
             var res = await supabaseClient
                 .From<Requirement>()
-                .SelectDeep()
+                //.SelectDeep()
                 .Where(s => s.Id == requirementId)
                 .Single();
 
@@ -57,7 +57,7 @@ namespace Grade_tracking_for_scholarship.Services
         {
             var res = await supabaseClient
                 .From<Semester>()
-                .SelectDeep()
+                //.SelectDeep()
                 .Where(s => s.Id == semesterId)
                 .Single();
 
@@ -72,7 +72,7 @@ namespace Grade_tracking_for_scholarship.Services
         {
             var res = await supabaseClient
                 .From<StatisticGroup>()
-                .SelectDeep()
+                //.SelectDeep()
                 .Where(s => s.Id == groupId)
                 .Single();
 
@@ -87,7 +87,7 @@ namespace Grade_tracking_for_scholarship.Services
         {
             var res = await supabaseClient
                 .From<Subject>()
-                .SelectDeep()
+                //.SelectDeep()
                 .Where(s => s.Id == subjectId)
                 .Single();
 

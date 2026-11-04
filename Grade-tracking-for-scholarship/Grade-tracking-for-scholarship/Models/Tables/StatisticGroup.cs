@@ -25,8 +25,8 @@ public class StatisticGroup : BaseModel
     [Column("subject_id")]
     public Guid SubjectId { get; set; }
 
-    //[Reference(typeof(RequirementStatisticGroup))]
-    [JsonProperty("requirement_statistic_group")]
+    //[JsonProperty("requirement_statistic_group")]
+    [Reference(typeof(RequirementStatisticGroup))]
     public List<RequirementStatisticGroup> RequirementLinks { get; set; } = new();
 }
 

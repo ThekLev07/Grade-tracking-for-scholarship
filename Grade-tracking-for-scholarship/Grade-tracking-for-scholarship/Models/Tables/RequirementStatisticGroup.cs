@@ -15,11 +15,11 @@ public class RequirementStatisticGroup : BaseModel
     [PrimaryKey("statistic_group_id", shouldInsert: true)]
     public Guid StatisticGroupId { get; set; }
 
-    //[Reference(typeof(Requirement))]
-    [JsonProperty("linked_req")]
-    public Requirement? Requirement { get; set; }
+    ////[Reference(typeof(Requirement))]
+    //[JsonProperty("linked_req")]
+    //public Requirement? Requirement { get; set; }
 
-    //[Reference(typeof(StatisticGroup))]
-    [JsonProperty("statistic_group")]
-    public StatisticGroup? StatisticGroup { get; set; }
+    ////[Reference(typeof(StatisticGroup))]
+    //[JsonProperty("statistic_group")]
+    //public StatisticGroup? StatisticGroup { get; set; }
 }

@@ -69,9 +69,14 @@ namespace Grade_tracking_for_scholarship.Services
                 bool sumGroup = reqGroup.Type == GroupType.SUM;
                 float goal = reqGroup.Threshold;
                 float acc = 0;
+
+                var linkedRequirementIds = reqGroup.RequirementLinks.Select(link => link.RequirementId).ToList();
+                var requirementsInGroup = existingSubject.Requirements
+                                                 .Where(req => linkedRequirementIds.Contains(req.Id))
+                                                 .ToList();
                 foreach (var link in reqGroup.RequirementLinks)
                 {
-                    Requirement requirement = link.Requirement;
+                    Requirement? requirement = requirementsInGroup.Find(r => r.Id == link.RequirementId);
                     if (requirement == null)
                     {
                         throw new Exception("Requirement not found for the statistic group");

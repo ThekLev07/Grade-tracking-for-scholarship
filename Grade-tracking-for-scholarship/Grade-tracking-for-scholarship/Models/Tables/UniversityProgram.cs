@@ -17,7 +17,7 @@ public class UniversityProgram : BaseModel
     [Column("user_id")]
     public Guid UserId { get; set; }
 
-    //[Reference(typeof(Semester))]
-    [JsonProperty("semester")]
+    //[JsonIgnore]
+    [Reference(typeof(Semester))]
     public List<Semester> Semesters { get; set; } = new();
 }

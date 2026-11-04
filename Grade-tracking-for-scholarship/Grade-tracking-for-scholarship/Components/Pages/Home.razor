@@ -156,13 +156,13 @@
                                                     </li>
                                                     <li>
                                                         Grade table
-                                                        @if (subject.GradeTable is null)
+                                                        @if (subject.StatisticGroups.Find(s =>s.Type == Models.Tables.GroupType.GRADETABLE) is null)
                                                         {
                                                             <div>(null)</div>
                                                         }
                                                         else
                                                         {
-                                                            <div>Grade table: @subject.GradeTable.Id - Type: @subject.GradeTable.Type</div>
+                                                            <div>Grade table: @subject.StatisticGroups.Find(s =>s.Type == Models.Tables.GroupType.GRADETABLE).Id - Type: GRADETABLE</div>
                                                         }
                                                     </li>
                                                 </ul>

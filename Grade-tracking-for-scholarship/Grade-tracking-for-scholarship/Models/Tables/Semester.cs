@@ -24,7 +24,8 @@ public class Semester : BaseModel
     public int Number { get; set; }
 
     //[Reference(typeof(Subject))]
-    [JsonProperty("subject")]
+    //[JsonProperty("subject")]
+    [Reference(typeof(Subject))]
     public List<Subject> Subjects { get; set; } = new();
-    public bool ShouldSerializeSubjects() => false;
+    //public bool ShouldSerializeSubjects() => false;
 }

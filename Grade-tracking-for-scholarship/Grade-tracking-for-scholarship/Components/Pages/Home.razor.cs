@@ -65,7 +65,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
                     SupabaseClient.Auth.CurrentUser.Id is not null)
                 {
                     currentSession = SupabaseClient.Auth.CurrentSession;
-                    programUserId = currentSession.User.Id ?? string.Empty;
+                    programUserId = currentSession.User.Id;
                 }
                 else
                 {

@@ -28,10 +28,10 @@ namespace Grade_tracking_for_scholarship.Services
                 Id = Guid.NewGuid(),
                 Name = name,
                 UserId = userId,
-                Semesters = new List<Semester>()
+                //Semesters = new List<Semester>()
             };
             var res = await supabaseClient.From<UniversityProgram>().Insert(program);
-            return await querryService.GetFullProgram(res.Models.First().Id);
+            return res.Models.FirstOrDefault();
         }
 
         public async Task<bool> DeleteProgram(Guid programId)
