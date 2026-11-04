@@ -289,9 +289,10 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
             isLoadingPrograms = true;
 
+                programs = await ProgramService.GetProgramsForUser(userId);
             try
             {
-                programs = await ProgramService.GetProgramsForUser(userId);
+                Console.WriteLine(userId);
             }
             catch (Exception ex)
             {

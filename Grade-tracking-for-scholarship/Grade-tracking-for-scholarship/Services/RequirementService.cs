@@ -63,17 +63,18 @@ namespace Grade_tracking_for_scholarship.Services
                 .Where(s => s.Id == subjectId)
                 .Get();
             Subject? existingSubject = subjectRes.Models.FirstOrDefault();
+            existingSubject.Requirements ??= new List<Requirement>();
             if (existingSubject == null)
             {
                 throw new Exception("Subject not found");
             }
             StatisticGroup newGradeTable = new StatisticGroup()
             {
-                Type = GroupType.GRADETABLE,
                 Threshold = -1,
                 ValueList = value_list,
                 SubjectId = subjectId
             };
+            newGradeTable.SetType(GroupType.GRADETABLE);
             var insertedGradeTable = await supabaseClient.From<StatisticGroup>().Insert(newGradeTable);
             return await querryService.GetFullStatisticGroup(insertedGradeTable.Models.First().Id);
         }
@@ -85,6 +86,7 @@ namespace Grade_tracking_for_scholarship.Services
                 .Where(s => s.Id == subjectId)
                 .Get();
             Subject? existingSubject = subjectRes.Models.FirstOrDefault();
+            existingSubject.Requirements ??= new List<Requirement>();
             if (existingSubject == null)
             {
                 throw new Exception("Subject not found");
@@ -96,12 +98,12 @@ namespace Grade_tracking_for_scholarship.Services
             Requirement newRequirement = new Requirement()
             {
                 Id = Guid.NewGuid(),
-                Type = type,
                 Name = name,
                 MaxScore = maxScore,
                 Result = score,
                 SubjectId = subjectId
             };
+            newRequirement.SetType(type);
             await supabaseClient.From<Requirement>().Insert(newRequirement);
             return await querryService.GetFullRequirement(newRequirement.Id);
         }
@@ -113,6 +115,7 @@ namespace Grade_tracking_for_scholarship.Services
                 .Where(s => s.Id == subjectId)
                 .Get();
             Subject? existingSubject = subjectRes.Models.FirstOrDefault();
+            existingSubject.Requirements ??= new List<Requirement>();
             if (existingSubject == null)
             {
                 throw new Exception("Subject not found");
@@ -124,12 +127,12 @@ namespace Grade_tracking_for_scholarship.Services
             StatisticGroup newStatisticGroup = new StatisticGroup()
             {
                 Id = Guid.NewGuid(),
-                Type = type,
                 Threshold = threshold,
                 ValueList = new List<float>(),
                 SubjectId = subjectId
                 
             };
+            newStatisticGroup.SetType(type);
             var insertedStatisticGroup = await supabaseClient.From<StatisticGroup>().Insert(newStatisticGroup);
             return await querryService.GetFullStatisticGroup(insertedStatisticGroup.Models.First().Id);
         }

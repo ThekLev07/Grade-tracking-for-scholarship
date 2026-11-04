@@ -75,6 +75,7 @@ namespace Grade_tracking_for_scholarship.Services
                 .From<UniversityProgram>()
                 .Where(p => p.Id == programId)
                 .Get();
+            foreach (var p in queryRes.Models) p.Semesters ??= new List<Semester>();
             UniversityProgram? existingProgram = queryRes.Models.FirstOrDefault();
             if (existingProgram == null)
             {

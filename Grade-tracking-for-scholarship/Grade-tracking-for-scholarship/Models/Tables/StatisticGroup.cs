@@ -14,7 +14,7 @@ public class StatisticGroup : BaseModel
     public Guid Id { get; set; } = Guid.NewGuid();
 
     [Column("type")]
-    public GroupType Type { get; set; }
+    public string TypeDbString { get; set; } = GroupType.INDIVIDUAL.ToString();
 
     [Column("threshold")]
     public float Threshold { get; set; }
@@ -26,8 +26,31 @@ public class StatisticGroup : BaseModel
     public Guid SubjectId { get; set; }
 
     //[JsonProperty("requirement_statistic_group")]
-    [Reference(typeof(RequirementStatisticGroup))]
-    public List<RequirementStatisticGroup> RequirementLinks { get; set; } = new();
+    //[Reference(typeof(RequirementStatisticGroup))]
+    [Column("requirement_statistic_group", ignoreOnInsert: true, ignoreOnUpdate: true)]
+    public List<RequirementStatisticGroup> ?RequirementLinks { get; set; }
+
+    public GroupType GetType()
+    {
+        return TypeDbString switch
+        {
+            "SUM" => GroupType.SUM,
+            "INDIVIDUAL" => GroupType.INDIVIDUAL,
+            "GRADETABLE" => GroupType.GRADETABLE,
+            _ => GroupType.INDIVIDUAL
+        };
+    }
+
+    public void SetType(GroupType type)
+    {
+        TypeDbString = type switch
+        {
+            GroupType.SUM => "SUM",
+            GroupType.INDIVIDUAL => "INDIVIDUAL",
+            GroupType.GRADETABLE => "GRADETABLE",
+            _ => "INDIVIDUAL"
+        };
+    }
 }
 
 [JsonConverter(typeof(StringEnumConverter))]

@@ -14,13 +14,22 @@ namespace Grade_tracking_for_scholarship.Services
         }
         public async Task<List<UniversityProgram>> GetFullProgramsForUser(Guid userId)
         {
+            string currentUserId = supabaseClient.Auth.CurrentUser?.Id;
             var res = await supabaseClient
                 .From<UniversityProgram>()
-                //.SelectDeep()
-                .Where(p => p.UserId == userId)
+                .SelectDeep()
+                //.Where(p => p.UserId == userId)
                 .Get();
 
-            return res.Models;
+            System.Diagnostics.Debug.WriteLine($"NYERS JSON VÁLASZ: {res.Content}");
+
+            // 2. Sikerült-e a C#-nak ezt objektumokká alakítani?
+            System.Diagnostics.Debug.WriteLine($"FELDOLGOZOTT MODELLEK SZÁMA: {res.Models.Count}");
+
+            // 3. (Opcionális) Térjünk vissza a Where-es szűréssel memóriában
+            foreach (var p in res.Models) p.Semesters ??= new List<Semester>();
+            return res.Models.Where(p => p.UserId == userId).ToList();
+            //return res.Models;
         }
 
         public async Task<UniversityProgram> GetFullProgram(Guid programId)

@@ -12,6 +12,6 @@
     "license": "ISC",
     "type": "commonjs",
     "devDependencies": {
-        "@tailwindcss/cli": "^4.3.3"
+        "@tailwindcss/cli": "^4.3.4"
     }
 }

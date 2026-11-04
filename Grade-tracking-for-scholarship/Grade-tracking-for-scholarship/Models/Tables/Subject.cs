@@ -26,13 +26,15 @@ public class Subject : BaseModel
     //[Column("grade_table_id")]
     //public Guid GradeTableId { get; set; }
 
-    //[JsonProperty("reqs")]
-    [Reference(typeof(Requirement))]
-    public List<Requirement> Requirements { get; set; } = new();
+    //[JsonProperty("requirement")]
+    //[Reference(typeof(Requirement))]
+    [Column("requirement", ignoreOnInsert: true, ignoreOnUpdate: true)]
+    public List<Requirement> ?Requirements { get; set; }
 
-    //[JsonProperty("stat_groups")]
-    [Reference(typeof(StatisticGroup))]
-    public List<StatisticGroup> StatisticGroups { get; set; } = new();
+    //[JsonProperty("statistic_group")]
+    //[Reference(typeof(StatisticGroup))]
+    [Column("statistic_group", ignoreOnInsert: true, ignoreOnUpdate: true)]
+    public List<StatisticGroup> ?StatisticGroups { get; set; }
 
     //[JsonProperty("grade_table")]
     //[Reference(typeof(StatisticGroup))]

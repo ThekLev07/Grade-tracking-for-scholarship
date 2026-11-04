@@ -66,7 +66,7 @@ namespace Grade_tracking_for_scholarship.Services
             bool canSatisfy = true;
             foreach (var reqGroup in existingSubject.StatisticGroups)
             {
-                bool sumGroup = reqGroup.Type == GroupType.SUM;
+                bool sumGroup = reqGroup.GetType() == GroupType.SUM;
                 float goal = reqGroup.Threshold;
                 float acc = 0;
 
@@ -108,8 +108,9 @@ namespace Grade_tracking_for_scholarship.Services
                 Credit = creditCount,
                 SemesterId = semesterId
             };
-            var semesterRes = supabaseClient.From<Semester>().Where(s => s.Id == semesterId).Get();
-            Semester semester = semesterRes.Result.Models.First();
+            var semesterRes = await supabaseClient.From<Semester>().Where(s => s.Id == semesterId).Get();
+            Semester semester = semesterRes.Models.First();
+            semester.Subjects ??= new List<Subject>();
             if (semester == null)
             {
                 throw new Exception("Semester not found");

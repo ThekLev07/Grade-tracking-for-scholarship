@@ -7,7 +7,7 @@ namespace Grade_tracking_for_scholarship.Models.Tables;
 [Table("semester")]
 public class Semester : BaseModel
 {
-    public const string DeepQuery = "*,subject(*,reqs:requirement(*),stat_groups:statistic_group!statistic_group_subject_id_fkey(*,requirement_statistic_group(*,linked_req:requirement(*))),grade_table:statistic_group!subject_grade_table_fkey(*))";
+    public const string DeepQuery = "*,subject(*,requirement(*),statistic_group(*,requirement_statistic_group(*)))";
     [PrimaryKey("id")]
     public Guid Id { get; set; } = Guid.NewGuid();
 
@@ -25,7 +25,9 @@ public class Semester : BaseModel
 
     //[Reference(typeof(Subject))]
     //[JsonProperty("subject")]
-    [Reference(typeof(Subject))]
-    public List<Subject> Subjects { get; set; } = new();
+    //[Reference(typeof(Subject))]
+    [Column("subject", ignoreOnInsert: true, ignoreOnUpdate: true)]
+    public List<Subject> ?Subjects { get; set; }
+    //public bool ShouldSerializeSubjects() => false;
     //public bool ShouldSerializeSubjects() => false;
 }

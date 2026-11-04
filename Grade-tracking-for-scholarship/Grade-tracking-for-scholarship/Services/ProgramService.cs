@@ -16,9 +16,9 @@ namespace Grade_tracking_for_scholarship.Services
             this.querryService = querryService;
         }
 
-        public Task<List<UniversityProgram>> GetProgramsForUser(Guid userId)
+        public async Task<List<UniversityProgram>> GetProgramsForUser(Guid userId)
         {
-            return querryService.GetFullProgramsForUser(userId);
+            return await querryService.GetFullProgramsForUser(userId);
         }
 
         public async Task<UniversityProgram> CreateProgram(string name, Guid userId)

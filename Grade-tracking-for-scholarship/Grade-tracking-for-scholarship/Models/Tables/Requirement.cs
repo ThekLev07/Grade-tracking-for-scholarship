@@ -38,10 +38,38 @@ public class Requirement : BaseModel
     public DateTime Time { get; set; }
 
     [Column("type")]
-    public RequirementType Type { get; set; }
+    public string TypeDbString { get; set; } = RequirementType.MIXED.ToString();
 
-    [Reference(typeof(RequirementStatisticGroup))]
-    public List<RequirementStatisticGroup> StatisticGroupLinks { get; set; } = new();
+    public RequirementType GetType()
+    {
+            return TypeDbString switch
+            {
+                "ORAL" => RequirementType.ORAL,
+                "WRITTEN" => RequirementType.WRITTEN,
+                "MIXED" => RequirementType.MIXED,
+                "TEST" => RequirementType.TEST,
+                "TASK" => RequirementType.TASK,
+                _ => RequirementType.MIXED
+            };
+    }
+
+    public void SetType(RequirementType type) 
+    {
+            TypeDbString = type switch
+            {
+                RequirementType.ORAL => "ORAL",
+                RequirementType.WRITTEN => "WRITTEN",
+                RequirementType.MIXED => "MIXED",
+                RequirementType.TEST => "TEST",
+                RequirementType.TASK => "TASK",
+                _ => "MIXED"
+            };
+    }
+
+    //[JsonProperty("requirement_statistic_group")]
+    //[Reference(typeof(RequirementStatisticGroup))]
+    [Column("requirement_statistic_group", ignoreOnInsert: true, ignoreOnUpdate: true)]
+    public List<RequirementStatisticGroup> ?StatisticGroupLinks { get; set; }
 }
 
 
