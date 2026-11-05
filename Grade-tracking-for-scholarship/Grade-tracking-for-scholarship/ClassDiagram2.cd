@@ -1,0 +1,214 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="MyMauiApp.SupabaseSecrets">
+    <Position X="0.75" Y="2.5" Width="3.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAgAAA=</HashCode>
+      <FileName>Components\SupabaseSecrets.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.Models.Tables.Requirement">
+    <Position X="12.75" Y="8.5" Width="2.5" />
+    <TypeIdentifier>
+      <HashCode>AAAKIBCAEAACAAAAAAIAAAQAAAAAAAEQAAEAAAAAAQA=</HashCode>
+      <FileName>Models\Tables\Requirement.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.Models.Tables.RequirementStatisticGroup">
+    <Position X="15.75" Y="8.5" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>AAAAIAgAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Models\Tables\RequirementStatisticGroup.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.Models.Tables.RequirementTemplate">
+    <Position X="10" Y="12.5" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>AAAKAAAAEAAAAAAAAAAAAAQAAAAAAAAAAQAAAAAAAAA=</HashCode>
+      <FileName>Models\Tables\RequirementTemplate.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.Models.Tables.Semester">
+    <Position X="7.25" Y="8.5" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>AAACIEAABAAAAAAAAEAAAAgAAAAAAAAIAAAAAAAAAAA=</HashCode>
+      <FileName>Models\Tables\Semester.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.Models.Tables.StatisticGroup">
+    <Position X="18.5" Y="8.5" Width="2.5" />
+    <TypeIdentifier>
+      <HashCode>AAACIAAAEAAAAgAAAAAAAAAAAAAAAgEQAAEgAAAAAAA=</HashCode>
+      <FileName>Models\Tables\StatisticGroup.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.Models.Tables.Subject">
+    <Position X="10" Y="8.5" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>AAACIAAAAAAAAAIBAAAAAAwAAAIAAIAAAAAAAAAAAAA=</HashCode>
+      <FileName>Models\Tables\Subject.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.Models.Tables.SubjectTemplate">
+    <Position X="7.25" Y="12.5" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAAAAAAAABAgAAAAQAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Models\Tables\SubjectTemplate.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.Models.Tables.UniversityProgram">
+    <Position X="5" Y="8.5" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAACIAAAAAAAAAAAIAAAAAwAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Models\Tables\UniversityProgram.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.Models.Tables.User">
+    <Position X="3" Y="8.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAACAAAAAAASAAAAAAAAAAAAAAAQAAAAAAAAA=</HashCode>
+      <FileName>Models\Tables\User.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.Models.SessionPersistence" BaseTypeListCollapsed="true">
+    <Position X="0.75" Y="8.5" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAACAAAAAAQAAAAACAAABAAAAAAAAAAAAAAAIA=</HashCode>
+      <FileName>Models\SessionPersistence.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" Collapsed="true" />
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.Models.SupabaseExtension">
+    <Position X="0.75" Y="0.5" Width="3.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Models\SupabaseExtension.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.Services.AuthService" BaseTypeListCollapsed="true">
+    <Position X="7.75" Y="3" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAEQAAAAAAA=</HashCode>
+      <FileName>Services\AuthService.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" Collapsed="true" />
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.Services.ProgramService" BaseTypeListCollapsed="true">
+    <Position X="10.25" Y="3" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>ABAAAAAAAAAAAAAAABAAAAAAAAEEAYAAAAEAAAAAAAA=</HashCode>
+      <FileName>Services\ProgramService.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" Collapsed="true" />
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.Services.QuerryService" BaseTypeListCollapsed="true">
+    <Position X="5.25" Y="3" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAgAACAAAAAAAAAAAACAAAAAAAAAAAEAAEABAAAAIA=</HashCode>
+      <FileName>Services\QuerryService.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" Collapsed="true" />
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.Services.RequirementService" BaseTypeListCollapsed="true">
+    <Position X="18.5" Y="4" Width="2.5" />
+    <TypeIdentifier>
+      <HashCode>gAQAAAAAAkAAAIAAABAAAAAABIAAIAAAQAEAAEgAAAA=</HashCode>
+      <FileName>Services\RequirementService.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" Collapsed="true" />
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.Services.SemesterService" BaseTypeListCollapsed="true">
+    <Position X="13" Y="3" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAJAAAAAAAABAAAAAABEAAAAAgAA=</HashCode>
+      <FileName>Services\SemesterService.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" Collapsed="true" />
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.Services.SubjectService" BaseTypeListCollapsed="true">
+    <Position X="15.75" Y="3" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>AAEAgAAAAAACAAAABBAAACAAAAAAAAAAAAEAAAAAgAA=</HashCode>
+      <FileName>Services\SubjectService.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" Collapsed="true" />
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.App">
+    <Position X="0.75" Y="4.5" Width="3.75" />
+    <TypeIdentifier>
+      <HashCode>AAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>App.xaml.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Grade_tracking_for_scholarship.MauiProgram">
+    <Position X="0.75" Y="6.75" Width="3.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>MauiProgram.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Interface Name="Grade_tracking_for_scholarship.Services.IAuthService">
+    <Position X="7.75" Y="0.5" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAQAAAAAAA=</HashCode>
+      <FileName>Services\ServiceInterfaces.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Interface Name="Grade_tracking_for_scholarship.Services.IProgramService">
+    <Position X="10.25" Y="0.5" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>ABAAAAAAAAAAAAAAAAAAAAAAAAAEAYAAAAAAAAAAAAA=</HashCode>
+      <FileName>Services\ServiceInterfaces.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Interface Name="Grade_tracking_for_scholarship.Services.ISemesterService">
+    <Position X="13" Y="0.5" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAIAAAAAAAABAAAAAABAAAAAAgAA=</HashCode>
+      <FileName>Services\ServiceInterfaces.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Interface Name="Grade_tracking_for_scholarship.Services.ISubjectService">
+    <Position X="15.75" Y="0.5" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>AAEAgAAAAAACAAAABAAAACAAAAAAAAAAAAAAAAAAgAA=</HashCode>
+      <FileName>Services\ServiceInterfaces.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Interface Name="Grade_tracking_for_scholarship.Services.IRequirementService">
+    <Position X="18.5" Y="0.5" Width="2.5" />
+    <TypeIdentifier>
+      <HashCode>gAQAAAAAAkAAAIAAAAAAAAAABIAAIAAAQAAAAEgAAAA=</HashCode>
+      <FileName>Services\ServiceInterfaces.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Interface Name="Grade_tracking_for_scholarship.Services.IQuerryService">
+    <Position X="5.25" Y="0.5" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAgAACAAAAAAAAAAAACAAAAAAAAAAAEAAAABAAAAIA=</HashCode>
+      <FileName>Services\ServiceInterfaces.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Enum Name="Grade_tracking_for_scholarship.Models.Tables.RequirementType">
+    <Position X="12.75" Y="13" Width="2.5" />
+    <TypeIdentifier>
+      <HashCode>AACAAIAAAAAAAAAAAAAAAAAIAAAgAAQAAAAAAAAAAAA=</HashCode>
+      <FileName>Models\Tables\Requirement.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="Grade_tracking_for_scholarship.Models.Tables.GroupType">
+    <Position X="18.5" Y="13" Width="2.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAIAABAAAAAAAAEAAAAAAA=</HashCode>
+      <FileName>Models\Tables\StatisticGroup.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="Grade_tracking_for_scholarship.Models.Tables.UserType">
+    <Position X="3" Y="11.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAA=</HashCode>
+      <FileName>Models\Tables\User.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>
