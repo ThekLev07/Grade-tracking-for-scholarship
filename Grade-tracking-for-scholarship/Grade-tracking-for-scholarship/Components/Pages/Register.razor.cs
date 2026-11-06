@@ -22,7 +22,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             isLoading = true;
             try
             {
-                await UserService.RegisterAsync(username, email, password);
+                await UserService.RegisterAsync(email, password, username);
             }
             catch (Exception ex)
             {
