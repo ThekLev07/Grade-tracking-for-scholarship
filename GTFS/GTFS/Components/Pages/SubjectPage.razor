@@ -1,0 +1,75 @@
+﻿@page "/subjectPage"
+
+<div class="min-h-screen flex items-center justify-center">
+
+	<div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg border border-slate-200">
+		<h1>@SubjectName</h1>
+		<ul>
+			<li>@SubjectCompleted</li>
+			<li>@SubjectCredit Credits</li>
+			@if (@SubjectCanPass == null)
+			{
+				<li class="text-yellow">
+					Can pass
+				</li>
+			}
+			else if (@SubjectCanPass == true)
+			{
+				<li text-green>
+					Can pass
+				</li>
+			}
+			else
+			{
+				<li text-red>
+					Can pass
+				</li>
+			}
+		</ul>
+		<h1>Requirements</h1>
+		<button @onclick="AddRequirement">Add Requirement</button>
+		<ul>
+			@foreach (var requirement in CurrentSubject.Requirements)
+			{
+				<li>
+					@if (requirement is null)
+					{
+						<input placeholder="New requirement name" /> <p>:</p> <input placeholder="New requirement max score" />
+					}
+					else if (requirement.Result == -1)
+					{
+						<p>@requirement.Name : <input placeholder="prediction" /> / @requirement.MaxScore</p>
+					}
+					else
+					{
+						<p>@requirement.Name : @requirement.Result / @requirement.MaxScore</p>
+					}
+				</li>
+			}
+		</ul>
+		@if (CurrentSubject.StatisticGroups is not null)
+		{
+			<h1>Groups</h1>
+
+			<ul>
+				@foreach (var group in CurrentSubject.StatisticGroups)
+				{
+					<li>
+						@group.GetType() == GroupType.SUM ? <p>Sum</p>: <p>Individual</p>>@group.Threshold
+						<ul>
+							@foreach (var requirement in group.GetRequirements())
+							{
+								<li>
+									@requirement.Name
+								</li>
+							}
+						</ul>
+
+					</li>
+				}
+			</ul>
+		}
+
+
+	</div>
+</div>
