@@ -35,7 +35,7 @@ namespace Grade_tracking_for_scholarship.Services
     public interface ISemesterService
     {
         public Task<Semester> CreateSemester(Guid programId, int number = -1);
-        public Task<Semester> ModifySemester(Guid semesterId, int newNumber);
+        public Task<Semester> ModifySemester(Guid programId, Guid semesterId, int newNumber);
         public Task<UniversityProgram> AddSemesterToProgram(Guid programId, Guid semesterId);
         public Task<UniversityProgram> RemoveSemesterFromProgram(Guid programId, Guid semesterId);
 

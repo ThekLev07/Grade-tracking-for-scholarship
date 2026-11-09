@@ -7,11 +7,13 @@ namespace Grade_tracking_for_scholarship.Services
     {
         private readonly Client supabaseClient;
         private readonly IQuerryService querryService;
+        private readonly DataStorageService dsService;
 
-        public SemesterService(Client supabaseClient, IQuerryService querryService)
+        public SemesterService(Client supabaseClient, IQuerryService querryService, DataStorageService dsService)
         {
             this.supabaseClient = supabaseClient;
             this.querryService = querryService;
+            this.dsService = dsService;
         }
 
         public async Task<UniversityProgram> AddSemesterToProgram(Guid programId, Guid semesterId){
@@ -71,16 +73,12 @@ namespace Grade_tracking_for_scholarship.Services
 
         public async Task<Semester> CreateSemester(Guid programId, int number = -1)
         {
-            var queryRes = await supabaseClient
-                .From<UniversityProgram>()
-                .Where(p => p.Id == programId)
-                .Get();
-            foreach (var p in queryRes.Models) p.Semesters ??= new List<Semester>();
-            UniversityProgram? existingProgram = queryRes.Models.FirstOrDefault();
+            UniversityProgram? existingProgram = dsService.Programs.Find(p => p.Id == programId);
             if (existingProgram == null)
             {
                 throw new Exception("Program not found");
             }
+            existingProgram.Semesters ??= new List<Semester>();
             if (number == -1)
             {
                 number = existingProgram.Semesters.Count + 1;
@@ -97,53 +95,54 @@ namespace Grade_tracking_for_scholarship.Services
                 Fall = false,
                 Number = number,
             };
+
             var res = await supabaseClient
                 .From<Semester>()
                 .Insert(newSemester);
-            return await querryService.GetFullSemester(res.Models.First().Id);
+            Semester inserted = res.Models.First();
+            dsService.AddSemesterToProgram(programId, inserted);
+            return inserted;
         }
 
-        public async Task<Semester> ModifySemester(Guid semesterId, int newNumber)
+        public async Task<Semester> ModifySemester(Guid programId, Guid semesterId, int newNumber)
         {
-            var res = await supabaseClient
-                .From<Semester>()
-                .Where(s => s.Id == semesterId)
-                .Get();
-            Semester? existingSemester = res.Models.FirstOrDefault();
-            if (existingSemester == null)
-            {
-                throw new Exception("Semester not found");
-            }
-            var programRes = await supabaseClient
-                .From<UniversityProgram>()
-                .Where(p => p.Id == existingSemester.ProgramId)
-                .Get();
-            UniversityProgram? existingProgram = programRes.Models.FirstOrDefault();
+            UniversityProgram? existingProgram = dsService.Programs
+                .Find(p => p.Id == programId);
             if (existingProgram == null)
             {
                 throw new Exception("Program not found");
             }
-            if (existingProgram.Semesters.Any(s => s.Number == newNumber && s.Id != existingSemester.Id))
+            existingProgram.Semesters ??= new List<Semester>();
+            Semester? existingSemester = existingProgram.Semesters?
+                .Find(s => s.Id == semesterId);
+            if (existingSemester == null)
+            {
+                throw new Exception("Semester not found");
+            }
+            if (existingProgram.Semesters!.Any(s => s.Number == newNumber && s.Id != existingSemester.Id))
             {
                 throw new Exception($"Semester number {newNumber} already exists for this program");
             }
+
             existingSemester.Number = newNumber;
-            await existingSemester.Update<Semester>();
+
+            var res = await existingSemester.Update<Semester>();
+            Semester updated = res.Models.First();
+            dsService.UpdateSemester(updated);
             return await querryService.GetFullSemester(existingSemester.Id);
         }
 
         public async Task<UniversityProgram> RemoveSemesterFromProgram(Guid programId, Guid semesterId)
         {
-            var queryRes = await supabaseClient
-                .From<UniversityProgram>()
-                .Where(p => p.Id == programId)
-                .Get();
-            UniversityProgram? existingProgram = queryRes.Models.FirstOrDefault();
+            UniversityProgram? existingProgram = dsService.Programs
+                .Find(p => p.Id == programId);
             if (existingProgram == null)
             {
                 throw new Exception("Program not found");
             }
-            if (!existingProgram.Semesters.Any(s => s.Id == semesterId))
+            existingProgram.Semesters ??= new List<Semester>();
+
+            if (existingProgram.Semesters.Any(s => s.Id == semesterId))
             {
                 throw new Exception("Semester not found in the program");
             }
@@ -151,11 +150,14 @@ namespace Grade_tracking_for_scholarship.Services
                 .From<Semester>()
                 .Where(s => s.Id == semesterId)
                 .Delete();
-            var updatedProgramRes = await supabaseClient
-                .From<UniversityProgram>()
-                .Where(p => p.Id == existingProgram.Id)
-                .Get();
-            return await querryService.GetFullProgram(updatedProgramRes.Models.First().Id);
+            Semester deleted = res.Models.First();
+            dsService.RemoveSemesterFromProgram(programId, semesterId);
+            UniversityProgram? updatedProgram = dsService.Programs.Find(p => p.Id == programId);
+            if (updatedProgram == null)
+            {
+                throw new Exception("Program not found after deletion");
+            }
+            return updatedProgram;
         }
     }
 }

@@ -1,75 +1,87 @@
 ﻿@page "/subjectPage"
+@page "/subjectPage/{SubjectId:guid}"
 
-<div class="min-h-screen flex items-center justify-center">
+<div class="flex w-full min-w-0 flex-col gap-5">
+	@if (CurrentSubject is null)
+	{
+		<div class="flex w-full flex-col gap-3">
+			<h1 class="!text-4xl font-bold">No subjects available</h1>
+			<div>No subjects are available in the loaded programs.</div>
+		</div>
+	}
+	else
+	{
+		<div class="mb-5 flex w-full flex-col justify-between gap-4 lg:flex-row lg:items-center">
+			<h1 class="!text-4xl font-bold">@CurrentSubject.Name</h1>
+		</div>
 
-	<div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg border border-slate-200">
-		<h1>@SubjectName</h1>
-		<ul>
-			<li>@SubjectCompleted</li>
-			<li>@SubjectCredit Credits</li>
-			@if (@SubjectCanPass == null)
+		@if (SubjectsInCurrentSemester.Any())
+		{
+			<div class="flex w-full flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
+				<label for="subject-select" class="shrink-0 lg:min-w-[150px]">Subject</label>
+				<select id="subject-select"
+						value="@CurrentSubject.Id"
+						@onchange="OnSubjectChanged"
+						class="min-w-0 flex-1">
+					@foreach (var subject in SubjectsInCurrentSemester.OrderByDescending(subject => subject.Id))
+					{
+						<option value="@subject.Id">@subject.Name</option>
+					}
+				</select>
+			</div>
+		}
+
+		<div class="flex w-full flex-col gap-3 rounded-lg border p-4">
+			<div class="font-bold">@CurrentSubject.Name</div>
+			<div>Credits: @CurrentSubject.Credit</div>
+			<div>Completed: @(CurrentSubject.Completed ? "Yes" : "No")</div>
+		</div>
+
+		<div class="flex w-full flex-col gap-3">
+			<div class="flex w-full flex-col justify-between gap-3 lg:flex-row lg:items-center">
+				<h2 class="!text-2xl font-bold">Requirements</h2>
+				<button @onclick="AddRequirement" class="w-full shrink-0 lg:w-auto">Add Requirement</button>
+			</div>
+
+			@if (CurrentSubject.Requirements is null || CurrentSubject.Requirements.Count == 0)
 			{
-				<li class="text-yellow">
-					Can pass
-				</li>
-			}
-			else if (@SubjectCanPass == true)
-			{
-				<li text-green>
-					Can pass
-				</li>
+				<div>No requirements available.</div>
 			}
 			else
 			{
-				<li text-red>
-					Can pass
-				</li>
-			}
-		</ul>
-		<h1>Requirements</h1>
-		<button @onclick="AddRequirement">Add Requirement</button>
-		<ul>
-			@foreach (var requirement in CurrentSubject.Requirements)
-			{
-				<li>
-					@if (requirement is null)
+				<div class="flex w-full flex-col gap-3">
+					@foreach (var requirement in CurrentSubject.Requirements)
 					{
-						<input placeholder="New requirement name" /> <p>:</p> <input placeholder="New requirement max score" />
-					}
-					else if (requirement.Result == -1)
-					{
-						<p>@requirement.Name : <input placeholder="prediction" /> / @requirement.MaxScore</p>
-					}
-					else
-					{
-						<p>@requirement.Name : @requirement.Result / @requirement.MaxScore</p>
-					}
-				</li>
-			}
-		</ul>
-		@if (CurrentSubject.StatisticGroups is not null)
-		{
-			<h1>Groups</h1>
-
-			<ul>
-				@foreach (var group in CurrentSubject.StatisticGroups)
-				{
-					<li>
-						@group.GetType() == GroupType.SUM ? <p>Sum</p>: <p>Individual</p>>@group.Threshold
-						<ul>
-							@foreach (var requirement in group.GetRequirements())
+						<div class="flex w-full flex-col gap-2 rounded-lg border p-4 lg:flex-row lg:items-center lg:justify-between">
+							<div class="font-bold">@(string.IsNullOrWhiteSpace(requirement.Name) ? "Unnamed requirement" : requirement.Name)</div>
+							@if (requirement.Result == -1)
 							{
-								<li>
-									@requirement.Name
-								</li>
+								<div>Prediction: pending / @requirement.MaxScore</div>
 							}
-						</ul>
+							else
+							{
+								<div>Result: @requirement.Result / @requirement.MaxScore</div>
+							}
+						</div>
+					}
+				</div>
+			}
+		</div>
 
-					</li>
-				}
-			</ul>
+		@if (CurrentSubject.StatisticGroups is not null && CurrentSubject.StatisticGroups.Count > 0)
+		{
+			<div class="flex w-full flex-col gap-3">
+				<h2 class="!text-2xl font-bold">Groups</h2>
+				<div class="flex w-full flex-col gap-3">
+					@foreach (var group in CurrentSubject.StatisticGroups)
+					{
+						<div class="flex w-full flex-col gap-2 rounded-lg border p-4">
+							<div class="font-bold">@group.GetType()</div>
+							<div>Threshold: @group.Threshold</div>
+						</div>
+					}
+				</div>
+			</div>
 		}
-
-
-	</div>
+	}
 </div>

@@ -1,57 +1,93 @@
 using Grade_tracking_for_scholarship.Models.Tables;
 using Grade_tracking_for_scholarship.Services;
 using Microsoft.AspNetCore.Components;
-using System.Text;
 
 namespace Grade_tracking_for_scholarship.Components.Pages
 {
-    public partial class SubjectPage
+    public partial class SubjectPage : IDisposable
     {
         [Inject]
-        private IAuthService UserService { get; set; } = default!;
+        private DataStorageService DataStorage { get; set; } = default!;
 
-        private Subject CurrentSubject;
-        private string SubjectName => CurrentSubject.Name;
-        private bool SubjectCompleted => CurrentSubject.Completed;
-        private string SubjectCredit => CurrentSubject.Credit.ToString();
-        private bool? SubjectCanPass => CanPassCurrentSubject();
-        private List<Requirement> Requirements => CurrentSubject.Requirements;
-        private List<StatisticGroup> StatisticGroup => CurrentSubject.StatisticGroups;
+        [Parameter]
+        public Guid? SubjectId { get; set; }
 
+        private Subject? CurrentSubject { get; set; }
+        private Semester? CurrentSemester { get; set; }
+        private List<SubjectContext> AvailableSubjects { get; set; } = new();
+
+        private sealed record SubjectContext(Subject Subject, Semester Semester);
 
         protected override void OnInitialized()
         {
-            CurrentSubject = new();
-            CurrentSubject.Name = "Test Subject";
-            CurrentSubject.Credit = 5;
-            CurrentSubject.Completed = false;
-
-            Requirement req1 = new();
-            req1.Name = "req1";
-            req1.MaxScore = 100;
-            req1.Result = -1;
-            Requirement req2 = new();
-            req2.Name = "req2";
-            req2.MaxScore = 60;
-            req2.Result = -1;
-            Requirement req3 = new();
-            req3.Name = "req3";
-            req3.MaxScore = 999;
-            req3.Result = 150;
-            CurrentSubject.Requirements = new() { req1,req2,req3};
+            DataStorage.OnStateChanged += HandleStateChanged;
+            RefreshSubjectState();
         }
 
-        bool? CanPassCurrentSubject()
+        protected override void OnParametersSet()
         {
-            return null;
+            RefreshSubjectState();
         }
-        void AddRequirement()
-        {
-            CurrentSubject?.Requirements?.Add(null);
-        }
-        void FinalizeNewRequirement()
-        {
 
+        private void RefreshSubjectState()
+        {
+            AvailableSubjects = DataStorage.Programs
+                .SelectMany(program => program.Semesters ?? Enumerable.Empty<Semester>())
+                .SelectMany(semester => (semester.Subjects ?? Enumerable.Empty<Subject>())
+                    .Select(subject => new SubjectContext(subject, semester)))
+                .OrderByDescending(context => context.Subject.Id)
+                .ToList();
+
+            var selectedSubject = SubjectId.HasValue
+                ? AvailableSubjects.FirstOrDefault(context => context.Subject.Id == SubjectId.Value)
+                : AvailableSubjects.FirstOrDefault();
+
+            CurrentSubject = selectedSubject?.Subject;
+            CurrentSemester = selectedSubject?.Semester;
+        }
+
+        private void HandleStateChanged()
+        {
+            _ = InvokeAsync(() =>
+            {
+                RefreshSubjectState();
+                StateHasChanged();
+            });
+        }
+
+        private IEnumerable<Subject> SubjectsInCurrentSemester =>
+            CurrentSemester?.Subjects ?? Enumerable.Empty<Subject>();
+
+        private void OnSubjectChanged(ChangeEventArgs args)
+        {
+            if (!Guid.TryParse(args.Value?.ToString(), out var subjectId))
+            {
+                return;
+            }
+
+            var selectedSubject = AvailableSubjects.FirstOrDefault(
+                context => context.Semester.Id == CurrentSemester?.Id && context.Subject.Id == subjectId);
+
+            if (selectedSubject is not null)
+            {
+                CurrentSubject = selectedSubject.Subject;
+            }
+        }
+
+        private void AddRequirement()
+        {
+            if (CurrentSubject is null)
+            {
+                return;
+            }
+
+            CurrentSubject.Requirements ??= new List<Requirement>();
+            CurrentSubject.Requirements.Add(new Requirement { Result = -1 });
+        }
+
+        public void Dispose()
+        {
+            DataStorage.OnStateChanged -= HandleStateChanged;
         }
     }
 }

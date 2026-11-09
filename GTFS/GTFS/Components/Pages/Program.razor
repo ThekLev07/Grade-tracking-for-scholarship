@@ -44,11 +44,12 @@
                     <div class="flex w-full flex-col gap-3">
                         @foreach (var subject in SelectedSemester.Subjects)
                         {
-                            <div class="flex w-full flex-col gap-2 rounded-lg border p-4 lg:flex-row lg:items-center lg:justify-between">
+                            <a href="@($"/subjectPage/{subject.Id}")"
+                               class="flex w-full flex-col gap-2 rounded-lg border p-4 hover:bg-slate-50 lg:flex-row lg:items-center lg:justify-between">
                                 <div class="font-bold">@subject.Name</div>
                                 <div>Credit: @subject.Credit</div>
                                 <div>Completed: @(subject.Completed ? "Yes" : "No")</div>
-                            </div>
+                            </a>
                         }
                     </div>
                 </div>

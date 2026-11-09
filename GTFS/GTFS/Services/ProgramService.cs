@@ -9,11 +9,13 @@ namespace Grade_tracking_for_scholarship.Services
     {
         private readonly Client supabaseClient;
         private readonly IQuerryService querryService;
+        private readonly DataStorageService dsService;
 
-        public ProgramService(Client supabaseClient, IQuerryService querryService)
+        public ProgramService(Client supabaseClient, IQuerryService querryService, DataStorageService dsService)
         {
             this.supabaseClient = supabaseClient;
             this.querryService = querryService;
+            this.dsService = dsService;
         }
 
         public async Task<List<UniversityProgram>> GetProgramsForUser(Guid userId)
@@ -28,28 +30,43 @@ namespace Grade_tracking_for_scholarship.Services
                 Id = Guid.CreateVersion7(),
                 Name = name,
                 UserId = userId,
-                //Semesters = new List<Semester>()
             };
-            var res = await supabaseClient.From<UniversityProgram>().Insert(program);
-            return res.Models.FirstOrDefault();
+
+            var res = await supabaseClient
+                .From<UniversityProgram>()
+                .Insert(program);
+
+            UniversityProgram inserted = res.Models.First();
+            dsService.AddProgram(inserted);
+            return inserted;
         }
 
         public async Task<bool> DeleteProgram(Guid programId)
         {
-            var res = await supabaseClient.From<UniversityProgram>().Where(p => p.Id == programId).Delete();
+            var res = await supabaseClient
+                .From<UniversityProgram>()
+                .Where(p => p.Id == programId)
+                .Delete();
+
+            if (res.Models.Count > 0)
+            {
+                dsService.RemoveProgram(programId);
+            }
             return res.Models.Count > 0;
         }
 
         public async Task<UniversityProgram> ModifyProgram(Guid programId, string newName)
         {
-            UniversityProgram program = await querryService.GetFullProgram(programId);
+            UniversityProgram? program = dsService.Programs.Find(p => p.Id == programId);
+
             if (program == null)
             {
                 throw new Exception("Program not found");
             }
             program.Name = newName;
             await program.Update<UniversityProgram>();
-            return await querryService.GetFullProgram(program.Id);
+            dsService.UpdateProgram(program);
+            return program;
         }
     }
 }

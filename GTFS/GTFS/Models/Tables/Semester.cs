@@ -23,11 +23,17 @@ public class Semester : BaseModel
     [Column("number")]
     public int Number { get; set; }
 
-    //[Reference(typeof(Subject))]
-    //[JsonProperty("subject")]
-    //[Reference(typeof(Subject))]
     [Column("subject", ignoreOnInsert: true, ignoreOnUpdate: true)]
     public List<Subject> ?Subjects { get; set; }
-    //public bool ShouldSerializeSubjects() => false;
-    //public bool ShouldSerializeSubjects() => false;
+
+    public bool HasAnySubject()
+    {
+        return Subjects?.Count > 0;
+    }
+
+    public bool HasSubjectWithId(Guid subjectId)
+    {
+        return Subjects?.Any(s => s.Id == subjectId) ?? false;
+    }
+
 }

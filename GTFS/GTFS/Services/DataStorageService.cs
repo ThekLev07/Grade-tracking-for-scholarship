@@ -15,38 +15,140 @@ namespace Grade_tracking_for_scholarship.Services
 
         public DataStorageService(Supabase.Client supabase)
         {
-            System.Diagnostics.Debug.WriteLine($"CONSTRUCTOR");
+            //System.Diagnostics.Debug.WriteLine($"CONSTRUCTOR");
             supabaseClient = supabase;
             LoadProgramsAsync(Guid.Parse(supabaseClient.Auth.CurrentUser?.Id));
         }
 
         public async Task LoadProgramsAsync(Guid userId)
         {
-            System.Diagnostics.Debug.WriteLine("STARTED LOADING");
-            string currentUserId = supabaseClient.Auth.CurrentUser?.Id;
+            //System.Diagnostics.Debug.WriteLine("STARTED LOADING");
+            string currentUserId = supabaseClient.Auth.CurrentUser!.Id!;
             var res = await supabaseClient
                 .From<UniversityProgram>()
                 .SelectDeep()
-                //.Where(p => p.UserId == userId)
                 .Get();
             foreach (var p in res.Models) p.Semesters ??= new List<Semester>();
-            Programs = res.Models.Where(p => p.UserId == userId).ToList();
+            Programs = res.Models.ToList();
 
-            System.Diagnostics.Debug.WriteLine($"Loaded programs: {Programs.Count}");
+            //System.Diagnostics.Debug.WriteLine($"Loaded programs: {Programs.Count}");
             NotifyStateChanged();
         }
+        private void NotifyStateChanged() => OnStateChanged?.Invoke();
+
+        #region Program Management
 
         public void AddProgram(UniversityProgram program)
         {
-            if (Programs.Any(p => p.Id == program.Id))
+            if (!Programs.Any(p => p.Id == program.Id))
             {
-                throw new InvalidOperationException("Program with the same ID already exists.");
+                Programs.Add(program);
+                NotifyStateChanged();
             }
-            Programs.Add(program);
-            System.Diagnostics.Debug.WriteLine($"Program added: {program.Name} (ID: {program.Id})");
-            NotifyStateChanged();
+            else
+            {
+                throw new Exception("Local Storage Error: Program already exists");
+            }
         }
 
-        private void NotifyStateChanged() => OnStateChanged?.Invoke();
+        public void RemoveProgram(Guid programId)
+        {
+            UniversityProgram? programToRemove = Programs.FirstOrDefault(p => p.Id == programId);
+            if (programToRemove != null)
+            {
+                Programs.Remove(programToRemove);
+                NotifyStateChanged();
+            }
+            else
+            {
+                throw new Exception("Local Storage Error: Program not found");
+            }
+        }
+
+        public void UpdateProgram(UniversityProgram updatedProgram)
+        {
+            int index = Programs.FindIndex(p => p.Id == updatedProgram.Id);
+            if (index != -1)
+            {
+                Programs[index] = updatedProgram;
+                NotifyStateChanged();
+            }
+            else
+            {
+                throw new Exception("Local Storage Error: Program not found");
+            }
+        }
+        #endregion
+
+        #region Semester Management
+
+        public void AddSemesterToProgram(Guid programId, Semester semester)
+        {
+            UniversityProgram? program = Programs.FirstOrDefault(p => p.Id == programId);
+            if (program != null)
+            {
+                program.Semesters ??= new List<Semester>();
+                if (!program.HasSemesterWithId(semester.Id))
+                {
+                    program.Semesters.Add(semester);
+                    NotifyStateChanged();
+                }
+                else
+                {
+                    throw new Exception("Local Storage Error: Semester already exists in the program");
+                }
+            }
+            else
+            {
+                throw new Exception("Local Storage Error: Program not found");
+            }
+        }
+
+        public void RemoveSemesterFromProgram(Guid programId, Guid semesterId)
+        {
+            UniversityProgram? program = Programs.FirstOrDefault(p => p.Id == programId);
+            if (program != null)
+            {
+                Semester? semesterToRemove = program.Semesters?.FirstOrDefault(s => s.Id == semesterId);
+                if (semesterToRemove != null)
+                {
+                    program.Semesters?.Remove(semesterToRemove);
+                    NotifyStateChanged();
+                }
+                else
+                {
+                    throw new Exception("Local Storage Error: Semester not found in the program");
+                }
+            }
+            else
+            {
+                throw new Exception("Local Storage Error: Program not found");
+            }
+        }
+
+        public void UpdateSemester(Semester updatedSemester)
+        {
+            UniversityProgram? program = Programs.FirstOrDefault(p => p.Id == updatedSemester.ProgramId);
+            if (program != null)
+            {
+                int index = program.Semesters?.FindIndex(s => s.Id == updatedSemester.Id) ?? -1;
+                if (index != -1)
+                {
+                    program.Semesters![index] = updatedSemester;
+                    NotifyStateChanged();
+                }
+                else
+                {
+                    throw new Exception("Local Storage Error: Semester not found in the program");
+                }
+            }
+            else
+            {
+                throw new Exception("Local Storage Error: Program not found");
+            }
+        }
+
+        #endregion
+
     }
 }

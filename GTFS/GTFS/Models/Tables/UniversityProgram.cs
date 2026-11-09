@@ -18,9 +18,16 @@ public class UniversityProgram : BaseModel
     [Column("user_id")]
     public Guid UserId { get; set; }
 
-    //[JsonIgnore]
     [Column("semester", ignoreOnInsert: true, ignoreOnUpdate: true)]
-    //[Reference(typeof(Semester))]
     public List<Semester> ?Semesters { get; set; }
-    //public bool ShouldSerializeSemesters() => false;
+    public bool HasAnySemester()
+    {
+        return Semesters?.Count > 0;
+    }
+
+    public bool HasSemesterWithId(Guid semesterId)
+    {
+        return Semesters?.Any(s => s.Id == semesterId) ?? false;
+    }
+
 }

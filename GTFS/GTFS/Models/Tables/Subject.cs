@@ -23,20 +23,42 @@ public class Subject : BaseModel
     [Column("credit")]
     public int Credit { get; set; }
 
-    //[Column("grade_table_id")]
-    //public Guid GradeTableId { get; set; }
-
-    //[JsonProperty("requirement")]
-    //[Reference(typeof(Requirement))]
     [Column("requirement", ignoreOnInsert: true, ignoreOnUpdate: true)]
     public List<Requirement> ?Requirements { get; set; }
 
-    //[JsonProperty("statistic_group")]
-    //[Reference(typeof(StatisticGroup))]
     [Column("statistic_group", ignoreOnInsert: true, ignoreOnUpdate: true)]
     public List<StatisticGroup> ?StatisticGroups { get; set; }
 
-    //[JsonProperty("grade_table")]
     [Column("grade_table", ignoreOnInsert: true, ignoreOnUpdate: true)]
     public StatisticGroup? GradeTable { get; set; }
+
+    public bool HasAnyRequirement()
+    {
+        return Requirements?.Count > 0;
+    }
+
+    public bool HasAnyStatisticGroup()
+    {
+        return StatisticGroups?.Count > 0;
+    }
+
+    public bool HasGradeTable()
+    {
+        return GradeTable != null;
+    }
+
+    public bool HasRequirementWithId(Guid requirementId)
+    {
+        return Requirements?.Any(r => r.Id == requirementId) ?? false;
+    }
+
+    public bool HasStatisticGroupWithId(Guid statisticGroupId)
+    {
+        return StatisticGroups?.Any(sg => sg.Id == statisticGroupId) ?? false;
+    }
+
+    public bool HasGradeTableWithId(Guid gradeTableId)
+    {
+        return GradeTable?.Id == gradeTableId;
+    }
 }
