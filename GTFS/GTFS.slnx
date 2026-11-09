@@ -1,4 +1,4 @@
 <Solution>
-  <Project Path="Grade-tracking-for-scholarship/Grade-tracking-for-scholarship.csproj" />
+  <Project Path="GTFS/GTFS.csproj" />
   <Project Path="Tests/Tests.csproj" Id="9b744762-9cb8-4ed8-87b8-906cfc996046" />
 </Solution>

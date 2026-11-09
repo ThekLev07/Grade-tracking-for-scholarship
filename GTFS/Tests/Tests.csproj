@@ -15,7 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Grade-tracking-for-scholarship\Grade-tracking-for-scholarship.csproj" />
+    <ProjectReference Include="..\GTFS\GTFS.csproj" />
   </ItemGroup>
 
   <ItemGroup>
