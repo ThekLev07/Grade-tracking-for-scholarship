@@ -3,6 +3,7 @@
 @inject IAuthService AuthService
 @inject SupabaseAuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Navigation
+@inject DataStorageService DataStorageService
 
 <div class="flex items-center justify-center py-2 border-solid border-b-3 border-white">
     <div class="">
@@ -26,6 +27,17 @@
                                 Home
                         </div>
                     </NavLink>
+                    @for (int i = 0; i < DataStorageService.Programs.Count; i++)
+                    {
+                        var program = DataStorageService.Programs[i];
+                        <NavLink class="!text-white font-bold" href="@($"programs/{program.Id}")">
+                            <div class="flex justify-center items-center py-3 hover:bg-[#91b99a]">
+                                <span class="bi bi-book-fill-nav-menu" aria-hidden="true"></span>
+                                @program.Name
+                            </div>
+                        </NavLink>
+                    }
+                    )
                     <div class="flex justify-center items-center py-3">
                         <button class="nav-link" @onclick="Logout">
                             Logout
@@ -61,5 +73,15 @@
         await AuthStateProvider.RefreshAuthenticationStateAsync();
 
         Navigation.NavigateTo("/login");
+    }
+
+    protected override void OnInitialized()
+    {
+        DataStorageService.OnStateChanged += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        DataStorageService.OnStateChanged -= StateHasChanged;
     }
 }

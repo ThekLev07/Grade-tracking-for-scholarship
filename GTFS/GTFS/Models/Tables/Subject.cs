@@ -9,7 +9,7 @@ public class Subject : BaseModel
 {
     public const string DeepQuery = "*,reqs:requirement(*),stat_groups:statistic_group!statistic_group_subject_id_fkey(*,requirement_statistic_group(*,linked_req:requirement(*))),grade_table:statistic_group!subject_grade_table_fkey(*)";
     [PrimaryKey("id")]
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
 
     [Column("semester_id")]
     public Guid SemesterId { get; set; }
@@ -37,6 +37,6 @@ public class Subject : BaseModel
     public List<StatisticGroup> ?StatisticGroups { get; set; }
 
     //[JsonProperty("grade_table")]
-    //[Reference(typeof(StatisticGroup))]
-    //public StatisticGroup? GradeTable { get; set; }
+    [Column("grade_table", ignoreOnInsert: true, ignoreOnUpdate: true)]
+    public StatisticGroup? GradeTable { get; set; }
 }

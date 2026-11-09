@@ -1,0 +1,58 @@
+﻿@page "/programs/{ProgramId:guid}"
+
+<div class="flex w-full min-w-0 flex-col gap-5">
+    @if (ProgramData is null)
+    {
+        <div class="flex w-full flex-col gap-3">
+            <h1 class="!text-4xl font-bold">Program not found</h1>
+            <div>No program is available for this address.</div>
+        </div>
+    }
+    else
+    {
+        <div class="mb-5 flex w-full flex-col justify-between gap-4 lg:flex-row lg:items-center">
+            <h1 class="!text-4xl font-bold">@ProgramData.Name</h1>
+        </div>
+
+        @if (ProgramData.Semesters is null || ProgramData.Semesters.Count == 0)
+        {
+            <div>No semesters available for this program.</div>
+        }
+        else
+        {
+            <div class="flex w-full flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
+                <label for="semester-select" class="shrink-0 lg:min-w-[150px]">Semester</label>
+                <select id="semester-select"
+                        value="@SelectedSemester?.Id"
+                        @onchange="OnSemesterChanged"
+                        class="min-w-0 flex-1">
+                    @foreach (var semester in ProgramData.Semesters.OrderByDescending(s => s.Id))
+                    {
+                        <option value="@semester.Id">@semester.Number</option>
+                    }
+                </select>
+            </div>
+
+            @if (SelectedSemester?.Subjects is null || SelectedSemester.Subjects.Count == 0)
+            {
+                <div>No subjects available for this semester.</div>
+            }
+            else
+            {
+                <div class="flex w-full flex-col gap-3">
+                    <h2 class="!text-2xl font-bold">Subjects</h2>
+                    <div class="flex w-full flex-col gap-3">
+                        @foreach (var subject in SelectedSemester.Subjects)
+                        {
+                            <div class="flex w-full flex-col gap-2 rounded-lg border p-4 lg:flex-row lg:items-center lg:justify-between">
+                                <div class="font-bold">@subject.Name</div>
+                                <div>Credit: @subject.Credit</div>
+                                <div>Completed: @(subject.Completed ? "Yes" : "No")</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    }
+</div>

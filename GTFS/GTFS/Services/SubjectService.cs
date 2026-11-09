@@ -103,7 +103,7 @@ namespace Grade_tracking_for_scholarship.Services
         {
             Subject newSub = new Subject
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 Name = name,
                 Credit = creditCount,
                 SemesterId = semesterId

@@ -10,7 +10,7 @@ public class UniversityProgram : BaseModel
     public const string DeepQuery = "*,semester(*,subject(*,requirement(*),statistic_group(*,requirement_statistic_group(*))))";
 
     [PrimaryKey("id", shouldInsert: true)]
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
 
     [Column("name")]
     public string Name { get; set; } = "Unnamed Program";

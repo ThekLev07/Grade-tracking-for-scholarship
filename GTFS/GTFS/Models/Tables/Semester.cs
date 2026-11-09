@@ -9,7 +9,7 @@ public class Semester : BaseModel
 {
     public const string DeepQuery = "*,subject(*,requirement(*),statistic_group(*,requirement_statistic_group(*)))";
     [PrimaryKey("id")]
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
 
     [Column("program_id")]
     public Guid ProgramId { get; set; }

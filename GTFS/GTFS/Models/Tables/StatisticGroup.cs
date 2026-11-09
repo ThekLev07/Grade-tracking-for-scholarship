@@ -11,7 +11,7 @@ public class StatisticGroup : BaseModel
 {
     public const string DeepQuery = "*,requirement_statistic_group(*,linked_req:requirement(*))";
     [PrimaryKey("id", shouldInsert: true)]
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
 
     [Column("type")]
     public string TypeDbString { get; set; } = GroupType.INDIVIDUAL.ToString();

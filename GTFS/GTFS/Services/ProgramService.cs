@@ -25,7 +25,7 @@ namespace Grade_tracking_for_scholarship.Services
         {
            UniversityProgram program = new UniversityProgram
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 Name = name,
                 UserId = userId,
                 //Semesters = new List<Semester>()
@@ -40,14 +40,9 @@ namespace Grade_tracking_for_scholarship.Services
             return res.Models.Count > 0;
         }
 
-        private async Task<UniversityProgram> GetProgram(UniversityProgram program)
-        {
-            return await querryService.GetFullProgram(program.Id);
-        }
-
         public async Task<UniversityProgram> ModifyProgram(Guid programId, string newName)
         {
-            UniversityProgram program = await GetProgram(new UniversityProgram { Id = programId });
+            UniversityProgram program = await querryService.GetFullProgram(programId);
             if (program == null)
             {
                 throw new Exception("Program not found");

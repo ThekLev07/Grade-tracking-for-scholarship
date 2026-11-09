@@ -7,10 +7,12 @@ namespace Grade_tracking_for_scholarship.Services
     public class QuerryService : IQuerryService
     {
         private readonly Client supabaseClient;
+        private readonly DataStorageService dsService;
 
-        public QuerryService(Client supabaseClient)
+        public QuerryService(Client supabaseClient, DataStorageService dsService)
         {
             this.supabaseClient = supabaseClient;
+            this.dsService = dsService;
         }
         public async Task<List<UniversityProgram>> GetFullProgramsForUser(Guid userId)
         {
@@ -21,14 +23,12 @@ namespace Grade_tracking_for_scholarship.Services
                 //.Where(p => p.UserId == userId)
                 .Get();
 
-            System.Diagnostics.Debug.WriteLine($"NYERS JSON VÁLASZ: {res.Content}");
+            //System.Diagnostics.Debug.WriteLine($"NYERS JSON VÁLASZ: {res.Content}");
 
-            // 2. Sikerült-e a C#-nak ezt objektumokká alakítani?
-            System.Diagnostics.Debug.WriteLine($"FELDOLGOZOTT MODELLEK SZÁMA: {res.Models.Count}");
-
-            // 3. (Opcionális) Térjünk vissza a Where-es szűréssel memóriában
+            //System.Diagnostics.Debug.WriteLine($"FELDOLGOZOTT MODELLEK SZÁMA: {res.Models.Count}");
             foreach (var p in res.Models) p.Semesters ??= new List<Semester>();
-            return res.Models.Where(p => p.UserId == userId).ToList();
+            List<UniversityProgram> programs = res.Models.Where(p => p.UserId == userId).ToList();
+            return programs;
             //return res.Models;
         }
 

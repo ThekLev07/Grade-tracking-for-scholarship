@@ -91,7 +91,7 @@ namespace Grade_tracking_for_scholarship.Services
             }
             Semester newSemester = new Semester
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 ProgramId = programId,
                 Year = DateTime.Now.Year,
                 Fall = false,

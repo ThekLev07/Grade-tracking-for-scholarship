@@ -11,7 +11,7 @@ public class Requirement : BaseModel
 {
     public const string DeepQuery = "*";
     [PrimaryKey("id", shouldInsert: true)]
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
 
     [Column("subject_id")]
     public Guid SubjectId { get; set; }

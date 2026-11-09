@@ -97,7 +97,7 @@ namespace Grade_tracking_for_scholarship.Services
             }
             Requirement newRequirement = new Requirement()
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 Name = name,
                 MaxScore = maxScore,
                 Result = score,
@@ -126,7 +126,7 @@ namespace Grade_tracking_for_scholarship.Services
             }
             StatisticGroup newStatisticGroup = new StatisticGroup()
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 Threshold = threshold,
                 ValueList = new List<float>(),
                 SubjectId = subjectId
