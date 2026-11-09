@@ -29,7 +29,10 @@ public class StatisticGroup : BaseModel
     //[Reference(typeof(RequirementStatisticGroup))]
     [Column("requirement_statistic_group", ignoreOnInsert: true, ignoreOnUpdate: true)]
     public List<RequirementStatisticGroup> ?RequirementLinks { get; set; }
-
+    public List<Requirement> GetRequirements()
+    {
+        throw new NotImplementedException();
+    }
     public GroupType GetType()
     {
         return TypeDbString switch
