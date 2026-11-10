@@ -84,6 +84,10 @@
         <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
         <PackageReference Include="Supabase" Version="8.6.0" />
     </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="wwwroot\css\" />
+    </ItemGroup>
     <Target Name="Tailwind" BeforeTargets="Build">
       <Exec Command="npm run build:css" />
     </Target>
