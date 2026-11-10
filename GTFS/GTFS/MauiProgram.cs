@@ -21,7 +21,6 @@ namespace Grade_tracking_for_scholarship
 
             builder.Services.AddMauiBlazorWebView();
             //builder.Services.AddSingleton<ITemplateService, TemplateService>();
-            builder.Services.AddSingleton<DataStorageService>();
             builder.Services.AddSingleton<IProgramService, ProgramService>();
             builder.Services.AddSingleton<ISemesterService, SemesterService>();
             builder.Services.AddSingleton<ISubjectService, SubjectService>();
@@ -46,6 +45,7 @@ namespace Grade_tracking_for_scholarship
             };
 
             builder.Services.AddSingleton(_ => new Supabase.Client(SupabaseSecrets.Url, SupabaseSecrets.AnonKey, options));
+            builder.Services.AddSingleton<DataStorageService>();
 #if DEBUG
             builder.Services.AddBlazorWebViewDeveloperTools();
             builder.Logging.AddDebug();

@@ -1,7 +1,9 @@
 ﻿using Grade_tracking_for_scholarship.Components.Pages;
-using Grade_tracking_for_scholarship.Models.Tables;
 using Grade_tracking_for_scholarship.Models;
-
+using Grade_tracking_for_scholarship.Models.Tables;
+using Microsoft.AspNetCore.Components;
+using MyMauiApp;
+using Supabase;
 using Supabase.Interfaces;
 using System.Diagnostics;
 
@@ -9,17 +11,44 @@ namespace Grade_tracking_for_scholarship.Services
 {
     public class DataStorageService
     {
-        private readonly Supabase.Client supabaseClient;
+        private /*readonly*/ Supabase.Client supabaseClient;
         public event Action? OnStateChanged;
         public List<UniversityProgram> Programs { get; private set; } = new();
+        [Inject]
+        private DataStorageService DataStorage { get; set; } = default!;
 
         public DataStorageService(Supabase.Client supabase)
         {
-            //System.Diagnostics.Debug.WriteLine($"CONSTRUCTOR");
+            AsyncCtor(supabase);
+        }
+        async Task AsyncCtor(Supabase.Client supabase)
+        {
+            if (supabase is null)
+            {
+                var options = new SupabaseOptions
+                {
+                    AutoRefreshToken = true,
+                    AutoConnectRealtime = true,
+                    SessionHandler = new SessionPersistence()
+                };
+
+                supabase = new Supabase.Client(SupabaseSecrets.Url, SupabaseSecrets.AnonKey, options);
+                await supabase.InitializeAsync();
+
+                if (supabase.Auth.CurrentUser is not null &&
+                    supabase.Auth.CurrentUser.Id is not null)
+                {
+                    var currentSession = supabase.Auth.CurrentSession;
+                    _ = currentSession.User.Id;
+                }
+
+            }
             supabaseClient = supabase;
+            System.Diagnostics.Debug.WriteLine(supabaseClient);
+            System.Diagnostics.Debug.WriteLine(supabaseClient.Auth);
+            System.Diagnostics.Debug.WriteLine(supabaseClient.Auth.CurrentUser);
             LoadProgramsAsync(Guid.Parse(supabaseClient.Auth.CurrentUser?.Id));
         }
-
         public async Task LoadProgramsAsync(Guid userId)
         {
             //System.Diagnostics.Debug.WriteLine("STARTED LOADING");

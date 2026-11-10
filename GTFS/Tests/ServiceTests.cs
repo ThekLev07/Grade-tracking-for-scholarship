@@ -39,9 +39,10 @@ namespace Tests
 
             Supabase.Client client = new Supabase.Client(SupabaseSecrets.Url, SupabaseSecrets.AnonKey, options);
             userService = new AuthService(client);
-            querryService = new QuerryService(client, new DataStorageService(client, querryService));
-            programService = new ProgramService(client, querryService);
-            semesterService = new SemesterService(client, querryService);
+            DataStorageService storageService = new DataStorageService(client);
+            querryService = new QuerryService(client, storageService);
+            programService = new ProgramService(client, querryService, storageService);
+            semesterService = new SemesterService(client, querryService, storageService);
             subjectService = new SubjectService(client, querryService);
         }
         [TestCleanup]
