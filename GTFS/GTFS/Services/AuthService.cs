@@ -6,9 +6,11 @@ namespace Grade_tracking_for_scholarship.Services;
 public class AuthService : IAuthService
 {
     private readonly Supabase.Client supabaseClient;
-    public AuthService(Supabase.Client supabaseClient)
+    private readonly DataStorageService ds;
+    public AuthService(Supabase.Client supabaseClient, DataStorageService ds)
     {
         this.supabaseClient = supabaseClient;
+        this.ds = ds;
     }
 
     public async Task<Session?> RegisterAsync(string email, string password, string username)
@@ -43,6 +45,7 @@ public class AuthService : IAuthService
 
             if (session?.User is not null)
             {
+                await ds.LoadProgramsAsync(Guid.Parse(session.User.Id!));
                 return session;
             }
         }
