@@ -8,11 +8,13 @@ namespace Grade_tracking_for_scholarship.Services
     {
         private readonly Client supabaseClient;
         private readonly IQuerryService querryService;
+        private readonly DataStorageService dsService;
 
-        public RequirementService(Client supabaseClient, IQuerryService querryService)
+        public RequirementService(Client supabaseClient, IQuerryService querryService, DataStorageService dsService)
         {
             this.supabaseClient = supabaseClient;
             this.querryService = querryService;
+            this.dsService = dsService;
         }
 
         public async Task<Subject> AddRequirementToGroup(Guid groupId, Guid requirementId)
@@ -81,16 +83,12 @@ namespace Grade_tracking_for_scholarship.Services
 
         public async Task<Requirement> CreateRequirement(Guid subjectId, RequirementType type, string name, float maxScore = -1, float score = -1)
         {
-            var subjectRes = await supabaseClient
-                .From<Subject>()
-                .Where(s => s.Id == subjectId)
-                .Get();
-            Subject? existingSubject = subjectRes.Models.FirstOrDefault();
-            existingSubject.Requirements ??= new List<Requirement>();
+            Subject? existingSubject = dsService.GetAllSubjects().Find(s => s.Id == subjectId);
             if (existingSubject == null)
             {
                 throw new Exception("Subject not found");
             }
+            existingSubject.Requirements ??= new List<Requirement>();
             if (existingSubject.Requirements.Any(r => r.Name == name))
             {
                 throw new Exception("Requirement with this name already exists in the subject");
@@ -105,6 +103,7 @@ namespace Grade_tracking_for_scholarship.Services
             };
             newRequirement.SetType(type);
             await supabaseClient.From<Requirement>().Insert(newRequirement);
+            dsService.AddRequirementToSubject(subjectId, newRequirement);
             return await querryService.GetFullRequirement(newRequirement.Id);
         }
 

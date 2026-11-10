@@ -1,7 +1,9 @@
 ﻿@page "/subjectPage"
 @page "/subjectPage/{SubjectId:guid}"
+@using Grade_tracking_for_scholarship.Components.ReusableComponents
 
 <div class="flex w-full min-w-0 flex-col gap-5">
+	<button @onclick="ReturnToProgram" class="w-full shrink-0 lg:w-auto">Back to Program</button>
 	@if (CurrentSubject is null)
 	{
 		<div class="flex w-full flex-col gap-3">
@@ -46,10 +48,18 @@
 			@if (CurrentSubject.Requirements is null || CurrentSubject.Requirements.Count == 0)
 			{
 				<div>No requirements available.</div>
+				@if (CreatingRequirement)
+				{
+					<RequirementCreator SubjectId="@CurrentSubject.Id" OnCancelClicked="CancelRequirementCreation" />
+				}
 			}
 			else
 			{
 				<div class="flex w-full flex-col gap-3">
+					@if (CreatingRequirement)
+					{
+						<RequirementCreator SubjectId="@CurrentSubject.Id" OnCancelClicked="CancelRequirementCreation" />
+					}
 					@foreach (var requirement in CurrentSubject.Requirements)
 					{
 						<div class="flex w-full flex-col gap-2 rounded-lg border p-4 lg:flex-row lg:items-center lg:justify-between">

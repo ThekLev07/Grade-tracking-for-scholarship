@@ -7,39 +7,34 @@ namespace Grade_tracking_for_scholarship.Services
     {
         private readonly Client supabaseClient;
         private readonly IQuerryService querryService;
+        private readonly DataStorageService dsService;
 
-        public SubjectService(Client supabaseClient, IQuerryService querryService)
+        public SubjectService(Client supabaseClient, IQuerryService querryService, DataStorageService dsService)
         {
             this.supabaseClient = supabaseClient;
             this.querryService = querryService;
+            this.dsService = dsService;
         }
 
         public async Task<Semester> AddSubjectToSemester(Guid semesterId, Guid subjectId)
         {
-            var semesterRes = await supabaseClient
-                .From<Semester>()
-                .Where(s => s.Id == semesterId)
-                .Get();
-            Semester? existingSemester = semesterRes.Models.FirstOrDefault();
+            Semester? existingSemester = dsService.GetAllSemesters().Find(s => s.Id == semesterId);
             if (existingSemester == null)
             {
                 throw new Exception("Semester not found");
             }
-            var subjectRes = await supabaseClient
-                .From<Subject>()
-                .Where(s => s.Id == subjectId)
-                .Get();
-            Subject? existingSubject = subjectRes.Models.FirstOrDefault();
+            Subject? existingSubject = dsService.GetAllSubjects().Find(s => s.Id == subjectId);
             if (existingSubject == null)
             {
                 throw new Exception("Subject not found");
             }
             if (existingSubject.SemesterId == semesterId)
             {
-                return await querryService.GetFullSemester(existingSemester.Id); //Already linked
+                return existingSemester; //Already linked
             }
             existingSubject.SemesterId = semesterId;
             await existingSubject.Update<Subject>();
+            dsService.UpdateSubjectInSemester(existingSubject.SemesterId,existingSubject);
             var updateRes = await supabaseClient
                 .From<Semester>()
                 .Where(s => s.Id == semesterId)
@@ -108,13 +103,12 @@ namespace Grade_tracking_for_scholarship.Services
                 Credit = creditCount,
                 SemesterId = semesterId
             };
-            var semesterRes = await supabaseClient.From<Semester>().Where(s => s.Id == semesterId).Get();
-            Semester semester = semesterRes.Models.First();
-            semester.Subjects ??= new List<Subject>();
+            Semester? semester = dsService.GetAllSemesters().Find(s => s.Id == semesterId);
             if (semester == null)
             {
                 throw new Exception("Semester not found");
             }
+            semester.Subjects ??= new List<Subject>();
             if (semester.Subjects.Any(s => s.Name == name))
             {
                 throw new Exception("Subject with this name already exists in the semester");
@@ -122,16 +116,13 @@ namespace Grade_tracking_for_scholarship.Services
             var res = await supabaseClient
                 .From<Subject>()
                 .Insert(newSub);
+            dsService.AddSubjectToSemester(semesterId, res.Models.First());
             return await querryService.GetFullSubject(res.Models.First().Id);
         }
 
         public async Task<Subject> ModifySubject(Guid subjectId, string newName = "", int newCreditCount = -1)
         {
-            var queryRes = await supabaseClient
-                .From<Subject>()
-                .Where(s => s.Id == subjectId)
-                .Get();
-            Subject? existingSubject = queryRes.Models.FirstOrDefault();
+            Subject? existingSubject = dsService.GetAllSubjects().Find(s => s.Id == subjectId);
             if (existingSubject == null)
             {
                 throw new Exception("Subject not found");
@@ -145,25 +136,18 @@ namespace Grade_tracking_for_scholarship.Services
                 existingSubject.Credit = newCreditCount;
             }
             await existingSubject.Update<Subject>();
+            dsService.UpdateSubjectInSemester(existingSubject.SemesterId, existingSubject);
             return await querryService.GetFullSubject(existingSubject.Id);
         }
 
         public async Task<Semester> RemoveSubjectFromSemester(Guid semesterId, Guid subjectId)
         {
-            var semesterRes = await supabaseClient
-                .From<Semester>()
-                .Where(s => s.Id == semesterId)
-                .Get();
-            Semester? existingSemester = semesterRes.Models.FirstOrDefault();
+            Semester? existingSemester = dsService.GetAllSemesters().Find(s => s.Id == semesterId);
             if (existingSemester == null)
             {
                 throw new Exception("Semester not found");
             }
-            var subjectRes = await supabaseClient
-                .From<Subject>()
-                .Where(s => s.Id == subjectId)
-                .Get();
-            Subject? existingSubject = subjectRes.Models.FirstOrDefault();
+            Subject? existingSubject = dsService.GetAllSubjects().Find(s => s.Id == subjectId);
             if (existingSubject == null)
             {
                 throw new Exception("Subject not found");
@@ -176,6 +160,7 @@ namespace Grade_tracking_for_scholarship.Services
                 .From<Subject>()
                 .Where(s => s.Id == subjectId)
                 .Delete();
+            dsService.RemoveSubjectFromSemester(semesterId, subjectId);
             var updatedSemesterRes = await supabaseClient
                 .From<Semester>()
                 .Where(s => s.Id == semesterId)
@@ -185,17 +170,14 @@ namespace Grade_tracking_for_scholarship.Services
 
         public async Task<Subject> ToggleCompletion(Guid subjectId)
         {
-            var subjectRes = await supabaseClient
-                .From<Subject>()
-                .Where(s => s.Id == subjectId)
-                .Get();
-            Subject? existingSubject = subjectRes.Models.FirstOrDefault();
+            Subject? existingSubject = dsService.GetAllSubjects().Find(s => s.Id == subjectId);
             if (existingSubject == null)
             {
                 throw new Exception("Subject not found");
             }
             existingSubject.Completed = !existingSubject.Completed;
             await existingSubject.Update<Subject>();
+            dsService.UpdateSubjectInSemester(existingSubject.SemesterId, existingSubject);
             return await querryService.GetFullSubject(existingSubject.Id);
         }
     }

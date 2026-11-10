@@ -1,0 +1,66 @@
+﻿<div class="flex w-full flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
+    <div class="shrink-0 lg:min-w-[150px]">Create Subject</div>
+    <input placeholder="Name" @bind="subjectName" class="min-w-0 flex-1" />
+    <input placeholder="Code" @bind="subjectCode" class="min-w-0 flex-1" />
+    <input type="number" placeholder="Credit count" @bind="subjectCreditCount" class="min-w-0 flex-1" />
+    <button @onclick="CreateSubject" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+        Create
+    </button>
+    <button @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+        Cancel
+    </button>
+</div>
+
+
+
+@code {
+
+@using Grade_tracking_for_scholarship.Services;
+
+    [Inject]
+    private ISubjectService subjectService { get; set; } = default!;
+    [Parameter]
+    public Guid SemesterId { get; set; }
+    [Parameter] public EventCallback OnCancelClicked { get; set; }
+    private string subjectCreditCount = string.Empty;
+    private string subjectName = string.Empty;
+    private string subjectCode = string.Empty;
+    private string createError = string.Empty;
+    private bool isCreating = false;
+
+    private async Task CreateSubject()
+    {
+        isCreating = true;
+
+        if (string.IsNullOrWhiteSpace(subjectName))
+        {
+            createError = "Requirement name is required.";
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(subjectName))
+        {
+            createError = "Requirement name is required.";
+            return;
+        }
+        // if (string.IsNullOrWhiteSpace(subjectCode))
+        // {
+        //     createError = "Requirement code is required.";
+        //     return;
+        // }
+        int creditCount;
+        if (!int.TryParse(subjectCreditCount, out int parsedCreditCount))
+        {
+            createError = "Requirement credit count is required and must be a valid integer.";
+            return;
+        }
+        creditCount = parsedCreditCount;
+
+
+        await subjectService.CreateSubject(SemesterId, subjectName, creditCount);
+        subjectCode = string.Empty;
+        subjectName = string.Empty;
+        subjectCreditCount = string.Empty;
+        isCreating = false;
+        await OnCancelClicked.InvokeAsync();
+    }
+}

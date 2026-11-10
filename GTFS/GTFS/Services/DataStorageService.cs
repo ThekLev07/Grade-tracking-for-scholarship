@@ -53,6 +53,32 @@ namespace Grade_tracking_for_scholarship.Services
             NotifyStateChanged();
         }
         private void NotifyStateChanged() => OnStateChanged?.Invoke();
+        public List<Semester> GetAllSemesters()
+        {
+            List<Semester> allSemesters = new List<Semester>();
+            foreach (var program in Programs)
+            {
+                program.Semesters ??= new List<Semester>();
+
+                allSemesters.AddRange(program.Semesters);
+            }
+            return allSemesters;
+        }
+
+        public List<Subject> GetAllSubjects()
+        {
+            List<Subject> allSubjects = new List<Subject>();
+            foreach (var program in Programs)
+            {
+                program.Semesters ??= new List<Semester>();
+                foreach (var semester in program.Semesters)
+                {
+                    semester.Subjects ??= new List<Subject>();
+                    allSubjects.AddRange(semester.Subjects);
+                }
+            }
+            return allSubjects;
+        }
 
         #region Program Management
 
@@ -166,6 +192,132 @@ namespace Grade_tracking_for_scholarship.Services
             }
         }
 
+        #endregion
+
+        #region Subject Management
+
+
+        public void AddSubjectToSemester(Guid semesterId, Subject subject)
+        {
+            Semester? semester = GetAllSemesters().FirstOrDefault(s => s.Id == semesterId);
+            if (semester != null)
+            {
+                semester.Subjects ??= new List<Subject>();
+                semester.Subjects.Add(subject);
+                NotifyStateChanged();
+            }
+            else
+            {
+                throw new Exception("Local Storage Error: Semester not found");
+            }
+        }
+
+        public void RemoveSubjectFromSemester(Guid semesterId, Guid subjectId)
+        {
+            Semester? semester = GetAllSemesters().FirstOrDefault(s => s.Id == semesterId);
+            if (semester != null)
+            {
+                Subject? subjectToRemove = semester.Subjects?.FirstOrDefault(s => s.Id == subjectId);
+                if (subjectToRemove != null)
+                {
+                    semester.Subjects?.Remove(subjectToRemove);
+                    NotifyStateChanged();
+                }
+                else
+                {
+                    throw new Exception("Local Storage Error: Subject not found in the semester");
+                }
+            }
+            else
+            {
+                throw new Exception("Local Storage Error: Semester not found");
+            }
+        }
+
+        public void UpdateSubjectInSemester(Guid semesterId, Subject updatedSubject)
+        {
+            Semester? semester = GetAllSemesters().FirstOrDefault(s => s.Id == semesterId);
+            if (semester != null)
+            {
+                int index = semester.Subjects?.FindIndex(s => s.Id == updatedSubject.Id) ?? -1;
+                if (index != -1)
+                {
+                    semester.Subjects![index] = updatedSubject;
+                    NotifyStateChanged();
+                }
+                else
+                {
+                    throw new Exception("Local Storage Error: Subject not found in the semester");
+                }
+            }
+            else
+            {
+                throw new Exception("Local Storage Error: Semester not found");
+            }
+        }
+
+        #endregion
+
+        #region Requirement Management
+
+        public void AddRequirementToSubject(Guid subjectId, Requirement requirement)
+        {
+            Subject? subject = GetAllSubjects().FirstOrDefault(s => s.Id == subjectId);
+            if (subject != null)
+            {
+                subject.Requirements ??= new List<Requirement>();
+                subject.Requirements.Add(requirement);
+                NotifyStateChanged();
+            }
+            else
+            {
+                throw new Exception("Local Storage Error: Subject not found");
+            }
+        }
+
+        public void RemoveRequirementFromSubject(Guid subjectId, Guid requirementId)
+        {
+            Subject? subject = GetAllSubjects().FirstOrDefault(s => s.Id == subjectId);
+            if (subject != null)
+            {
+                Requirement? requirementToRemove = subject.Requirements?.FirstOrDefault(r => r.Id == requirementId);
+                if (requirementToRemove != null)
+                {
+                    subject.Requirements?.Remove(requirementToRemove);
+                    NotifyStateChanged();
+                }
+                else
+                {
+                    throw new Exception("Local Storage Error: Requirement not found in the subject");
+                }
+            }
+            else
+            {
+                throw new Exception("Local Storage Error: Subject not found");
+            }
+        }
+
+        public void UpdateRequirementInSubject(Guid subjectId, Requirement updatedRequirement)
+        {
+            Subject? subject = GetAllSubjects().FirstOrDefault(s => s.Id == subjectId);
+            if (subject != null)
+            {
+                int index = subject.Requirements?.FindIndex(r => r.Id == updatedRequirement.Id) ?? -1;
+                if (index != -1)
+                {
+                    subject.Requirements![index] = updatedRequirement;
+                    NotifyStateChanged();
+                }
+                else
+                {
+                    throw new Exception("Local Storage Error: Requirement not found in the subject");
+                }
+            }
+            else
+            {
+                throw new Exception("Local Storage Error: Subject not found");
+            }
+        }
         #endregion
 
     }

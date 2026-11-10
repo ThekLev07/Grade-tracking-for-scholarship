@@ -1,0 +1,98 @@
+﻿<div class="flex w-full flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
+    <div class="shrink-0 lg:min-w-[150px]">Create requirement</div>
+    <select @bind="requirementType" class="min-w-0 flex-1">
+        <option value="ORAL">ORAL</option>
+        <option value="WRITTEN">WRITTEN</option>
+        <option value="MIXED">MIXED</option>
+        <option value="TEST">TEST</option>
+        <option value="TASK">TASK</option>
+    </select>
+    <input placeholder="Name" @bind="requirementName" class="min-w-0 flex-1" />
+    <input type="number" placeholder="Maximum score (Optional)" @bind="requirementMaxScore" class="min-w-0 flex-1" />
+    <input type="number" placeholder="Score (Optional)" @bind="requirementScore" class="min-w-0 flex-1" />
+    <button @onclick="CreateRequirement" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+        Create
+    </button>
+    <button @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+        Cancel
+    </button>
+</div>
+
+
+
+@code {
+
+@using Grade_tracking_for_scholarship.Models.Tables;
+@using Grade_tracking_for_scholarship.Services;
+
+    [Inject]
+    private IRequirementService requirementService { get; set; } = default!;
+    [Parameter]
+    public Guid SubjectId { get; set; }
+    [Parameter] public EventCallback OnCancelClicked { get; set; }
+    private string requirementType = RequirementType.TEST.ToString();
+    private string requirementName = string.Empty;
+    private string requirementMaxScore = string.Empty;
+    private string requirementScore = string.Empty;
+
+    private string createError = string.Empty;
+    private bool isCreating = false;
+
+    private void CancelCreation()
+    {
+        requirementType = RequirementType.TEST.ToString();
+        requirementName = string.Empty;
+        requirementMaxScore = string.Empty;
+        requirementScore = string.Empty;
+        createError = string.Empty;
+    }
+
+    private async Task CreateRequirement()
+    {
+        isCreating = true;
+        if (
+            !TryParseEnum(requirementType, "Requirement type", out RequirementType type) ||
+            string.IsNullOrWhiteSpace(requirementName))
+        {
+            if (string.IsNullOrWhiteSpace(requirementName))
+            {
+                createError = "Requirement name is required.";
+            }
+            return;
+        }
+
+        float maxScore = -1;
+        float scoreValue = -1;
+
+        if (!string.IsNullOrWhiteSpace(requirementMaxScore) && !float.TryParse(requirementMaxScore, out maxScore))
+        {
+            createError = "Maximum score is invalid.";
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(requirementScore) && !float.TryParse(requirementScore, out scoreValue))
+        {
+            createError = "Score is invalid.";
+            return;
+        }
+
+        await requirementService.CreateRequirement(SubjectId, type, requirementName, maxScore, scoreValue);
+        requirementName = string.Empty;
+        requirementMaxScore = string.Empty;
+        requirementScore = string.Empty;
+        isCreating = false;
+        await OnCancelClicked.InvokeAsync();
+    }
+
+    private bool TryParseEnum<TEnum>(string value, string fieldName, out TEnum result)
+    where TEnum : struct, Enum
+    {
+        if (Enum.TryParse(value, true, out result))
+        {
+            return true;
+        }
+
+        createError = $"{fieldName} is invalid.";
+        return false;
+    }
+}

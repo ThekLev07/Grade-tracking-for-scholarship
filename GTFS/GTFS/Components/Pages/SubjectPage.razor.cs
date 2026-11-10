@@ -8,6 +8,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
     {
         [Inject]
         private DataStorageService DataStorage { get; set; } = default!;
+        [Inject]
+        private NavigationManager NavigationManager { get; set; } = default!;
 
         [Parameter]
         public Guid? SubjectId { get; set; }
@@ -15,6 +17,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private Subject? CurrentSubject { get; set; }
         private Semester? CurrentSemester { get; set; }
         private List<SubjectContext> AvailableSubjects { get; set; } = new();
+        private bool CreatingRequirement { get; set; } = false;
 
         private sealed record SubjectContext(Subject Subject, Semester Semester);
 
@@ -29,6 +32,16 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             RefreshSubjectState();
         }
 
+        private void ReturnToProgram()
+        {
+            if (CurrentSemester is not null)
+            {
+                Guid programId = CurrentSemester.ProgramId;
+                System.Diagnostics.Debug.WriteLine($"Navigating to program: {programId}");
+                NavigationManager.NavigateTo($"/programs/{programId}");
+            }
+        }
+
         private void RefreshSubjectState()
         {
             AvailableSubjects = DataStorage.Programs
@@ -41,9 +54,9 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             var selectedSubject = SubjectId.HasValue
                 ? AvailableSubjects.FirstOrDefault(context => context.Subject.Id == SubjectId.Value)
                 : AvailableSubjects.FirstOrDefault();
-
             CurrentSubject = selectedSubject?.Subject;
             CurrentSemester = selectedSubject?.Semester;
+            System.Diagnostics.Debug.WriteLine($"Selected subject: {CurrentSubject?.Id}, Semester: {CurrentSemester?.Id}, Program: {CurrentSemester?.ProgramId}");
         }
 
         private void HandleStateChanged()
@@ -76,13 +89,13 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
         private void AddRequirement()
         {
-            if (CurrentSubject is null)
-            {
-                return;
-            }
+            CreatingRequirement = true;
+        }
 
-            CurrentSubject.Requirements ??= new List<Requirement>();
-            CurrentSubject.Requirements.Add(new Requirement { Result = -1 });
+        private void CancelRequirementCreation()
+        {
+            CreatingRequirement = false;
+            RefreshSubjectState();
         }
 
         public void Dispose()

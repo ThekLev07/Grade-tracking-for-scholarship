@@ -9,11 +9,15 @@ namespace Grade_tracking_for_scholarship.Components.Pages
     {
         [Inject]
         private DataStorageService dsService { get; set; } = default!;
+        [Inject]
+        private ISemesterService semesterService { get; set; } = default!;
+
         [Parameter]
         public Guid ProgramId { get; set; }
 
         public UniversityProgram? ProgramData { get; private set; }
         public Semester? SelectedSemester { get; private set; }
+        private bool CreatingSubject { get; set; } = false;
 
         protected override void OnInitialized()
         {
@@ -23,6 +27,23 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
         protected override void OnParametersSet()
         {
+            RefreshProgramState();
+        }
+
+        private async void AddSemester()
+        {
+            await semesterService.CreateSemester(ProgramId);
+        }
+
+        private async void AddSubject()
+        {
+            CreatingSubject = true;
+        }
+
+
+        private void CancelSubjectCreation()
+        {
+            CreatingSubject = false;
             RefreshProgramState();
         }
 
