@@ -34,19 +34,8 @@ namespace Grade_tracking_for_scholarship.Services
 
                 supabase = new Supabase.Client(SupabaseSecrets.Url, SupabaseSecrets.AnonKey, options);
                 await supabase.InitializeAsync();
-
-                if (supabase.Auth.CurrentUser is not null &&
-                    supabase.Auth.CurrentUser.Id is not null)
-                {
-                    var currentSession = supabase.Auth.CurrentSession;
-                    _ = currentSession.User.Id;
-                }
-
             }
             supabaseClient = supabase;
-            System.Diagnostics.Debug.WriteLine(supabaseClient);
-            System.Diagnostics.Debug.WriteLine(supabaseClient.Auth);
-            System.Diagnostics.Debug.WriteLine(supabaseClient.Auth.CurrentUser);
             LoadProgramsAsync(Guid.Parse(supabaseClient.Auth.CurrentUser?.Id));
         }
         public async Task LoadProgramsAsync(Guid userId)
