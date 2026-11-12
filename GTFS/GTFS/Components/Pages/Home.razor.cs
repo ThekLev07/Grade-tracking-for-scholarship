@@ -5,6 +5,7 @@ using Grade_tracking_for_scholarship.Services;
 using Microsoft.AspNetCore.Components;
 using Supabase;
 using System.Globalization;
+using Grade_tracking_for_scholarship;
 
 namespace Grade_tracking_for_scholarship.Components.Pages
 {
@@ -92,47 +93,40 @@ namespace Grade_tracking_for_scholarship.Components.Pages
                 return;
             }
 
-            if (!TryParseGuid(programUserId, "User ID") || string.IsNullOrWhiteSpace(programName))
+            if (!Parser.TryParseGuid(programUserId, "User ID", out Guid guid, out createError) || Parser.IsNullOrWhiteSpace(programName, "Program name",out createError))
             {
-                if (string.IsNullOrWhiteSpace(programName))
-                {
-                    createError = "Program name is required.";
-                }
                 return;
             }
 
             await ExecuteCreate(async () =>
             {
-                await ProgramService.CreateProgram(programName, Guid.Parse(programUserId));
+                await ProgramService.CreateProgram(programName, guid);
                 programName = string.Empty;
             });
         }
 
         private async Task CreateSemester()
         {
-            if (!TryParseGuid(semesterProgramId, "Program ID") ||
-                !TryParseInt(semesterNumber, "Semester number", out var number))
+
+            if (!Parser.TryParseGuid(semesterProgramId, "Program ID", out Guid guid, out createError) ||
+                !Parser.TryParseInt(semesterNumber, "Semester number", out int number, out createError))
             {
                 return;
             }
 
             await ExecuteCreate(async () =>
             {
-                Semester s = await SemesterService.CreateSemester(Guid.Parse(semesterProgramId), number);
+                Semester s = await SemesterService.CreateSemester(guid, number);
                 semesterNumber = string.Empty;
             });
         }
 
         private async Task CreateSubject()
         {
-            if (!TryParseGuid(subjectSemesterId, "Semester ID") ||
-                !TryParseInt(subjectCreditCount, "Credit count", out var creditCount) ||
-                string.IsNullOrWhiteSpace(subjectName))
+            if (!Parser.TryParseGuid(semesterProgramId, "Program ID", out Guid guid, out createError) ||
+                !Parser.TryParseNatural(subjectCreditCount, "Credit count", out var creditCount, out createError) ||
+                Parser.IsNullOrWhiteSpace(subjectName, "Subject name",out createError))
             {
-                if (string.IsNullOrWhiteSpace(subjectName))
-                {
-                    createError = "Subject name is required.";
-                }
                 return;
             }
 
@@ -146,22 +140,18 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
         private async Task CreateRequirement()
         {
-            if (!TryParseGuid(requirementSubjectId, "Subject ID") ||
-                !TryParseEnum(requirementType, "Requirement type", out RequirementType type) ||
-                !TryParseFloat(requirementMaxScore, "Maximum score", out var maxScore) ||
-                !TryParseFloat(requirementScore, "Score", out var scoreValue) ||
-                string.IsNullOrWhiteSpace(requirementName))
+            if (!Parser.TryParseGuid(requirementSubjectId, "Subject ID",out Guid guid, out createError) ||
+                !Parser.TryParseEnum(requirementType, "Requirement type", out RequirementType type, out createError) ||
+                !Parser.TryParseFloat(requirementMaxScore, "Maximum score", out var maxScore, out createError) ||
+                !Parser.TryParseFloat(requirementScore, "Score", out var scoreValue, out createError) ||
+                Parser.IsNullOrWhiteSpace(requirementName, "Requirement name", out createError))
             {
-                if (string.IsNullOrWhiteSpace(requirementName))
-                {
-                    createError = "Requirement name is required.";
-                }
                 return;
             }
 
             await ExecuteCreate(async () =>
             {
-                await RequirementService.CreateRequirement(Guid.Parse(requirementSubjectId), type, requirementName, maxScore, scoreValue);
+                await RequirementService.CreateRequirement(guid, type, requirementName, maxScore, scoreValue);
                 requirementName = string.Empty;
                 requirementMaxScore = string.Empty;
                 requirementScore = string.Empty;
@@ -170,23 +160,23 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
         private async Task CreateStatisticGroup()
         {
-            if (!TryParseGuid(statisticGroupSubjectId, "Subject ID") ||
-                !TryParseEnum(statisticGroupType, "Statistic group type", out GroupType type) ||
-                !TryParseFloat(statisticGroupThreshold, "Threshold", out var threshold))
+            if (!Parser.TryParseGuid(statisticGroupSubjectId, "Subject ID", out Guid guid,out createError) ||
+                !Parser.TryParseEnum(statisticGroupType, "Statistic group type", out GroupType type, out createError) ||
+                !Parser.TryParseFloat(statisticGroupThreshold, "Threshold", out var threshold, out createError))
             {
                 return;
             }
 
             await ExecuteCreate(async () =>
             {
-                await RequirementService.CreateStatisticGroup(Guid.Parse(statisticGroupSubjectId), type, threshold);
+                await RequirementService.CreateStatisticGroup(guid, type, threshold);
                 statisticGroupThreshold = string.Empty;
             });
         }
 
         private async Task CreateGradeTable()
         {
-            if (!TryParseGuid(gradeTableSubjectId, "Subject ID"))
+            if (!Parser.TryParseGuid(gradeTableSubjectId, "Subject ID",out Guid guid, out createError))
             {
                 return;
             }
@@ -206,7 +196,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
             await ExecuteCreate(async () =>
             {
-                await RequirementService.CreateGradeTable(Guid.Parse(gradeTableSubjectId), values.Select(value => value!.Value).ToList());
+                await RequirementService.CreateGradeTable(guid, values.Select(value => value!.Value).ToList());
                 gradeTableValues = string.Empty;
             });
         }
@@ -231,50 +221,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             }
         }
 
-        private bool TryParseGuid(string value, string fieldName)
-        {
-            if (Guid.TryParse(value, out _))
-            {
-                return true;
-            }
-
-            createError = $"{fieldName} must be a valid GUID.";
-            return false;
-        }
-
-        private bool TryParseInt(string value, string fieldName, out int result)
-        {
-            if (int.TryParse(value, out result))
-            {
-                return true;
-            }
-
-            createError = $"{fieldName} must be a whole number.";
-            return false;
-        }
-
-        private bool TryParseFloat(string value, string fieldName, out float result)
-        {
-            if (float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out result))
-            {
-                return true;
-            }
-
-            createError = $"{fieldName} must be a number.";
-            return false;
-        }
-
-        private bool TryParseEnum<TEnum>(string value, string fieldName, out TEnum result)
-            where TEnum : struct, Enum
-        {
-            if (Enum.TryParse(value, true, out result))
-            {
-                return true;
-            }
-
-            createError = $"{fieldName} is invalid.";
-            return false;
-        }
+        
 
         private async Task LoadPrograms()
         {
