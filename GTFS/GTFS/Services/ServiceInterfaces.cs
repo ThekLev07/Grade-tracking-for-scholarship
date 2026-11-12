@@ -49,6 +49,8 @@ namespace Grade_tracking_for_scholarship.Services
         public Task<Semester> RemoveSubjectFromSemester(Guid semesterId, Guid subjectId);
         public Task<bool> CheckSatisfaction(Guid subjectId);
         public Task<Subject> ToggleCompletion(Guid subjectId);
+        public Task<bool> DeleteSubject(Guid subjectId, Guid semesterId);
+
         //bool AddRequirements(Guid subjectId, params Guid[] requirementIds);
         //bool AddRequirementGroups(Guid subjectId, params Guid[] requirementGroupIds);
         //bool AddGradeTable(Guid subjectId, Guid gradeTableId);

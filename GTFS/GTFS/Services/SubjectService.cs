@@ -1,5 +1,7 @@
-﻿using Supabase;
+﻿using Grade_tracking_for_scholarship.Components.Pages;
 using Grade_tracking_for_scholarship.Models.Tables;
+using MyMauiApp;
+using Supabase;
 
 namespace Grade_tracking_for_scholarship.Services
 {
@@ -123,7 +125,7 @@ namespace Grade_tracking_for_scholarship.Services
         public async Task<Subject> ModifySubject(Guid subjectId, string newName = "", int newCreditCount = -1)
         {
             Subject? existingSubject = dsService.GetAllSubjects().Find(s => s.Id == subjectId);
-            if (existingSubject == null)
+            if (existingSubject is null)
             {
                 throw new Exception("Subject not found");
             }
@@ -135,6 +137,8 @@ namespace Grade_tracking_for_scholarship.Services
             {
                 existingSubject.Credit = newCreditCount;
             }
+            existingSubject.BaseUrl = SupabaseSecrets.Url;
+            
             await existingSubject.Update<Subject>();
             dsService.UpdateSubjectInSemester(existingSubject.SemesterId, existingSubject);
             return await querryService.GetFullSubject(existingSubject.Id);
@@ -179,6 +183,20 @@ namespace Grade_tracking_for_scholarship.Services
             await existingSubject.Update<Subject>();
             dsService.UpdateSubjectInSemester(existingSubject.SemesterId, existingSubject);
             return await querryService.GetFullSubject(existingSubject.Id);
+        }
+        public async Task<bool> DeleteSubject(Guid subjectId, Guid semesterId)
+        {
+            var res = await supabaseClient
+                .From<Subject>()
+                .Where(p => p.Id == subjectId)
+                .Delete();
+
+            if (res.Models.Count > 0)
+            {
+                dsService.RemoveSubjectFromSemester(semesterId, subjectId);
+            }
+
+            return res.Models.Count > 0;
         }
     }
 }

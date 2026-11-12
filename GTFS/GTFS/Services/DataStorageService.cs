@@ -61,7 +61,8 @@ namespace Grade_tracking_for_scholarship.Services
                 program.Semesters ??= new List<Semester>();
 
                 allSemesters.AddRange(program.Semesters);
-            }
+            }            NotifyStateChanged();
+
             return allSemesters;
         }
 
@@ -77,7 +78,9 @@ namespace Grade_tracking_for_scholarship.Services
                     allSubjects.AddRange(semester.Subjects);
                 }
             }
+            NotifyStateChanged();
             return allSubjects;
+
         }
 
         public List<Requirement> GetAllRequirements()
@@ -293,7 +296,6 @@ namespace Grade_tracking_for_scholarship.Services
                 throw new Exception("Local Storage Error: Semester not found");
             }
         }
-
         #endregion
 
         #region Requirement Management
