@@ -81,7 +81,11 @@ namespace Grade_tracking_for_scholarship.Services
             existingProgram.Semesters ??= new List<Semester>();
             if (number == -1)
             {
-                number = existingProgram.Semesters.Count + 1;
+                number = 1;
+                while (existingProgram.Semesters.Any(s => s.Number == number))
+                {
+                    number++;
+                }
             }
             else if (existingProgram.Semesters.Any(s => s.Number == number))
             {
@@ -142,7 +146,7 @@ namespace Grade_tracking_for_scholarship.Services
             }
             existingProgram.Semesters ??= new List<Semester>();
 
-            if (existingProgram.Semesters.Any(s => s.Id == semesterId))
+            if (!existingProgram.Semesters.Any(s => s.Id == semesterId))
             {
                 throw new Exception("Semester not found in the program");
             }

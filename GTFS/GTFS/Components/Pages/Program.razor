@@ -12,7 +12,17 @@
     else
     {
         <div class="mb-5 flex w-full flex-col justify-between gap-4 lg:flex-row lg:items-center">
-            <h1 class="!text-4xl font-bold">@ProgramData.Name</h1>
+            <input type="text" disabled="@(!EditingProgram)" class="program-name-input !text-4xl font-bold" @onchange="e => ProgramName = e.Value?.ToString() ?? string.Empty" value="@ProgramName" />
+            <button @onclick="ToggleEditProgram"
+                    class="edit-button @(EditingProgram ? "editing" : string.Empty)"
+                    aria-label="@(EditingProgram ? "Save program name" : "Edit program name")">
+                @(EditingProgram ? "Save" : "Edit")
+            </button>
+            <button @onclick="DeleteProgram">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
+                    <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
+                </svg>
+            </button>
         </div>
         @if (ProgramData.Semesters is null || ProgramData.Semesters.Count == 0)
         {
@@ -35,40 +45,39 @@
                     }
                 </select>
                 <button @onclick="AddSemester" class="w-full shrink-0 lg:w-auto">Add Semester</button>
+                <button @onclick="DeleteSemester">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
+                        <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
+                    </svg>
+                </button>
             </div>
 
-            @if (SelectedSemester?.Subjects is null || SelectedSemester.Subjects.Count == 0)
-            {
-                <div>No subjects available for this semester.</div>
-                @if (CreatingSubject)
-				{
-					<SubjectCreator SemesterId="@SelectedSemester!.Id" OnCancelClicked="CancelSubjectCreation" />
-				}
-            }
-            else
-            {
-                <div class="flex w-full flex-col gap-3">
-                    <div class="flex w-full flex-col justify-between gap-3 lg:flex-row lg:items-center">
-                        <h2 class="!text-2xl font-bold">Subjects</h2>
-                        <button @onclick="AddSubject" class="w-full shrink-0 lg:w-auto">Add Subject</button>
-                    </div>
-                    <div class="flex w-full flex-col gap-3">
-                        @if (CreatingSubject)
-                        {
-                            <SubjectCreator SemesterId="@SelectedSemester!.Id" OnCancelClicked="CancelSubjectCreation" />
-                        }
-                        @foreach (var subject in SelectedSemester.Subjects)
-                        {
-                            <a href="@($"/subjectPage/{subject.Id}")"
-                               class="flex w-full flex-col gap-2 rounded-lg border p-4 hover:bg-slate-50 lg:flex-row lg:items-center lg:justify-between">
-                                <div class="font-bold">@subject.Name</div>
-                                <div>Credit: @subject.Credit</div>
-                                <div>Completed: @(subject.Completed ? "Yes" : "No")</div>
-                            </a>
-                        }
-                    </div>
+            <div class="flex w-full flex-col gap-3">
+                <div class="flex w-full flex-col justify-between gap-3 lg:flex-row lg:items-center">
+                    <h2 class="!text-2xl font-bold">Subjects</h2>
+                    @if (SelectedSemester?.Subjects is null || SelectedSemester.Subjects.Count == 0)
+                    {
+                        <div>No subjects available for this semester.</div>
+                    }
+                    <button @onclick="AddSubject" disabled="@CreatingSubject" class="w-full shrink-0 lg:w-auto">Add Subject</button>
                 </div>
-            }
+                    @if (CreatingSubject)
+				    {
+					    <SubjectCreator SemesterId="@SelectedSemester!.Id" OnCancelClicked="CancelSubjectCreation" />
+				    }
+
+                <div class="flex w-full flex-col gap-3">
+                    @foreach (var subject in SelectedSemester.Subjects)
+                    {
+                        <a href="@($"/subjectPage/{subject.Id}")"
+                            class="flex w-full flex-col gap-2 rounded-lg border p-4 hover:bg-slate-50 lg:flex-row lg:items-center lg:justify-between">
+                            <div class="font-bold">@subject.Name</div>
+                            <div>Credit: @subject.Credit</div>
+                            <div>Completed: @(subject.Completed ? "Yes" : "No")</div>
+                        </a>
+                    }
+                </div>
+            </div>
         }
     }
 </div>

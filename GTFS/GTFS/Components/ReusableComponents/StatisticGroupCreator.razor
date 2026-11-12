@@ -1,0 +1,72 @@
+﻿<div class="flex w-full flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
+    <div class="shrink-0 lg:min-w-[150px]">Create Statistic Group</div>
+    <select @bind="groupType" class="min-w-0 flex-1">
+        <option value="SUM">SUM</option>
+        <option value="INDIVIDUAL">INDIVIDUAL</option>
+    </select>
+    <input type="number" placeholder="Threshold" @bind="statThreshold" class="min-w-0 flex-1" />
+    <button @onclick="CreateStatGroup" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+        Create
+    </button>
+    <button @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+        Cancel
+    </button>
+</div>
+
+
+
+@code {
+
+@using Grade_tracking_for_scholarship.Models.Tables;
+@using Grade_tracking_for_scholarship.Services;
+
+    [Inject]
+    private IRequirementService requirementService { get; set; } = default!;
+    [Parameter]
+    public Guid SubjectId { get; set; }
+    [Parameter] public EventCallback OnCancelClicked { get; set; }
+    private string groupType = GroupType.SUM.ToString();
+    private float statThreshold = 0;
+
+    private string createError = string.Empty;
+    private bool isCreating = false;
+
+    private void CancelCreation()
+    {
+        groupType = GroupType.SUM.ToString();
+        statThreshold = 0;
+        createError = string.Empty;
+    }
+
+    private async Task CreateStatGroup()
+    {
+        isCreating = true;
+        if (
+            !TryParseEnum(groupType, "Group type", out GroupType type) ||
+            statThreshold <= 0)
+        {
+            if (statThreshold <= 0)
+            {
+                createError = "Threshold is required.";
+            }
+            return;
+        }
+
+        await requirementService.CreateStatisticGroup(SubjectId, type, statThreshold);
+        CancelCreation();
+        await OnCancelClicked.InvokeAsync();
+    }
+
+  
+    private bool TryParseEnum<TEnum>(string value, string fieldName, out TEnum result)
+    where TEnum : struct, Enum
+    {
+        if (Enum.TryParse(value, true, out result))
+        {
+            return true;
+        }
+
+        createError = $"{fieldName} is invalid.";
+        return false;
+    }
+}

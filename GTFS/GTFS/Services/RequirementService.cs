@@ -109,16 +109,12 @@ namespace Grade_tracking_for_scholarship.Services
 
         public async Task<StatisticGroup> CreateStatisticGroup(Guid subjectId, GroupType type, float threshold)
         {
-            var subjectRes = await supabaseClient
-                .From<Subject>()
-                .Where(s => s.Id == subjectId)
-                .Get();
-            Subject? existingSubject = subjectRes.Models.FirstOrDefault();
-            existingSubject.Requirements ??= new List<Requirement>();
+            Subject? existingSubject = dsService.GetAllSubjects().Find(s => s.Id == subjectId);
             if (existingSubject == null)
             {
                 throw new Exception("Subject not found");
             }
+            existingSubject.Requirements ??= new List<Requirement>();
             if (type == GroupType.GRADETABLE)
             {
                 throw new Exception("Use CreateGradeTable method to create a grade table");
@@ -133,6 +129,7 @@ namespace Grade_tracking_for_scholarship.Services
             };
             newStatisticGroup.SetType(type);
             var insertedStatisticGroup = await supabaseClient.From<StatisticGroup>().Insert(newStatisticGroup);
+            dsService.AddStatisticGroupToSubject(subjectId, newStatisticGroup);
             return await querryService.GetFullStatisticGroup(insertedStatisticGroup.Models.First().Id);
         }
 
@@ -143,12 +140,58 @@ namespace Grade_tracking_for_scholarship.Services
 
         public async Task<Requirement> ModifyRequirement(Guid requirementId, RequirementType? type, string name = "", float maxScore = -1, float score = -1)
         {
-            throw new NotImplementedException();
+            Requirement? existingRequirement = dsService.GetAllRequirements().Find(r => r.Id == requirementId);
+            if (existingRequirement == null)
+            {
+                throw new Exception("Requirement not found");
+            }
+            if (!string.IsNullOrEmpty(name))
+            {
+                existingRequirement.Name = name;
+            }
+            if (maxScore >= 0)
+            {
+                existingRequirement.MaxScore = maxScore;
+            }
+            if (score >= 0)
+            {
+                existingRequirement.Result = score;
+            }
+            if (type != null)
+            {
+                existingRequirement.SetType(type.Value);
+            }
+            await supabaseClient
+                .From<Requirement>()
+                .Where(r => r.Id == requirementId)
+                .Update(existingRequirement);
+            dsService.UpdateRequirementInSubject(existingRequirement.SubjectId, existingRequirement);
+            return await querryService.GetFullRequirement(existingRequirement.Id);
         }
 
         public async Task<StatisticGroup> ModifyStatisticGroup(Guid groupId, GroupType? type = null, float? threshold = -1)
         {
-            throw new NotImplementedException();
+            StatisticGroup? existingGroup = dsService.GetAllStatisticGroups().Find(g => g.Id == groupId);
+            if (existingGroup == null)
+            {
+                throw new Exception("Statistic group not found");
+            }
+
+            if (type != null)
+            {
+                existingGroup.SetType(type.Value);
+            }
+
+            if (threshold != null)
+            {
+                existingGroup.Threshold = threshold.Value;
+            }
+            await supabaseClient
+                .From<StatisticGroup>()
+                .Where(g => g.Id == groupId)
+                .Update(existingGroup);
+            dsService.UpdateStatisticGroupInSubject(existingGroup.SubjectId, existingGroup);
+            return await querryService.GetFullStatisticGroup(existingGroup.Id);
         }
 
         public async Task<StatisticGroup> RemoveGradeTableFromSubject(Guid subjectId, Guid gradeTableId)
@@ -163,12 +206,32 @@ namespace Grade_tracking_for_scholarship.Services
 
         public async Task<Subject> RemoveRequirementFromSubject(Guid semesterId, Guid requirementId)
         {
-            throw new NotImplementedException();
+            Requirement? existingRequirement = dsService.GetAllRequirements().Find(r => r.Id == requirementId);
+            if (existingRequirement == null)
+            {
+                throw new Exception("Requirement not found");
+            }
+            var res = await supabaseClient
+                .From<Requirement>()
+                .Where(r => r.Id == requirementId)
+                .Delete();
+            dsService.RemoveRequirementFromSubject(existingRequirement.SubjectId, requirementId);
+            return await querryService.GetFullSubject(existingRequirement.SubjectId);
         }
 
         public async Task<StatisticGroup> RemoveStatisticGroupFromSubject(Guid subjectId, Guid groupId)
         {
-            throw new NotImplementedException();
+            StatisticGroup? existingGroup = dsService.GetAllStatisticGroups().Find(g => g.Id == groupId);
+            if (existingGroup == null)
+            {
+                throw new Exception("Statistic group not found");
+            }
+            var res = await supabaseClient
+                .From<StatisticGroup>()
+                .Where(g => g.Id == groupId)
+                .Delete();
+            dsService.RemoveStatisticGroupFromSubject(subjectId, groupId);
+            return existingGroup;
         }
     }
 }

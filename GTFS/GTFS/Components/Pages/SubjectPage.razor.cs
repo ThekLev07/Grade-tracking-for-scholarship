@@ -18,6 +18,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private Semester? CurrentSemester { get; set; }
         private List<SubjectContext> AvailableSubjects { get; set; } = new();
         private bool CreatingRequirement { get; set; } = false;
+        private bool CreatingStatisticGroup { get; set; } = false;
 
         private sealed record SubjectContext(Subject Subject, Semester Semester);
 
@@ -87,9 +88,20 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             }
         }
 
+        private void AddStatisticGroup()
+        {
+            CreatingStatisticGroup = true;
+        }
+
         private void AddRequirement()
         {
             CreatingRequirement = true;
+        }
+
+        private void CancelStatisticGroupCreation()
+        {
+            CreatingStatisticGroup = false;
+            RefreshSubjectState();
         }
 
         private void CancelRequirementCreation()

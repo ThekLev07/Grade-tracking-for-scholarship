@@ -1,5 +1,6 @@
 ﻿@using Microsoft.AspNetCore.Components.Authorization
 @using Grade_tracking_for_scholarship.Services
+@using Grade_tracking_for_scholarship.Components.ReusableComponents
 @inject IAuthService AuthService
 @inject SupabaseAuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Navigation
@@ -37,13 +38,24 @@
                             </div>
                         </NavLink>
                     }
-                    )
                     <NavLink class="!text-white font-bold" href="subjectPage" Match="NavLinkMatch.All">
                         <div class="flex justify-center items-center py-3 hover:bg-[#91b99a]">
                             <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span>
                             Subject
                         </div>
                     </NavLink>
+                    <div class="flex justify-center items-center py-3">
+                        @if (CreatingProgram)
+                        {
+                            <ProgramCreator OnCancelClicked="() => CreatingProgram = false" />
+                        }
+                        else
+                        {
+                            <button class="nav-link" @onclick="CreateProgram">
+                                Add Program
+                            </button>
+                        }
+                    </div>
                     <div class="flex justify-center items-center py-3">
                         <button class="nav-link" @onclick="Logout">
                             Logout
@@ -72,6 +84,13 @@
 </div>
 
 @code {
+    private bool CreatingProgram { get; set; } = false;
+
+    private void CreateProgram()
+    {
+        CreatingProgram = true;
+    }
+
     private async Task Logout()
     {
         await AuthService.LogoutAsync();

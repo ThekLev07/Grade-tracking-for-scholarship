@@ -78,20 +78,35 @@
 			}
 		</div>
 
-		@if (CurrentSubject.StatisticGroups is not null && CurrentSubject.StatisticGroups.Count > 0)
-		{
-			<div class="flex w-full flex-col gap-3">
-				<h2 class="!text-2xl font-bold">Groups</h2>
+		<div class="flex w-full flex-col gap-3">
+			<div class="flex w-full flex-col justify-between gap-3 lg:flex-row lg:items-center">
+				<h2 class="!text-2xl font-bold">Statistic Groups</h2>
+				<button @onclick="AddStatisticGroup" class="w-full shrink-0 lg:w-auto">Add Statistic Group</button>
+			</div>
+
+			@if (CurrentSubject.StatisticGroups is null || CurrentSubject.StatisticGroups.Count == 0)
+			{
+				<div>No Statistic Groups available.</div>
+				@if (CreatingStatisticGroup)
+				{
+					<StatisticGroupCreator SubjectId="@CurrentSubject.Id" OnCancelClicked="CancelStatisticGroupCreation" />
+				}
+			}
+			else
+			{
 				<div class="flex w-full flex-col gap-3">
-					@foreach (var group in CurrentSubject.StatisticGroups)
+					@if (CreatingStatisticGroup)
 					{
-						<div class="flex w-full flex-col gap-2 rounded-lg border p-4">
-							<div class="font-bold">@group.GetType()</div>
-							<div>Threshold: @group.Threshold</div>
+						<StatisticGroupCreator SubjectId="@CurrentSubject.Id" OnCancelClicked="CancelStatisticGroupCreation" />
+					}
+					@foreach (var statGroup in CurrentSubject.StatisticGroups)
+					{
+						<div class="flex w-full flex-col gap-2 rounded-lg border p-4 lg:flex-row lg:items-center lg:justify-between">
+							<div> @statGroup.GetType() >= @statGroup.Threshold</div>
 						</div>
 					}
 				</div>
-			</div>
-		}
+			}
+		</div>
 	}
 </div>

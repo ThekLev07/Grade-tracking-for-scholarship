@@ -80,6 +80,44 @@ namespace Grade_tracking_for_scholarship.Services
             return allSubjects;
         }
 
+        public List<Requirement> GetAllRequirements()
+        {
+            List<Requirement> allRequirements = new List<Requirement>();
+            foreach (var program in Programs)
+            {
+                program.Semesters ??= new List<Semester>();
+                foreach (var semester in program.Semesters)
+                {
+                    semester.Subjects ??= new List<Subject>();
+                    foreach (var subject in semester.Subjects)
+                    {
+                        subject.Requirements ??= new List<Requirement>();
+                        allRequirements.AddRange(subject.Requirements);
+                    }
+                }
+            }
+            return allRequirements;
+        }
+
+        public List<StatisticGroup> GetAllStatisticGroups()
+        {
+            List<StatisticGroup> allStatisticGroups = new List<StatisticGroup>();
+            foreach (var program in Programs)
+            {
+                program.Semesters ??= new List<Semester>();
+                foreach (var semester in program.Semesters)
+                {
+                    semester.Subjects ??= new List<Subject>();
+                    foreach (var subject in semester.Subjects)
+                    {
+                        subject.StatisticGroups ??= new List<StatisticGroup>();
+                        allStatisticGroups.AddRange(subject.StatisticGroups);
+                    }
+                }
+            }
+            return allStatisticGroups;
+        }
+
         #region Program Management
 
         public void AddProgram(UniversityProgram program)
@@ -320,5 +358,67 @@ namespace Grade_tracking_for_scholarship.Services
         }
         #endregion
 
+        #region StatisticGroup Management
+
+        public void AddStatisticGroupToSubject(Guid subjectId, StatisticGroup group)
+        {
+            Subject? subject = GetAllSubjects().FirstOrDefault(s => s.Id == subjectId);
+            if (subject != null)
+            {
+                subject.StatisticGroups ??= new List<StatisticGroup>();
+                subject.StatisticGroups.Add(group);
+                NotifyStateChanged();
+            }
+            else
+            {
+                throw new Exception("Local Storage Error: Subject not found");
+            }
+        }
+
+        public void RemoveStatisticGroupFromSubject(Guid subjectId, Guid groupId)
+        {
+            Subject? subject = GetAllSubjects().FirstOrDefault(s => s.Id == subjectId);
+            if (subject != null)
+            {
+                StatisticGroup? groupToRemove = subject.StatisticGroups?.FirstOrDefault(g => g.Id == groupId);
+                if (groupToRemove != null)
+                {
+                    subject.StatisticGroups?.Remove(groupToRemove);
+                    NotifyStateChanged();
+                }
+                else
+                {
+                    throw new Exception("Local Storage Error: Statistic group not found in the subject");
+                }
+            }
+            else
+            {
+                throw new Exception("Local Storage Error: Subject not found");
+            }
+        }
+
+        public void UpdateStatisticGroupInSubject(Guid subjectId, StatisticGroup updatedGroup)
+        {
+            Subject? subject = GetAllSubjects().FirstOrDefault(s => s.Id == subjectId);
+            if (subject != null)
+            {
+                int index = subject.StatisticGroups?.FindIndex(g => g.Id == updatedGroup.Id) ?? -1;
+                if (index != -1)
+                {
+                    subject.StatisticGroups![index] = updatedGroup;
+                    NotifyStateChanged();
+                }
+                else
+                {
+                    throw new Exception("Local Storage Error: Statistic group not found in the subject");
+                }
+            }
+            else
+            {
+                throw new Exception("Local Storage Error: Subject not found");
+            }
+        }
+
+        #endregion
     }
 }

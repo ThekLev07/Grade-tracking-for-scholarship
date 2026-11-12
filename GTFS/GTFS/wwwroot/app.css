@@ -113,6 +113,16 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type=
     box-sizing: border-box;
 }
 
+.program-name-input:disabled {
+    background-color: transparent;
+    border-color: transparent;
+    color: #216869;
+    opacity: 1;
+    padding-left: 0;
+    padding-right: 0;
+    cursor: default;
+}
+
 input:not([type="checkbox"]):not([type="radio"]):focus {
     box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
 }
@@ -153,6 +163,16 @@ input[type="submit"]:disabled,
 input[type="reset"]:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+.edit-button.editing {
+    background-color: #216869;
+    border-color: #164b4b;
+}
+
+.edit-button.editing:hover {
+    background-color: #164b4b;
+    border-color: #103737;
 }
 
 select {

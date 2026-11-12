@@ -1,0 +1,46 @@
+﻿<div class="w-full lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
+    <input placeholder="Name" @bind="programName" class="min-w-0 flex-1" />
+    <div class="flex-shrink-0 gap-3 felx-col">
+        <button @onclick="CreateProgram" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+            Create
+        </button>
+        <button @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+            Cancel
+        </button>
+    </div>
+</div>
+
+
+
+@code {
+
+@using Grade_tracking_for_scholarship.Services;
+@using Microsoft.AspNetCore.Components;
+@using Supabase;
+
+    [Inject]
+    private IProgramService ProgramService { get; set; } = default!;
+    [Inject]
+    private Client SupabaseClient { get; set; } = default!;
+    [Parameter] public EventCallback OnCancelClicked { get; set; }
+    private string programName = string.Empty;
+    private string createError = string.Empty;
+    private bool isCreating = false;
+
+    private async Task CreateProgram()
+    {
+        isCreating = true;
+        
+        if (string.IsNullOrWhiteSpace(programName))
+        {
+            createError = "Program name is required.";
+            isCreating = false;
+            return;
+        }
+
+        await ProgramService.CreateProgram(programName, Guid.Parse(SupabaseClient.Auth.CurrentUser!.Id!));
+        programName = string.Empty;
+        isCreating = false;
+        await OnCancelClicked.InvokeAsync();
+    }
+}

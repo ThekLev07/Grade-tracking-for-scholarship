@@ -11,6 +11,10 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private DataStorageService dsService { get; set; } = default!;
         [Inject]
         private ISemesterService semesterService { get; set; } = default!;
+        [Inject]
+        private IProgramService ProgramService { get; set; } = default!;
+        [Inject]
+        private NavigationManager NavigationManager { get; set; } = default!;
 
         [Parameter]
         public Guid ProgramId { get; set; }
@@ -18,6 +22,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         public UniversityProgram? ProgramData { get; private set; }
         public Semester? SelectedSemester { get; private set; }
         private bool CreatingSubject { get; set; } = false;
+        private bool EditingProgram { get; set; } = false;
+        private string ProgramName { get; set; } = string.Empty;
 
         protected override void OnInitialized()
         {
@@ -40,6 +46,34 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             CreatingSubject = true;
         }
 
+        private async void DeleteProgram()
+        {
+            if (ProgramData is not null)
+            {
+                await ProgramService.DeleteProgram(ProgramData.Id);
+                NavigationManager.NavigateTo("/");
+            }
+        }
+
+        private async void DeleteSemester()
+        {
+            if (SelectedSemester is not null)
+            {
+                await semesterService.RemoveSemesterFromProgram(ProgramId, SelectedSemester.Id);
+                RefreshProgramState();
+            }
+        }
+
+        private async Task ToggleEditProgram()
+        {
+            if (EditingProgram)
+            {
+                ProgramData!.Name = ProgramName;
+                await ProgramService.ModifyProgram(ProgramData.Id, ProgramName);
+            }
+            EditingProgram = !EditingProgram;
+        }
+
 
         private void CancelSubjectCreation()
         {
@@ -53,6 +87,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             SelectedSemester = ProgramData?.Semesters?
                 .OrderByDescending(s => s.Id)
                 .FirstOrDefault();
+            ProgramName = ProgramData?.Name ?? string.Empty;
         }
 
         private void HandleStateChanged()
