@@ -46,7 +46,7 @@
                         value="@SelectedSemester?.Id"
                         @onchange="OnSemesterChanged"
                         class="min-w-0 flex-1">
-                    @foreach (var semester in ProgramData.Semesters.OrderByDescending(s => s.Id))
+                    @foreach (var semester in ProgramData.Semesters.OrderByDescending(s => s.Number).Reverse())
                     {
                         <option value="@semester.Id">@semester.Number</option>
                     }
