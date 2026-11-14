@@ -21,7 +21,7 @@
                 <h1 class="!text-4xl font-bold">@ProgramName</h1>
             }
             <button @onclick="ToggleEditProgram"
-                    class="edit-button @(EditingProgram ? "editing" : string.Empty)"
+                    class="edit-button"
                     aria-label="@(EditingProgram ? "Save program name" : "Edit program name")">
                 @(EditingProgram ? "Save" : "Edit")
             </button>

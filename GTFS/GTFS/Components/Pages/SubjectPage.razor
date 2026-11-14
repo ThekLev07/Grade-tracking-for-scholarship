@@ -17,9 +17,16 @@
 			<h1 class="!text-4xl font-bold">@CurrentSubject.Name</h1>
 		</div> *@
 		<div class="mb-5 flex w-full flex-col justify-between gap-4 lg:flex-row lg:items-center">
-			<input type="text" disabled="@(!EditingSubject)" class="program-name-input !text-4xl font-bold" @onchange="e => SubjectName = e.Value?.ToString() ?? string.Empty" value=@CurrentSubject.Name />
+			@if (EditingSubject)
+			{
+				<input type="text" disabled="@(!EditingSubject)" class="program-name-input !text-4xl font-bold" @onchange="e => SubjectName = e.Value?.ToString() ?? string.Empty" value=@CurrentSubject.Name />
+			}
+			else
+			{
+				<h1 class="!text-4xl font-bold">@CurrentSubject.Name</h1>
+			}
 			<button @onclick="ToggleEditSubject"
-					class="edit-button @(EditingSubject ? "editing" : string.Empty)"
+					class="edit-button"
 					aria-label="@(EditingSubject ? "Save subject name" : "Edit subject name")">
 				@(EditingSubject ? "Save" : "Edit")
 			</button>
