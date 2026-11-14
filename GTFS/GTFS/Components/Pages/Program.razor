@@ -12,7 +12,14 @@
     else
     {
         <div class="mb-5 flex w-full flex-col justify-between gap-4 lg:flex-row lg:items-center">
-            <input type="text" disabled="@(!EditingProgram)" class="program-name-input !text-4xl font-bold" @onchange="e => ProgramName = e.Value?.ToString() ?? string.Empty" value="@ProgramName" />
+            @if (EditingProgram)
+            {
+                <input type="text" disabled="@(!EditingProgram)" class="program-name-input !text-4xl font-bold" @onchange="e => ProgramName = e.Value?.ToString() ?? string.Empty" value="@ProgramName" />
+            } 
+            else
+            {
+                <h1 class="!text-4xl font-bold">@ProgramName</h1>
+            }
             <button @onclick="ToggleEditProgram"
                     class="edit-button @(EditingProgram ? "editing" : string.Empty)"
                     aria-label="@(EditingProgram ? "Save program name" : "Edit program name")">
