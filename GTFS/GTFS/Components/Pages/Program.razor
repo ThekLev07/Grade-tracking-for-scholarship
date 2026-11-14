@@ -12,24 +12,28 @@
     else
     {
         <div class="mb-5 flex w-full flex-col justify-between gap-4 lg:flex-row lg:items-center">
-            @if (EditingProgram)
-            {
-                <input type="text" disabled="@(!EditingProgram)" class="program-name-input !text-4xl font-bold" @onchange="e => ProgramName = e.Value?.ToString() ?? string.Empty" value="@ProgramName" />
-            } 
-            else
-            {
-                <h1 class="!text-4xl font-bold">@ProgramName</h1>
-            }
-            <button @onclick="ToggleEditProgram"
-                    class="edit-button"
-                    aria-label="@(EditingProgram ? "Save program name" : "Edit program name")">
-                @(EditingProgram ? "Save" : "Edit")
-            </button>
-            <button @onclick="DeleteProgram" class="delete-button">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
-                    <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
-                </svg>
-            </button>
+            <div>
+                @if (EditingProgram)
+                {
+                    <input type="text" disabled="@(!EditingProgram)" class="program-name-input !text-4xl font-bold" @onchange="e => ProgramName = e.Value?.ToString() ?? string.Empty" value="@ProgramName" />
+                } 
+                else
+                {
+                    <h1 class="!text-4xl font-bold">@ProgramName</h1>
+                }
+            </div>
+            <div class="flex justify-between gap-4 items-center">
+                <button @onclick="ToggleEditProgram"
+                        class="edit-button"
+                        aria-label="@(EditingProgram ? "Save program name" : "Edit program name")">
+                    @(EditingProgram ? "Save" : "Edit")
+                </button>
+                <button @onclick="DeleteProgram" class="delete-button">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
+                        <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
+                    </svg>
+                </button>
+            </div>
         </div>
         @if (ProgramData.Semesters is null || ProgramData.Semesters.Count == 0)
         {
@@ -40,23 +44,26 @@
         }
         else
         {
-            <div class="flex w-full flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
-                <label for="semester-select" class="shrink-0 lg:min-w-[150px]">Semester</label>
-                <select id="semester-select"
-                        value="@SelectedSemester?.Id"
-                        @onchange="OnSemesterChanged"
-                        class="min-w-0 flex-1">
-                    @foreach (var semester in ProgramData.Semesters.OrderByDescending(s => s.Number).Reverse())
-                    {
-                        <option value="@semester.Id">@semester.Number</option>
-                    }
-                </select>
-                <button @onclick="AddSemester" class="w-full shrink-0 lg:w-auto">Add Semester</button>
-                <button @onclick="DeleteSemester" class="delete-button">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
-                        <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
-                    </svg>
-                </button>
+            <div class="flex flex-col lg:flex-row justify-between w-full gap-5">
+                <div class="flex items-center w-full lg:w-1/4 gap-5">
+                    <label for="semester-select">Semester</label>
+                    <select id="semester-select"
+                            value="@SelectedSemester?.Id"
+                            @onchange="OnSemesterChanged">
+                        @foreach (var semester in ProgramData.Semesters.OrderByDescending(s => s.Number).Reverse())
+                        {
+                            <option value="@semester.Id">@semester.Number</option>
+                        }
+                    </select>
+                </div>
+                <div class="flex justify-between lg:justify-end w-full lg:w-3/4 gap-4 items-center">
+                    <button @onclick="AddSemester">Add Semester</button>
+                    <button @onclick="DeleteSemester" class="delete-button">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
+                            <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <div class="flex w-full flex-col gap-3">
