@@ -200,3 +200,11 @@ select:disabled {
     opacity: 0.7;
 }
 
+.delete-button {
+    background-color: #cc0e0e;
+    border: 2px solid #850707;
+}
+.delete-button:hover {
+    background-color: #ad0909;
+    border: 2px solid #850707;
+}
