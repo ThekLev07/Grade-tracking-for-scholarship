@@ -3,12 +3,20 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:Grade_tracking_for_scholarship"
              xmlns:components="clr-namespace:Grade_tracking_for_scholarship.Components"
-             x:Class="Grade_tracking_for_scholarship.MainPage">
-
+             x:Class="Grade_tracking_for_scholarship.MainPage"
+             
+             >
+    <Grid RowDefinitions="*,Auto">
     <BlazorWebView x:Name="blazorWebView" HostPage="wwwroot/index.html">
         <BlazorWebView.RootComponents>
             <RootComponent Selector="#app" ComponentType="{x:Type components:Routes}" />
         </BlazorWebView.RootComponents>
     </BlazorWebView>
+    <ContentView
+            x:Name="BannerHost"
+            Grid.Row="1"
+            HeightRequest="90"
+            IsVisible="False" />
 
+    </Grid>
 </ContentPage>

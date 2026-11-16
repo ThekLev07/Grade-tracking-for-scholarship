@@ -5,6 +5,8 @@
         public MainPage()
         {
             InitializeComponent();
+            InitializeBanner();
         }
+        partial void InitializeBanner();
     }
 }

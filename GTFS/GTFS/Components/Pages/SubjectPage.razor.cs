@@ -30,6 +30,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         protected override void OnInitialized()
         {
             DataStorage.OnStateChanged += HandleStateChanged;
+            Ads.PreloadInterstitial();
+
         }
 
         protected override void OnParametersSet()

@@ -1,9 +1,12 @@
 ﻿@page "/subjectPage"
 @page "/subjectPage/{SubjectId:guid}"
+@inject Grade_tracking_for_scholarship.Models.Advertising.IAdService Ads
+
 @using Grade_tracking_for_scholarship.Components.ReusableComponents
 
 <div class="flex w-full min-w-0 flex-col gap-5">
 	<button @onclick="ReturnToProgram" class="w-full shrink-0 lg:w-auto">Back to Program</button>
+	<button @onclick="CompleteAction" class="w-full shrink-0 lg:w-auto">Show ad</button>
 	@if (CurrentSubject is null)
 	{
 		<div class="flex w-full flex-col gap-3">
@@ -163,3 +166,14 @@
 		</div>
 	}
 </div>
+@code {
+
+	private async Task CompleteAction()
+	{
+		// Perform action first.
+		await Task.Delay(100);
+
+		// Show an ad if one is ready and cooldown has passed.
+		Ads.TryShowInterstitial();
+	}
+}

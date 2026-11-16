@@ -20,6 +20,7 @@ namespace Grade_tracking_for_scholarship.WinUI
         }
 
         protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
+
     }
 
 }
