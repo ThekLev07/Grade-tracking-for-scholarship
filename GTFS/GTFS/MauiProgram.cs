@@ -4,7 +4,9 @@ using Grade_tracking_for_scholarship.Models;
 using MyMauiApp;
 using Supabase;
 using Microsoft.AspNetCore.Components.Authorization;
-
+#if ANDROID||IOS
+using Plugin.AdMob;
+#endif
 namespace Grade_tracking_for_scholarship
 {
     public static class MauiProgram
@@ -50,7 +52,9 @@ namespace Grade_tracking_for_scholarship
             builder.Services.AddBlazorWebViewDeveloperTools();
             builder.Logging.AddDebug();
 #endif
-
+#if ANDROID || IOS
+builder.UseAdMob();
+#endif
             return builder.Build();
         }
     }
