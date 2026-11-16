@@ -14,8 +14,8 @@ namespace Grade_tracking_for_scholarship.Services
         private /*readonly*/ Supabase.Client supabaseClient;
         public event Action? OnStateChanged;
         public List<UniversityProgram> Programs { get; private set; } = new();
-        [Inject]
-        private DataStorageService DataStorage { get; set; } = default!;
+        //[Inject]
+        //private DataStorageService DataStorage { get; set; } = default!;
 
         public DataStorageService(Supabase.Client supabase)
         {
@@ -118,6 +118,8 @@ namespace Grade_tracking_for_scholarship.Services
                     }
                 }
             }
+            System.Diagnostics.Debug.WriteLine($"Loaded statistic groups: {allStatisticGroups.Count}");
+
             return allStatisticGroups;
         }
 
@@ -418,6 +420,74 @@ namespace Grade_tracking_for_scholarship.Services
             else
             {
                 throw new Exception("Local Storage Error: Subject not found");
+            }
+        }
+
+        #endregion
+
+        #region Link Management
+
+        public void AddRequirementToGroup(Guid groupId, Guid requirementId)
+        {
+            StatisticGroup? group = GetAllStatisticGroups().FirstOrDefault(g => g.Id == groupId);
+            if (group != null)
+            {
+                Requirement? requirement = GetAllRequirements().FirstOrDefault(r => r.Id == requirementId);
+                if (requirement != null)
+                {
+                    var link = group.RequirementLinks?.FirstOrDefault(l => l.RequirementId == requirementId && l.StatisticGroupId == groupId);
+                    if (link == null)
+                    {
+                        group.RequirementLinks?.Add(new RequirementStatisticGroup
+                        {
+                            RequirementId = requirementId,
+                            StatisticGroupId = groupId
+                        });
+                        NotifyStateChanged();
+                    }
+                    else
+                    {
+                        throw new Exception("Local Storage Error: Link already exists");
+                    }
+                }
+                else
+                {
+                    throw new Exception("Local Storage Error: Requirement not found");
+                }
+            }
+            else
+            {
+                throw new Exception("Local Storage Error: Statistic group not found");
+            }
+        }
+
+        public void RemoveRequirementFromGroup(Guid groupId, Guid requirementId)
+        {
+            StatisticGroup? group = GetAllStatisticGroups().FirstOrDefault(g => g.Id == groupId);
+            if (group != null)
+            {
+                Requirement? requirement = GetAllRequirements().FirstOrDefault(r => r.Id == requirementId);
+                if (requirement != null)
+                {
+                    var link = group.RequirementLinks?.FirstOrDefault(l => l.RequirementId == requirementId && l.StatisticGroupId == groupId);
+                    if (link != null)
+                    {
+                        group.RequirementLinks?.Remove(link);
+                        NotifyStateChanged();
+                    }
+                    else
+                    {
+                        throw new Exception("Local Storage Error: Link not found");
+                    }
+                }
+                else
+                {
+                    throw new Exception("Local Storage Error: Requirement not found");
+                }
+            }
+            else
+            {
+                throw new Exception("Local Storage Error: Statistic group not found");
             }
         }
 

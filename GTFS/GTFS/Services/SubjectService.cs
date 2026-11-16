@@ -137,9 +137,8 @@ namespace Grade_tracking_for_scholarship.Services
             {
                 existingSubject.Credit = newCreditCount;
             }
-            existingSubject.BaseUrl = SupabaseSecrets.Url;
-            
-            await existingSubject.Update<Subject>();
+
+            await supabaseClient.From<Subject>().Where(s => s.Id == subjectId).Update(existingSubject);
             dsService.UpdateSubjectInSemester(existingSubject.SemesterId, existingSubject);
             return await querryService.GetFullSubject(existingSubject.Id);
         }

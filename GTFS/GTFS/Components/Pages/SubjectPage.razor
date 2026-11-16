@@ -153,9 +153,10 @@
 					}
 					@foreach (var statGroup in CurrentSubject.StatisticGroups)
 					{
-						<div class="flex w-full flex-col gap-2 rounded-lg border p-4 lg:flex-row lg:items-center lg:justify-between">
+@* 						<div class="flex w-full flex-col gap-2 rounded-lg border p-4 lg:flex-row lg:items-center lg:justify-between">
 							<div> @statGroup.GetType() >= @statGroup.Threshold</div>
-						</div>
+						</div> *@
+						<StatisticGroupCard statGroup="@statGroup" requirements="@CurrentSubject.Requirements" />
 					}
 				</div>
 			}
