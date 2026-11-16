@@ -19,31 +19,19 @@ namespace Grade_tracking_for_scholarship.Services
 
         public async Task<Subject> AddRequirementToGroup(Guid groupId, Guid requirementId)
         {
-            var groupRes = await supabaseClient
-                .From<StatisticGroup>()
-                .Where(g => g.Id == groupId)
-                .Get();
-            StatisticGroup? existingGroup = groupRes.Models.FirstOrDefault();
+            StatisticGroup? existingGroup = dsService.GetAllStatisticGroups().Find(g => g.Id == groupId);
             if (existingGroup == null)
             {
                 throw new Exception("Statistic group not found");
             }
-            var requirementRes = await supabaseClient
-                .From<Requirement>()
-                .Where(r => r.Id == requirementId)
-                .Get();
-            Requirement? existingRequirement = requirementRes.Models.FirstOrDefault();
+            Requirement? existingRequirement = dsService.GetAllRequirements().Find(r => r.Id == requirementId);
             if (existingRequirement == null)
             {
                 throw new Exception("Requirement not found");
             }
-            if (existingRequirement.StatisticGroupLinks.Any(link => link.StatisticGroupId == groupId))
+            if (existingRequirement.StatisticGroupLinks?.Any(link => link.StatisticGroupId == groupId) == true)
             {
-                var subjectRes = await supabaseClient
-                    .From<Subject>()
-                    .Where(s => s.Id == existingRequirement.SubjectId)
-                    .Get();
-                return await querryService.GetFullSubject(subjectRes.Models.First().Id); //Already linked
+                return await querryService.GetFullSubject(existingRequirement.SubjectId); //Already linked
             }
             var link = new RequirementStatisticGroup
             {
@@ -51,11 +39,8 @@ namespace Grade_tracking_for_scholarship.Services
                 StatisticGroupId = groupId
             };
             await supabaseClient.From<RequirementStatisticGroup>().Insert(link);
-            var finalRes = await supabaseClient
-                .From<Subject>()
-                .Where(s => s.Id == existingRequirement.SubjectId)
-                .Get();
-            return await querryService.GetFullSubject(finalRes.Models.First().Id);
+            dsService.AddRequirementToGroup(link.StatisticGroupId, link.RequirementId);
+            return await querryService.GetFullSubject(existingRequirement.SubjectId);
         }
 
         public async Task<StatisticGroup> CreateGradeTable(Guid subjectId, List<float> value_list)
@@ -201,7 +186,31 @@ namespace Grade_tracking_for_scholarship.Services
 
         public async Task<Subject> RemoveRequirementFromGroup(Guid groupId, Guid requirementId)
         {
-            throw new NotImplementedException();
+            StatisticGroup? existingGroup = dsService.GetAllStatisticGroups().Find(g => g.Id == groupId);
+            if (existingGroup == null)
+            {
+                throw new Exception("Statistic group not found");
+            }
+            Requirement? existingRequirement = dsService.GetAllRequirements().Find(r => r.Id == requirementId);
+            if (existingRequirement == null)
+            {
+                throw new Exception("Requirement not found");
+            }
+            if (existingRequirement.StatisticGroupLinks?.Any(link => link.StatisticGroupId == groupId) != true)
+            {
+                var link = new RequirementStatisticGroup
+                {
+                    RequirementId = requirementId,
+                    StatisticGroupId = groupId
+                };
+                var res = await supabaseClient.From<RequirementStatisticGroup>().Insert(link);
+                dsService.RemoveRequirementFromGroup(link.StatisticGroupId, link.RequirementId);
+                return await querryService.GetFullSubject(existingRequirement.SubjectId);
+            }
+            else
+            {
+                throw new Exception("Requirement is not linked to the specified statistic group");
+            }
         }
 
         public async Task<Subject> RemoveRequirementFromSubject(Guid semesterId, Guid requirementId)

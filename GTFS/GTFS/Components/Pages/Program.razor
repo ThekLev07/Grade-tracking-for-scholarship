@@ -76,7 +76,7 @@
                             @onchange="OnSemesterChanged">
                         @foreach (var semester in ProgramData.Semesters.OrderByDescending(s => s.Number).Reverse())
                         {
-                            <option value="@semester.Id">@semester.Number</option>
+                            <option value="@semester.Id">@semester.Number - Credits: @semester.Subjects?.Select(s => s.Credit).Sum()</option>
                         }
                     </select>
                 </div>
