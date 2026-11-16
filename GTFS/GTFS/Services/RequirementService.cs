@@ -43,6 +43,25 @@ namespace Grade_tracking_for_scholarship.Services
             return await querryService.GetFullSubject(existingRequirement.SubjectId);
         }
 
+        public async Task<Requirement> AddScoreToRequirement(Guid reqId, float newScore, bool prediction = false)
+        {
+            Requirement? existingRequirement = dsService.GetAllRequirements().Find(r => r.Id == reqId);
+            if (existingRequirement == null)
+            {
+                throw new Exception("Requirement not found");
+            }
+            if (newScore > existingRequirement.MaxScore)
+            {
+                throw new Exception($"New score must be smaller or equal to max score: {existingRequirement.MaxScore}");
+            }
+            Requirement updated = dsService.AddScoreToRequirement(reqId, newScore, prediction);
+            var res = await supabaseClient
+                .From<Requirement>()
+                .Where(r => r.Id == updated.Id)
+                .Update(updated);
+            return updated;
+        }
+
         public async Task<StatisticGroup> CreateGradeTable(Guid subjectId, List<float> value_list)
         {
            var subjectRes = await supabaseClient
@@ -203,7 +222,7 @@ namespace Grade_tracking_for_scholarship.Services
                     RequirementId = requirementId,
                     StatisticGroupId = groupId
                 };
-                var res = await supabaseClient.From<RequirementStatisticGroup>().Insert(link);
+                var res = await supabaseClient.From<RequirementStatisticGroup>().Delete(link);
                 dsService.RemoveRequirementFromGroup(link.StatisticGroupId, link.RequirementId);
                 return await querryService.GetFullSubject(existingRequirement.SubjectId);
             }

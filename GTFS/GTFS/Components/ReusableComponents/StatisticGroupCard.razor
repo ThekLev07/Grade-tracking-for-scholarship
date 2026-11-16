@@ -4,7 +4,7 @@
             @if (EditingGroup)
             {
                 <select @onchange="OnTypeChange">
-                    @foreach (var groupType in Enum.GetValues<GroupType>())
+                    @foreach (var groupType in Enum.GetValues<GroupType>().Where(t => t != GroupType.GRADETABLE))
                     {
                         <option value="@groupType" selected="@(groupType == Type)">
                             @groupType
@@ -68,7 +68,10 @@
     <div>
         @foreach (var requirement in requirementsInGroup)
         {
-            <div class="font-bold">@requirement.Name</div>
+            <div class="flex justify-between lg:justify-end w-full">
+                <div class="font-bold">@requirement.Name</div>
+                <button value="@requirement.Id" @onclick="RemoveReqFromGroup(requirement.Id)">-</button>
+            </div>
 
         }
     </div>
@@ -82,52 +85,60 @@
 @using Grade_tracking_for_scholarship.Services;
 
     [Inject]
-private IRequirementService requirementService { get; set; } = default!;
-[Parameter]
-public StatisticGroup statGroup { get; set; } = default!;
-[Parameter]
-public List<Requirement> requirements { get; set; } = default!;
-public List<Requirement> requirementsInGroup { get; set; } = default!;
-public List<Requirement> requirementsNotInGroup { get; set; } = default!;
-public Guid selectedReqId { get; set; } = Guid.Empty;
-public bool EditingGroup { get; set; } = false;
-public GroupType Type = GroupType.SUM;
-public string Threshold = "";
+    private IRequirementService requirementService { get; set; } = default!;
+    [Parameter]
+    public StatisticGroup statGroup { get; set; } = default!;
+    [Parameter]
+    public List<Requirement> requirements { get; set; } = default!;
+    public List<Requirement> requirementsInGroup { get; set; } = default!;
+    public List<Requirement> requirementsNotInGroup { get; set; } = default!;
+    public Guid selectedReqId { get; set; } = Guid.Empty;
+    public bool EditingGroup { get; set; } = false;
+    public GroupType Type = GroupType.SUM;
+    public string Threshold = "";
 
-protected override void OnParametersSet()
-{
-    statGroup.RequirementLinks ??= new List<RequirementStatisticGroup>();
-    requirementsNotInGroup = requirements.FindAll(r => !statGroup.RequirementLinks!.Select(l => l.RequirementId).Contains(r.Id));
-    requirementsInGroup = requirements.FindAll(r => statGroup.RequirementLinks!.Select(l => l.RequirementId).Contains(r.Id));
-    System.Diagnostics.Debug.WriteLine($"ComponentId: {statGroup.Id}");
-    Type = statGroup.GetType();
-    Threshold = statGroup.Threshold.ToString();
-}
-
-public void AddToGroup()
-{
-    requirementService.AddRequirementToGroup(statGroup.Id, selectedReqId);
-}
-
-private void OnRequirementSelected(ChangeEventArgs args)
-{
-    Guid.TryParse(args.Value?.ToString(), out Guid parsed);
-    selectedReqId = parsed;
-}
-
-private void OnTypeChange(ChangeEventArgs args)
-{
-    Parser.TryParseEnum<GroupType>(args.Value?.ToString(), "", out GroupType parsed);
-    Type = parsed;
-}
-
-private async void DeleteGroup()
-{
-    if (statGroup is not null)
+    protected override void OnParametersSet()
     {
-        await requirementService.RemoveStatisticGroupFromSubject(statGroup.SubjectId, statGroup.Id);
+        statGroup.RequirementLinks ??= new List<RequirementStatisticGroup>();
+        requirementsNotInGroup = requirements.FindAll(r => !statGroup.RequirementLinks!.Select(l => l.RequirementId).Contains(r.Id));
+        requirementsInGroup = requirements.FindAll(r => statGroup.RequirementLinks!.Select(l => l.RequirementId).Contains(r.Id));
+        System.Diagnostics.Debug.WriteLine($"ComponentId: {statGroup.Id}");
+        Type = statGroup.GetType();
+        Threshold = statGroup.Threshold.ToString();
     }
-}
+
+    public void AddToGroup()
+    {
+        requirementService.AddRequirementToGroup(statGroup.Id, selectedReqId);
+    }
+
+    private void OnRequirementSelected(ChangeEventArgs args)
+    {
+        Guid.TryParse(args.Value?.ToString(), out Guid parsed);
+        selectedReqId = parsed;
+    }
+
+    private void OnTypeChange(ChangeEventArgs args)
+    {
+        Parser.TryParseEnum<GroupType>(args.Value?.ToString(), "", out GroupType parsed);
+        Type = parsed;
+    }
+
+    private async void DeleteGroup()
+    {
+        if (statGroup is not null)
+        {
+            await requirementService.RemoveStatisticGroupFromSubject(statGroup.SubjectId, statGroup.Id);
+        }
+    }
+
+    private EventCallback RemoveReqFromGroup(Guid reqId)
+    {
+        return EventCallback.Factory.Create(this, async () =>
+        {
+            await requirementService.RemoveRequirementFromGroup(statGroup.Id, reqId);
+        });
+    }
 
 private async Task ToggleEditGroup()
 {

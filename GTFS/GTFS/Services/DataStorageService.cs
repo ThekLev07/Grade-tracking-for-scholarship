@@ -302,6 +302,24 @@ namespace Grade_tracking_for_scholarship.Services
 
         #region Requirement Management
 
+        public Requirement AddScoreToRequirement(Guid reqId, float newScore, bool prediction)
+        {
+            Requirement? requirement = GetAllRequirements().FirstOrDefault(r => r.Id == reqId);
+            if (requirement == null)
+            {
+                throw new Exception("Local Storage Error: Requirement not found in the subject");
+            }
+            if (prediction)
+            {
+                requirement.PredictedResult = newScore;
+            }
+            else
+            {
+                requirement.Result = newScore;
+            }
+            NotifyStateChanged();
+            return requirement;
+        }
         public void AddRequirementToSubject(Guid subjectId, Requirement requirement)
         {
             Subject? subject = GetAllSubjects().FirstOrDefault(s => s.Id == subjectId);

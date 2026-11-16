@@ -63,7 +63,7 @@ namespace Grade_tracking_for_scholarship.Services
     {
         public Task<Requirement> CreateRequirement(Guid subjectId, RequirementType type, string name, float maxScore = -1, float score = -1);
         public Task<Requirement> ModifyRequirement(Guid requirementId, RequirementType? type, string name = "", float maxScore = -1, float score = -1);
-        public Task<Subject> RemoveRequirementFromSubject(Guid semesterId, Guid requirementId);
+        public Task<Subject> RemoveRequirementFromSubject(Guid subjectId, Guid requirementId);
         public Task<StatisticGroup> CreateStatisticGroup(Guid subjectId, GroupType type, float threshold);
         public Task<StatisticGroup> ModifyStatisticGroup(Guid groupId, GroupType? type = null, float? threshold = -1);
         public Task<StatisticGroup> RemoveStatisticGroupFromSubject(Guid subjectId, Guid groupId);
@@ -72,6 +72,7 @@ namespace Grade_tracking_for_scholarship.Services
         public Task<StatisticGroup> RemoveGradeTableFromSubject(Guid subjectId, Guid gradeTableId);
         public Task<Subject> AddRequirementToGroup(Guid groupId, Guid requirementId);
         public Task<Subject> RemoveRequirementFromGroup(Guid groupId, Guid requirementId);
+        public Task<Requirement> AddScoreToRequirement(Guid reqId, float newScore, bool prediction = false);
     }
 
     public interface IQuerryService
