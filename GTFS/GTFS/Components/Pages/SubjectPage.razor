@@ -112,17 +112,7 @@
 					}
 					@foreach (var requirement in CurrentSubject.Requirements)
 					{
-						<div class="flex w-full flex-col gap-2 rounded-lg border p-4 lg:flex-row lg:items-center lg:justify-between">
-							<div class="font-bold">@(string.IsNullOrWhiteSpace(requirement.Name) ? "Unnamed requirement" : requirement.Name)</div>
-							@if (requirement.Result == -1)
-							{
-								<div>Prediction: pending / @requirement.MaxScore</div>
-							}
-							else
-							{
-								<div>Result: @requirement.Result / @requirement.MaxScore</div>
-							}
-						</div>
+						<RequirementCard Requirement="@requirement"></RequirementCard>
 					}
 				</div>
 			}
