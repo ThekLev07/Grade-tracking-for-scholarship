@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace Grade_tracking_for_scholarship.Components.Pages
 {
-    public partial class SubjectPage : IDisposable
+    public partial class SubjectPage
     {
         [Inject]
         private DataStorageService DataStorage { get; set; } = default!;
@@ -16,31 +16,36 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         [Parameter]
         public Guid? SubjectId { get; set; }
 
-        private Subject? CurrentSubject { get; set; }
-        private Semester? CurrentSemester { get; set; }
-        private List<SubjectContext> AvailableSubjects { get; set; } = new();
+        private Subject CurrentSubject { get; set; }
+        private Semester CurrentSemester { get; set; }
+        private List<Subject> AvailableSubjects { get; set; } = new();
         private bool CreatingRequirement { get; set; } = false;
         private bool CreatingStatisticGroup { get; set; } = false;
         private bool EditingSubject { get; set; } = false;
         private string SubjectName { get; set; } = string.Empty;
         private string SubjectCode { get; set; } = string.Empty;
         private string SubjectCredit { get; set; } = string.Empty;
-        public Subject? SubjectData { get; private set; }
-
-        private sealed record SubjectContext(Subject Subject, Semester Semester);
 
         protected override void OnInitialized()
         {
-            DataStorage.OnStateChanged += HandleStateChanged;
             Ads.PreloadInterstitial();
-
         }
 
         protected override void OnParametersSet()
         {
-            RefreshSubjectState();
+            List<Subject> allSub = DataStorage.GetAllSubjects();
+            CurrentSubject = allSub.Find(s => s.Id == SubjectId);
+            if (CurrentSubject is null)
+            {
+                throw new Exception("Subject is null");
+            }
+            AvailableSubjects = allSub.FindAll(s => s.SemesterId == CurrentSubject!.SemesterId);
+            CurrentSemester = DataStorage.GetAllSemesters().Find(s => s.Id == CurrentSubject.SemesterId);
+            if (CurrentSemester is null)
+            {
+                throw new Exception("Semester is null");
+            }
             SubjectName = CurrentSubject.Name;
-            //SubjectCode = CurrentSubject.Code;
             SubjectCredit = CurrentSubject.Credit.ToString();
         }
 
@@ -54,48 +59,12 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             }
         }
 
-        private void RefreshSubjectState()
-        {
-            AvailableSubjects = DataStorage.Programs
-                .SelectMany(program => program.Semesters ?? Enumerable.Empty<Semester>())
-                .SelectMany(semester => (semester.Subjects ?? Enumerable.Empty<Subject>())
-                    .Select(subject => new SubjectContext(subject, semester)))
-                .OrderByDescending(context => context.Subject.Id)
-                .ToList();
-
-            var targetId = SubjectId ?? AvailableSubjects.FirstOrDefault()?.Subject.Id;
-
-            var selectedSubject = targetId.HasValue
-                ? AvailableSubjects.FirstOrDefault(context => context.Subject.Id == targetId.Value)
-                : AvailableSubjects.FirstOrDefault();
-
-            CurrentSubject = selectedSubject?.Subject;
-            CurrentSemester = selectedSubject?.Semester;
-
-            SubjectData = CurrentSubject;
-            SubjectName = SubjectData?.Name ?? string.Empty;
-
-        }
-
-        private void HandleStateChanged()
-        {
-            _ = InvokeAsync(() =>
-            {
-                RefreshSubjectState();
-                StateHasChanged();
-            });
-        }
-
         private IEnumerable<Subject> SubjectsInCurrentSemester =>
             CurrentSemester?.Subjects ?? Enumerable.Empty<Subject>();
 
         private void OnSubjectChanged(ChangeEventArgs args)
         {
-            if (!Guid.TryParse(args.Value?.ToString(), out var subjectId))
-            {
-                return;
-            }
-
+            Parser.TryParseGuid(args.Value.ToString(),"",out Guid subjectId);
             NavigationManager.NavigateTo($"/subjectPage/{subjectId}");
         }
 
@@ -112,36 +81,29 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private void CancelStatisticGroupCreation()
         {
             CreatingStatisticGroup = false;
-            RefreshSubjectState();
         }
 
         private void CancelRequirementCreation()
         {
             CreatingRequirement = false;
-            RefreshSubjectState();
         }
         private async Task ToggleEditSubject()
         {
             if (EditingSubject)
             {
-                SubjectData!.Name = SubjectName;
+                CurrentSubject.Name = SubjectName;
                 Parser.TryParseInt(SubjectCredit,"",out int newCredit);
-                await SubjectService.ModifySubject(SubjectData.Id, SubjectName,newCredit);
+                await SubjectService.ModifySubject(CurrentSubject.Id, SubjectName,newCredit);
             }
             EditingSubject = !EditingSubject;
         }
         private async void DeleteSubject()
         {
-            if (SubjectData is not null)
+            if (CurrentSubject is not null)
             {
-                await SubjectService.DeleteSubject(SubjectData.Id,SubjectData.SemesterId);
+                await SubjectService.DeleteSubject(CurrentSubject.Id, CurrentSubject.SemesterId);
                 NavigationManager.NavigateTo("/");
             }
-        }
-
-        public void Dispose()
-        {
-            DataStorage.OnStateChanged -= HandleStateChanged;
         }
     }
 }
