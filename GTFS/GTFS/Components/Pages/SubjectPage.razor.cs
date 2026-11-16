@@ -23,6 +23,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private bool CreatingStatisticGroup { get; set; } = false;
         private bool EditingSubject { get; set; } = false;
         private string SubjectName { get; set; } = string.Empty;
+        private string SubjectCode { get; set; } = string.Empty;
+        private string SubjectCredit { get; set; } = string.Empty;
         public Subject? SubjectData { get; private set; }
 
         private sealed record SubjectContext(Subject Subject, Semester Semester);
@@ -37,6 +39,9 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         protected override void OnParametersSet()
         {
             RefreshSubjectState();
+            SubjectName = CurrentSubject.Name;
+            //SubjectCode = CurrentSubject.Code;
+            SubjectCredit = CurrentSubject.Credit.ToString();
         }
 
         private void ReturnToProgram()
@@ -120,7 +125,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             if (EditingSubject)
             {
                 SubjectData!.Name = SubjectName;
-                await SubjectService.ModifySubject(SubjectData.Id, SubjectName);
+                Parser.TryParseInt(SubjectCredit,"",out int newCredit);
+                await SubjectService.ModifySubject(SubjectData.Id, SubjectName,newCredit);
             }
             EditingSubject = !EditingSubject;
         }

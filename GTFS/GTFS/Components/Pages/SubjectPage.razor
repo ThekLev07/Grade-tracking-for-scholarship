@@ -20,20 +20,11 @@
 			<h1 class="!text-4xl font-bold">@CurrentSubject.Name</h1>
 		</div> *@
 		<div class="mb-5 flex w-full flex-col justify-between gap-4 lg:flex-row lg:items-center">
-			<div class="h-10">
-				@if (EditingSubject)
-				{
-					<input type="text" disabled="@(!EditingSubject)" class="program-name-input !text-3xl font-bold" @onchange="e => SubjectName = e.Value?.ToString() ?? string.Empty" value=@CurrentSubject.Name />
-				}
-				else
-				{
-					<h1 class="!text-4xl font-bold">@CurrentSubject.Name</h1>
-				}
-			</div>
+			<h1 class="!text-4xl font-bold">@CurrentSubject.Name</h1>
 			<div class="flex justify-between gap-4 items-center">
 				<button @onclick="ToggleEditSubject"
 						class="edit-button"
-						aria-label="@(EditingSubject ? "Save subject name" : "Edit subject name")">
+						aria-label="@(EditingSubject ? "Save Subject" : "Edit Subject")">
 					@if (EditingSubject)
 					{
 						<div class="flex items-center gap-2">
@@ -79,9 +70,17 @@
 		}
 
 		<div class="flex w-full flex-col gap-3 rounded-lg border p-4">
-			<div class="font-bold">@CurrentSubject.Name</div>
-			<div>Credits: @CurrentSubject.Credit</div>
-			<div>Completed: @(CurrentSubject.Completed ? "Yes" : "No")</div>
+			@if (EditingSubject){
+				<input type="text" disabled="@(!EditingSubject)" @onchange="e => SubjectName = e.Value?.ToString() ?? string.Empty" value="@SubjectName" />
+				<input type="number" disabled="@(!EditingSubject)" @onchange="e => SubjectCredit = e.Value?.ToString() ?? string.Empty" value="@SubjectCredit" />
+				<input type="text" disabled="@(!EditingSubject)" @onchange="e => SubjectCode = e.Value?.ToString() ?? string.Empty" value="@SubjectCode" />
+			}
+			else
+			{
+				<div class="font-bold">@CurrentSubject.Name</div>
+				<div>Credits: @CurrentSubject.Credit</div>
+				<div>Completed: @(CurrentSubject.Completed ? "Yes" : "No")</div>
+			}
 		</div>
 
 		<div class="flex w-full flex-col gap-3">
