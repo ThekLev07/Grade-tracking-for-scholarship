@@ -1,0 +1,63 @@
+﻿<div class="flex w-full flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
+    <div class="shrink-0 lg:min-w-[150px]">Create Grade Table</div>
+    <div class="flex">
+        @for (int i = 0; i < Values.Count; i++)
+        {
+            <div>
+                <input type="number" @bind="Values[i]" />
+                <p>- @(i + 1)</p>
+            </div>
+        }
+        <div>
+            <input type="number" @onchange="(e) => FieldChanged(e)" placeholder="New Value" />
+            <p>- @Values.Count+1</p>
+        </div>
+    </div>
+
+    <button @onclick="CreateGradeTable" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+        Create
+    </button>
+    <button @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+        Cancel
+    </button>
+</div>
+
+
+
+@code {
+
+@using Grade_tracking_for_scholarship.Services;
+
+    [Inject]
+private IRequirementService requirementService { get; set; } = default!;
+[Parameter]
+public Guid SubjectId { get; set; }
+[Parameter] public EventCallback OnCancelClicked { get; set; }
+private List<string> Values = new();
+private bool isCreating = false;
+
+private void FieldChanged(ChangeEventArgs args)
+{
+    string? newValue = args.Value?.ToString();
+    if (!string.IsNullOrWhiteSpace(newValue))
+    {
+        Values.Add(newValue);
+    }
+}
+
+private async Task CreateGradeTable()
+{
+    isCreating = true;
+    List<float> floatList = new();
+    for (int i = 0; i < Values.Count; i++)
+    {
+        Parser.TryParseFloat(Values[i], "", out float parsed);
+        floatList.Add(parsed);
+    }
+
+    await requirementService.CreateGradeTable(SubjectId, floatList);
+    Values = new();
+    isCreating = false;
+    await OnCancelClicked.InvokeAsync();
+}
+}

@@ -21,11 +21,12 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private List<Subject> AvailableSubjects { get; set; } = new();
         private bool CreatingRequirement { get; set; } = false;
         private bool CreatingStatisticGroup { get; set; } = false;
+        private bool CreatingGradeTable { get; set; } = false;
         private bool EditingSubject { get; set; } = false;
         private string SubjectName { get; set; } = string.Empty;
         private string SubjectCode { get; set; } = string.Empty;
         private string SubjectCredit { get; set; } = string.Empty;
-
+        private List<string> GradeList { get; set; } = new();
         protected override void OnInitialized()
         {
             Ads.PreloadInterstitial();
@@ -34,16 +35,28 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         protected override void OnParametersSet()
         {
             List<Subject> allSub = DataStorage.GetAllSubjects();
-            CurrentSubject = allSub.Find(s => s.Id == SubjectId);
-            if (CurrentSubject is null)
+            if (SubjectId is null)
             {
-                throw new Exception("Subject is null");
+                SubjectId = allSub.Select(s => s.Id).OrderDescending().First();
+            }
+            CurrentSubject = allSub.Find(s => s.Id == SubjectId);
+            if (CurrentSubject == null)
+            {
+                throw new Exception("No subject with this ID");
             }
             AvailableSubjects = allSub.FindAll(s => s.SemesterId == CurrentSubject!.SemesterId);
             CurrentSemester = DataStorage.GetAllSemesters().Find(s => s.Id == CurrentSubject.SemesterId);
             if (CurrentSemester is null)
             {
                 throw new Exception("Semester is null");
+            }
+            if (CurrentSubject.GradeTable != null)
+            {
+                for(int i = 0; i < CurrentSubject.GradeTable.ValueList.Count; i++)
+                {
+                    GradeList.Add(CurrentSubject.GradeTable.ValueList[i].ToString());
+                }
+
             }
             SubjectName = CurrentSubject.Name;
             SubjectCredit = CurrentSubject.Credit.ToString();
@@ -78,6 +91,11 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             CreatingRequirement = true;
         }
 
+        private void AddGradeTable()
+        {
+            CreatingGradeTable = true;
+        }
+
         private void CancelStatisticGroupCreation()
         {
             CreatingStatisticGroup = false;
@@ -86,6 +104,11 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private void CancelRequirementCreation()
         {
             CreatingRequirement = false;
+        }
+
+        private void CancelGradeTableCreation()
+        {
+            CreatingGradeTable = false;
         }
         private async Task ToggleEditSubject()
         {

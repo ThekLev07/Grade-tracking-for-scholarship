@@ -1,10 +1,12 @@
 ﻿using Grade_tracking_for_scholarship.Components.Pages;
+using Grade_tracking_for_scholarship.Components.ReusableComponents;
 using Grade_tracking_for_scholarship.Models;
 using Grade_tracking_for_scholarship.Models.Tables;
 using Microsoft.AspNetCore.Components;
 using MyMauiApp;
 using Supabase;
 using Supabase.Interfaces;
+using System.Data.Common;
 using System.Diagnostics;
 
 namespace Grade_tracking_for_scholarship.Services
@@ -46,11 +48,34 @@ namespace Grade_tracking_for_scholarship.Services
                 .From<UniversityProgram>()
                 .SelectDeep()
                 .Get();
-            foreach (var p in res.Models) p.Semesters ??= new List<Semester>();
             Programs = res.Models.ToList();
+            CleanData();
 
             //System.Diagnostics.Debug.WriteLine($"Loaded programs: {Programs.Count}");
             NotifyStateChanged();
+        }
+
+        private void CleanData()
+        {
+            foreach (UniversityProgram p in Programs)
+            {
+                p.Semesters ??= new List<Semester>();
+                foreach (Semester s in p.Semesters)
+                {
+                    s.Subjects ??= new List<Subject>();
+                    foreach (Subject sub in s.Subjects)
+                    {
+                        sub.Requirements ??= new List<Requirement>();
+                        sub.StatisticGroups ??= new List<StatisticGroup>();
+                        StatisticGroup? gradeTable = sub.StatisticGroups.Find(stat => stat.GetType() == GroupType.GRADETABLE);
+                        if (gradeTable is not null)
+                        {
+                            sub.StatisticGroups.Remove(gradeTable);
+                            sub.GradeTable = gradeTable;
+                        }
+                    }
+                }
+            }
         }
         private void NotifyStateChanged() => OnStateChanged?.Invoke();
         public List<Semester> GetAllSemesters()
@@ -115,6 +140,7 @@ namespace Grade_tracking_for_scholarship.Services
                     {
                         subject.StatisticGroups ??= new List<StatisticGroup>();
                         allStatisticGroups.AddRange(subject.StatisticGroups);
+                        if (subject.GradeTable != null) allStatisticGroups.Add(subject.GradeTable);
                     }
                 }
             }
@@ -387,9 +413,21 @@ namespace Grade_tracking_for_scholarship.Services
             Subject? subject = GetAllSubjects().FirstOrDefault(s => s.Id == subjectId);
             if (subject != null)
             {
-                subject.StatisticGroups ??= new List<StatisticGroup>();
-                subject.StatisticGroups.Add(group);
-                NotifyStateChanged();
+                if (group.GetType() == GroupType.GRADETABLE)
+                {
+                    if(subject.GradeTable == null || subject.GradeTable.ValueList.Count == 0)
+                    {
+                        throw new Exception("Local Storage Error: Subject already has Grade Table");
+                    }
+                    subject.GradeTable = group;
+                    NotifyStateChanged();
+                }
+                else
+                {
+                    subject.StatisticGroups ??= new List<StatisticGroup>();
+                    subject.StatisticGroups.Add(group);
+                    NotifyStateChanged();
+                }
             }
             else
             {
@@ -400,22 +438,38 @@ namespace Grade_tracking_for_scholarship.Services
         public void RemoveStatisticGroupFromSubject(Guid subjectId, Guid groupId)
         {
             Subject? subject = GetAllSubjects().FirstOrDefault(s => s.Id == subjectId);
-            if (subject != null)
+            if (subject == null)
             {
-                StatisticGroup? groupToRemove = subject.StatisticGroups?.FirstOrDefault(g => g.Id == groupId);
-                if (groupToRemove != null)
+                throw new Exception("Local Storage Error: Subject not found");
+            }
+
+            StatisticGroup? groupToRemove = subject.StatisticGroups?.FirstOrDefault(g => g.Id == groupId);
+            if (groupToRemove == null)
+            {
+                groupToRemove = subject.GradeTable?.Id == groupId ? subject.GradeTable : null;
+            }
+
+            if (groupToRemove == null)
+            {
+                throw new Exception("Local Storage Error: Statistic group not found in the subject");
+            }
+
+            if (groupToRemove.GetType() == GroupType.GRADETABLE)
+            {
+                if (subject.GradeTable != null && subject.GradeTable.Id == groupToRemove.Id)
                 {
-                    subject.StatisticGroups?.Remove(groupToRemove);
+                    subject.GradeTable = null;
                     NotifyStateChanged();
                 }
-                else
+                if (subject.GradeTable == null || subject.GradeTable.Id != groupToRemove.Id) 
                 {
-                    throw new Exception("Local Storage Error: Statistic group not found in the subject");
+                    throw new Exception("Local Storage Error: Grade Table not found in the subject");
                 }
             }
             else
             {
-                throw new Exception("Local Storage Error: Subject not found");
+                subject.StatisticGroups?.Remove(groupToRemove);
+                NotifyStateChanged();
             }
         }
 
@@ -510,5 +564,6 @@ namespace Grade_tracking_for_scholarship.Services
         }
 
         #endregion
+
     }
 }
