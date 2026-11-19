@@ -26,6 +26,61 @@ public class Semester : BaseModel
     [Column("subject", ignoreOnInsert: true, ignoreOnUpdate: true)]
     public List<Subject> ?Subjects { get; set; }
 
+    public float GetGradedCredits(CalculationMetric metric)
+    {
+        if (Subjects == null || Subjects.Count == 0)
+        {
+            return 0.0f;
+        }
+        float totalCredits = Subjects.Where(s => s.GetGrade(metric) != 0).Sum(s => s.Credit * s.GetGrade(metric));
+        return totalCredits;
+    }
+
+    public float GetCreditCount(CalculationMetric metric)
+    {
+        if (Subjects == null || Subjects.Count == 0)
+        {
+            return 0.0f;
+        }
+        float totalCredits = Subjects.Where(s => s.GetGrade(metric) != 0).Sum(s => s.Credit);
+        return totalCredits;
+    }
+
+    public float GetAverage(CalculationMetric metric)
+    {
+        if (Subjects == null || Subjects.Count == 0)
+        {
+            return 0.0f;
+        }
+        float total = Subjects.Sum(s => s.GetGrade(metric));
+        return total / Subjects.Count;
+    }
+
+    public float GetWeightedAverage(CalculationMetric metric)
+    {
+        if (Subjects == null || Subjects.Count == 0)
+        {
+            return 0.0f;
+        }
+        float totalCredits = Subjects.Sum(s => s.Credit);
+        if (totalCredits == 0)
+        {
+            return 0.0f;
+        }
+        float weightedGradeSum = Subjects.Sum(s => s.GetGrade(metric) * s.Credit);
+        return weightedGradeSum / totalCredits;
+    }
+
+    public float GetCreditIndex(CalculationMetric metric)
+    {
+        if (Subjects == null || Subjects.Count == 0)
+        {
+            return 0.0f;
+        }
+        float weightedGradeSum = Subjects.Sum(s => s.GetGrade(metric) * s.Credit);
+        return weightedGradeSum / 30;
+    }
+
     public bool HasAnySubject()
     {
         return Subjects?.Count > 0;

@@ -32,6 +32,39 @@ public class Subject : BaseModel
     [Column("grade_table", ignoreOnInsert: true, ignoreOnUpdate: true)]
     public StatisticGroup? GradeTable { get; set; }
 
+    public float GetGrade(CalculationMetric metric)
+    {
+        if (GradeTable == null || GradeTable.ValueList.Count == 0)
+        {
+            return 0.0f;
+        }
+        float total;
+        if (metric == CalculationMetric.ACTUAL)
+        {
+            total = Requirements?.Sum(r => r.Result) ?? 0.0f;
+        }
+        else if(metric == CalculationMetric.PREDICTED)
+        {
+            total = Requirements?.Sum(r => r.PredictedResult) ?? 0.0f;
+        }
+        else
+        {
+            float actualTotal = Requirements?.Where(req => req.Result != -1).Sum(r => r.Result) ?? 0.0f;
+            float predictedTotal = Requirements?.Where(req => req.PredictedResult != -1 && req.Result == -1).Sum(r => r.PredictedResult) ?? 0.0f;
+            total = actualTotal + predictedTotal;
+        }
+        for(int i = 0; i < GradeTable.ValueList.Count; i++)
+        {
+            float threshold = GradeTable.ValueList[i];
+            if (total < threshold)
+            {
+                return i+1;
+            }
+        }
+        return GradeTable.ValueList.Count;
+    }
+
+
     public bool HasAnyRequirement()
     {
         return Requirements?.Count > 0;
@@ -61,4 +94,11 @@ public class Subject : BaseModel
     {
         return GradeTable?.Id == gradeTableId;
     }
+
+}
+public enum CalculationMetric
+{
+    ACTUAL,
+    MIXED,
+    PREDICTED
 }

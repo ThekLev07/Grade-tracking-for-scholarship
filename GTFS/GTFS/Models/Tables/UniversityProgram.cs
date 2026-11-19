@@ -20,6 +20,26 @@ public class UniversityProgram : BaseModel
 
     [Column("semester", ignoreOnInsert: true, ignoreOnUpdate: true)]
     public List<Semester> ?Semesters { get; set; }
+
+    public float GetAccumulatedAverage(CalculationMetric metric)
+    {
+        if (Semesters == null || Semesters.Count == 0)
+        {
+            return 0.0f;
+        }
+        float total = Semesters.Sum(s => s.GetGradedCredits(metric)/s.GetCreditCount(metric));
+        return total;
+    }
+
+    public float GetAccumulatedCreditIndex(CalculationMetric metric)
+    {
+        if (Semesters == null || Semesters.Count == 0)
+        {
+            return 0.0f;
+        }
+        float totalCredits = Semesters.Sum(s => s.GetGradedCredits(metric) / (30 * Semesters.Where(sem => sem.Subjects != null && sem.Subjects.Count > 0).Count()));
+        return totalCredits;
+    }
     public bool HasAnySemester()
     {
         return Semesters?.Count > 0;
