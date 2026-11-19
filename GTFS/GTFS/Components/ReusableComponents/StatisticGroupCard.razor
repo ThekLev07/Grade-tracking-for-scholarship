@@ -102,7 +102,6 @@
         statGroup.RequirementLinks ??= new List<RequirementStatisticGroup>();
         requirementsNotInGroup = requirements.FindAll(r => !statGroup.RequirementLinks!.Select(l => l.RequirementId).Contains(r.Id));
         requirementsInGroup = requirements.FindAll(r => statGroup.RequirementLinks!.Select(l => l.RequirementId).Contains(r.Id));
-        System.Diagnostics.Debug.WriteLine($"ComponentId: {statGroup.Id}");
         Type = statGroup.GetType();
         Threshold = statGroup.Threshold.ToString();
     }

@@ -1,12 +1,7 @@
-﻿using Grade_tracking_for_scholarship.Components.Pages;
-using Grade_tracking_for_scholarship.Components.ReusableComponents;
-using Grade_tracking_for_scholarship.Models;
+﻿using Grade_tracking_for_scholarship.Models;
 using Grade_tracking_for_scholarship.Models.Tables;
-using Microsoft.AspNetCore.Components;
 using MyMauiApp;
 using Supabase;
-using Supabase.Interfaces;
-using System.Data.Common;
 using System.Diagnostics;
 
 namespace Grade_tracking_for_scholarship.Services
@@ -42,7 +37,6 @@ namespace Grade_tracking_for_scholarship.Services
         }
         public async Task LoadProgramsAsync(Guid userId)
         {
-            //System.Diagnostics.Debug.WriteLine("STARTED LOADING");
             string currentUserId = supabaseClient.Auth.CurrentUser!.Id!;
             var res = await supabaseClient
                 .From<UniversityProgram>()
@@ -50,8 +44,6 @@ namespace Grade_tracking_for_scholarship.Services
                 .Get();
             Programs = res.Models.ToList();
             CleanData();
-
-            //System.Diagnostics.Debug.WriteLine($"Loaded programs: {Programs.Count}");
             NotifyStateChanged();
         }
 
@@ -144,8 +136,6 @@ namespace Grade_tracking_for_scholarship.Services
                     }
                 }
             }
-            System.Diagnostics.Debug.WriteLine($"Loaded statistic groups: {allStatisticGroups.Count}");
-
             return allStatisticGroups;
         }
 
@@ -415,7 +405,7 @@ namespace Grade_tracking_for_scholarship.Services
             {
                 if (group.GetType() == GroupType.GRADETABLE)
                 {
-                    if(subject.GradeTable == null || subject.GradeTable.ValueList.Count == 0)
+                    if(subject.GradeTable != null && subject.GradeTable.ValueList.Count > 0)
                     {
                         throw new Exception("Local Storage Error: Subject already has Grade Table");
                     }
@@ -487,6 +477,31 @@ namespace Grade_tracking_for_scholarship.Services
                 else
                 {
                     throw new Exception("Local Storage Error: Statistic group not found in the subject");
+                }
+            }
+            else
+            {
+                throw new Exception("Local Storage Error: Subject not found");
+            }
+        }
+
+        public void UpdateGradeTableInSubject(Guid subjectId, StatisticGroup updatedGradeTable)
+        {
+            Subject? subject = GetAllSubjects().FirstOrDefault(s => s.Id == subjectId);
+            if (subject != null)
+            {
+                if (subject.GradeTable != null && subject.GradeTable.Id == updatedGradeTable.Id)
+                {
+                    subject.GradeTable = updatedGradeTable;
+                    NotifyStateChanged();
+                }
+                else if (subject.GradeTable == null || subject.GradeTable.Id != updatedGradeTable.Id)
+                {
+                    throw new Exception("Local Storage Error: Grade Table not found in the subject");
+                }
+                else
+                {
+                    throw new Exception("Local Storage Error: Grade Table not found in the subject");
                 }
             }
             else

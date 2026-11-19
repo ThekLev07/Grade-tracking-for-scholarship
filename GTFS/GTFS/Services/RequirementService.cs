@@ -135,7 +135,23 @@ namespace Grade_tracking_for_scholarship.Services
 
         public async Task<StatisticGroup> ModifyGradeTable(Guid subjectId, List<float> value_list)
         {
-            throw new NotImplementedException();
+            Subject? existingSubject = dsService.GetAllSubjects().Find(s => s.Id == subjectId);
+            if (existingSubject == null)
+            {
+                throw new Exception("Subject not found");
+            }
+            if (existingSubject.GradeTable == null)
+            {
+                throw new Exception("Grade table not found");
+            }
+            StatisticGroup existingGradeTable = existingSubject.GradeTable;
+            existingGradeTable.ValueList = value_list;
+            await supabaseClient
+                .From<StatisticGroup>()
+                .Where(g => g.Id == existingGradeTable.Id)
+                .Update(existingGradeTable);
+            dsService.UpdateGradeTableInSubject(subjectId, existingGradeTable);
+            return existingGradeTable;
         }
 
         public async Task<Requirement> ModifyRequirement(Guid requirementId, RequirementType? type, string name = "", float maxScore = -1, float score = -1)

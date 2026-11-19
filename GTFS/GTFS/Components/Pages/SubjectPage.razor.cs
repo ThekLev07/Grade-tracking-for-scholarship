@@ -11,6 +11,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         [Inject]
         private NavigationManager NavigationManager { get; set; } = default!;
         [Inject]
+        private IRequirementService RequirementService { get; set; } = default!;
+        [Inject]
         private ISubjectService SubjectService { get; set; } = default!;
 
         [Parameter]
@@ -67,7 +69,6 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             if (CurrentSemester is not null)
             {
                 Guid programId = CurrentSemester.ProgramId;
-                System.Diagnostics.Debug.WriteLine($"Navigating to program: {programId}");
                 NavigationManager.NavigateTo($"/programs/{programId}");
             }
         }
@@ -117,6 +118,17 @@ namespace Grade_tracking_for_scholarship.Components.Pages
                 CurrentSubject.Name = SubjectName;
                 Parser.TryParseInt(SubjectCredit,"",out int newCredit);
                 await SubjectService.ModifySubject(CurrentSubject.Id, SubjectName,newCredit);
+                List<float> newGradeList = new();
+                foreach (var grade in GradeList)
+                {
+                    Parser.TryParseFloat(grade, "", out float newGrade);
+                    newGradeList.Add(newGrade);
+                }
+                if (CurrentSubject.GradeTable != null)
+                {
+                    await RequirementService.ModifyGradeTable(CurrentSubject.Id, newGradeList);
+                }
+
             }
             EditingSubject = !EditingSubject;
         }

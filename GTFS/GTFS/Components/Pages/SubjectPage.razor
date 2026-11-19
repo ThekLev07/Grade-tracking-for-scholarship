@@ -75,15 +75,16 @@
                 <input type="text" disabled="@(!EditingSubject)" @onchange="e => SubjectName = e.Value?.ToString() ?? string.Empty" value="@SubjectName" />
                 <input type="number" disabled="@(!EditingSubject)" @onchange="e => SubjectCredit = e.Value?.ToString() ?? string.Empty" value="@SubjectCredit" />
                 <input type="text" disabled="@(!EditingSubject)" @onchange="e => SubjectCode = e.Value?.ToString() ?? string.Empty" value="@SubjectCode" />
-                @if (CurrentSubject.GradeTable != null && CurrentSubject.GradeTable?.ValueList.Count != 0)
+                @if (CurrentSubject.GradeTable != null && CurrentSubject.GradeTable?.ValueList.Count > 0)
                 {
                     int c = 1;
                     <div class="flex">
                         @foreach (float grade in CurrentSubject.GradeTable!.ValueList.Order())
                         {
+                            int counter = c;
                             <div>
-                                <input disabled="@(!EditingSubject)" type="number" @bind="GradeList[c - 1]" />
-                                <p> - @c</p>
+                                <input disabled="@(!EditingSubject)" type="number" placeholder="@GradeList[counter - 1]" @bind="@GradeList[counter - 1]" />
+                                <p> - @counter</p>
                             </div>
                             c++;
                         }
@@ -97,11 +98,12 @@
                 <div>Completed: @(CurrentSubject.Completed ? "Yes" : "No")</div>
                 @if (CurrentSubject.GradeTable != null && CurrentSubject.GradeTable?.ValueList.Count != 0)
                 {
-                    int c = 1;
+                    int counter = 1;
                     @foreach (float grade in CurrentSubject.GradeTable!.ValueList.Order())
                     {
+                        int c = counter;
                         <p>@grade - @c</p>
-                        c++;
+                        counter++;
                     }
                 }
                 else
@@ -175,15 +177,11 @@
                         }
                         @foreach (var statGroup in CurrentSubject.StatisticGroups)
                         {
-                            @* 						<div class="flex w-full flex-col gap-2 rounded-lg border p-4 lg:flex-row lg:items-center lg:justify-between">
-							<div> @statGroup.GetType() >= @statGroup.Threshold</div>
-						</div> *@
                             <StatisticGroupCard statGroup="@statGroup" requirements="@CurrentSubject.Requirements" />
                         }
                     </div>
                 }
             </div>
-            }
         </div>
     }
 </div>
