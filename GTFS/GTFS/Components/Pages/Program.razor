@@ -120,10 +120,37 @@
                         @foreach (var subject in SelectedSemester.Subjects)
                         {
                             <a href="@($"/subjectPage/{subject.Id}")"
-                            class="flex w-full flex-col gap-2 rounded-lg border p-4 hover:bg-slate-50 lg:flex-row lg:items-center lg:justify-between">
-                                <div class="font-bold">@subject.Name</div>
-                                <div>Credit: @subject.Credit</div>
-                                <div>Completed: @(subject.Completed ? "Yes" : "No")</div>
+                               class="group flex w-full flex-col gap-4 rounded-xl border-2 border-[#c8d3ce] bg-white p-5 duration-200 hover:border-[#216869] hover:shadow-md lg:flex-row lg:items-center lg:justify-between">
+                                <div class="flex items-center gap-3.5">
+                                    <div>
+                                        <div class="font-bold text-lg text-[#216869] transition-colors">@subject.Name</div>
+                                        <div class="text-xs text-gray-500">Click to view details</div>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <div class="inline-flex items-center gap-1.5 rounded-full bg-[#dce1de]/60 px-3.5 py-1 text-sm font-medium text-[#216869]">
+                                        <span class="text-xs text-[#216869]/70">Credits:</span>
+                                        <span class="font-bold">@subject.Credit</span>
+                                    </div>
+                                    @if (subject.Completed)
+                                    {
+                                        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#a8c9ad]/30 px-3.5 py-1 text-sm font-semibold text-[#216869]">
+                                            <svg class="h-4 w-4 text-[#216869]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                            Completed
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#dce1de]/80 px-3.5 py-1 text-sm font-semibold text-[#216869]">
+                                            <svg class="h-4 w-4 text-[#216869]/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            In Progress
+                                        </span>
+                                    }
+                                </div>
                             </a>
                         }
                     }
