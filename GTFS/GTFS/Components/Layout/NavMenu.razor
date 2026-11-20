@@ -105,11 +105,22 @@
         await AuthStateProvider.RefreshAuthenticationStateAsync();
 
         Navigation.NavigateTo("/login");
+        MainPage.HideAd();
+
     }
 
     protected override void OnInitialized()
     {
         DataStorageService.OnStateChanged += StateHasChanged;
+        CheckPremium();
+    }
+    async Task CheckPremium()
+    {
+        if (await AuthService.IsPremiumUser())
+        {
+            MainPage.HideAd();
+        }
+
     }
 
     public void Dispose()

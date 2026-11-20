@@ -39,6 +39,14 @@ namespace Grade_tracking_for_scholarship.Components.Pages
                 message = "Login successful.";
 
                 Navigation.NavigateTo("/");
+                if (await UserService.IsPremiumUser())
+                {
+                    MainPage.HideAd();
+                }
+                else
+                {
+                    MainPage.ShowAd();
+                }
             }
             catch (Exception ex)
             {

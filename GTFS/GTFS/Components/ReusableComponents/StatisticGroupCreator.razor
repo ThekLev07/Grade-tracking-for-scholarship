@@ -1,31 +1,27 @@
 ﻿<div class="reusable-component">
-<div class="subject-page__field-grid">
-    <div class="subject-page__field">
-        <label for="stat-group-type">Type</label>
-        <select id="stat-group-type" @bind="groupType">
-        <option value="SUM">SUM</option>
-        <option value="INDIVIDUAL">INDIVIDUAL</option>
-    </select>
-    </div>
-<p class="reusable-component__helper">Use a threshold to define when this progress group is considered complete.</p>
+	<div class="subject-page__field-grid">
+		<div class="subject-page__field">
+			<label for="stat-group-type">Type</label>
+			<select id="stat-group-type" @bind="groupType">
+				<option value="SUM">SUM</option>
+				<option value="INDIVIDUAL">INDIVIDUAL</option>
+			</select>
+		</div>
+		<p class="reusable-component__helper">Use a threshold to define when this progress group is considered complete.</p>
+	</div>
+	<div class="subject-page__field">
+		<label for="stat-threshold">Threshold</label>
+		<input id="stat-threshold" type="number" placeholder="e.g. 60" @bind="statThreshold" />
+	</div>
+	<div class="subject-page__action-row">
+		<button @onclick="CreateStatGroup" disabled="@isCreating">
+			Create
+		</button>
+		<button @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="subject-page__secondary-button">
+			Cancel
+		</button>
+	</div>
 </div>
-    <div class="subject-page__field">
-        <label for="stat-threshold">Threshold</label>
-        <input id="stat-threshold" type="number" placeholder="e.g. 60" @bind="statThreshold" />
-    </div>
-    <div class="subject-page__action-row">
-    <button @onclick="CreateStatGroup" disabled="@isCreating">
-        Create
-    </button>
-    <button @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="subject-page__secondary-button">
-        Cancel
-    </button>
-    </div>
-</div>
-@if (!string.IsNullOrWhiteSpace(createError))
-{
-    <p class="subject-page__error" role="alert">@createError</p>
-}
 
 
 
@@ -34,54 +30,44 @@
 @using Grade_tracking_for_scholarship.Models.Tables;
 @using Grade_tracking_for_scholarship.Services;
 
-    [Inject]
-    private IRequirementService requirementService { get; set; } = default!;
-    [Parameter]
-    public Guid SubjectId { get; set; }
-    [Parameter] public EventCallback OnCancelClicked { get; set; }
-    private string groupType = GroupType.SUM.ToString();
-    private float statThreshold = 0;
+	[Inject]
+	private IRequirementService requirementService { get; set; } = default!;
+	[Parameter]
+	public Guid SubjectId { get; set; }
+	[Parameter] public EventCallback OnCancelClicked { get; set; }
+	private string groupType = GroupType.SUM.ToString();
+	private float statThreshold = 0;
 
-    private string createError = string.Empty;
-    private bool isCreating = false;
+	private List<string> createError = new();
+	private bool isCreating = false;
 
-    private void CancelCreation()
-    {
-        groupType = GroupType.SUM.ToString();
-        statThreshold = 0;
-        createError = string.Empty;
-    }
+	private void CancelCreation()
+	{
+		groupType = GroupType.SUM.ToString();
+		statThreshold = 0;
+		createError = new();
+	}
 
-    private async Task CreateStatGroup()
-    {
-        isCreating = true;
-        if (
-            !TryParseEnum(groupType, "Group type", out GroupType type) ||
-            statThreshold <= 0)
-        {
-            if (statThreshold <= 0)
-            {
-                createError = "Threshold is required.";
-            }
-            isCreating = false;
-            return;
-        }
+	private async Task CreateStatGroup()
+	{
+		isCreating = true;
+		if (
+			!Parser.TryParseEnum(groupType, "Group type", out GroupType type, out string error) ||
+			statThreshold <= 0)
+		{
+			if (statThreshold <= 0)
+			{
+				createError.Add("Threshold is required.");
+			}
+			createError.Add(error);
+			isCreating = false;
+		return;
+	}
 
-        await requirementService.CreateStatisticGroup(SubjectId, type, statThreshold);
-        CancelCreation();
-        await OnCancelClicked.InvokeAsync();
-    }
+	await requirementService.CreateStatisticGroup(SubjectId, type, statThreshold);
+	CancelCreation();
+	await OnCancelClicked.InvokeAsync();
+}
 
   
-    private bool TryParseEnum<TEnum>(string value, string fieldName, out TEnum result)
-    where TEnum : struct, Enum
-    {
-        if (Enum.TryParse(value, true, out result))
-        {
-            return true;
-        }
-
-        createError = $"{fieldName} is invalid.";
-        return false;
-    }
 }

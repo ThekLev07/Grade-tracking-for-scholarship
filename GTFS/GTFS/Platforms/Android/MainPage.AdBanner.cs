@@ -10,8 +10,15 @@ namespace Grade_tracking_for_scholarship
         partial void InitializeBanner()
         {
             BannerHost.Content = new BannerAd();
-
+        }
+        partial void HideAdSingleton()
+        {
+            BannerHost.IsVisible = false;
+        }
+        partial void ShowAdSingleton()
+        {
             BannerHost.IsVisible = true;
         }
+
     }
 }
