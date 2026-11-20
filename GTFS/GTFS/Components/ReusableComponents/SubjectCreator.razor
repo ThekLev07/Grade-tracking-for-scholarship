@@ -1,15 +1,29 @@
-﻿<div class="flex w-full flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
-    <div class="shrink-0 lg:min-w-[150px]">Create Subject</div>
-    <input placeholder="Name" @bind="subjectName" class="min-w-0 flex-1" />
-    <input placeholder="Code" @bind="subjectCode" class="min-w-0 flex-1" />
-    <input type="number" placeholder="Credit count" @bind="subjectCreditCount" class="min-w-0 flex-1" />
-    <button @onclick="CreateSubject" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+﻿<div class="subject-page__field-grid">
+    <div class="subject-page__field">
+        <label for="new-subject-name">Subject name</label>
+        <input id="new-subject-name" placeholder="e.g. Mathematics" @bind="subjectName" />
+    </div>
+    <div class="subject-page__field">
+        <label for="new-subject-code">Subject code</label>
+        <input id="new-subject-code" placeholder="Optional" @bind="subjectCode" />
+    </div>
+    <div class="subject-page__field">
+        <label for="new-subject-credits">Credits</label>
+        <input id="new-subject-credits" type="number" placeholder="e.g. 5" @bind="subjectCreditCount" />
+    </div>
+    <div class="subject-page__action-row">
+        <button @onclick="CreateSubject" disabled="@isCreating">
         Create
-    </button>
-    <button @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+        </button>
+        <button @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="subject-page__secondary-button">
         Cancel
-    </button>
+        </button>
+    </div>
 </div>
+@if (!string.IsNullOrWhiteSpace(createError))
+{
+    <p class="subject-page__error" role="alert">@createError</p>
+}
 
 
 
@@ -31,15 +45,12 @@
     private async Task CreateSubject()
     {
         isCreating = true;
+        createError = string.Empty;
 
         if (string.IsNullOrWhiteSpace(subjectName))
         {
-            createError = "Requirement name is required.";
-            return;
-        }
-        if (string.IsNullOrWhiteSpace(subjectName))
-        {
-            createError = "Requirement name is required.";
+            createError = "Subject name is required.";
+            isCreating = false;
             return;
         }
         // if (string.IsNullOrWhiteSpace(subjectCode))
@@ -50,7 +61,8 @@
         int creditCount;
         if (!int.TryParse(subjectCreditCount, out int parsedCreditCount))
         {
-            createError = "Requirement credit count is required and must be a valid integer.";
+            createError = "Credits are required and must be a valid integer.";
+            isCreating = false;
             return;
         }
         creditCount = parsedCreditCount;

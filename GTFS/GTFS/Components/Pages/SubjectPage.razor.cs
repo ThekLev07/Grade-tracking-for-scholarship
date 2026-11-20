@@ -29,6 +29,9 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private string SubjectCode { get; set; } = string.Empty;
         private string SubjectCredit { get; set; } = string.Empty;
         private List<string> GradeList { get; set; } = new();
+        private string OriginalSubjectName { get; set; } = string.Empty;
+        private string OriginalSubjectCredit { get; set; } = string.Empty;
+        private List<string> OriginalGradeList { get; set; } = new();
         protected override void OnInitialized()
         {
             Ads.PreloadInterstitial();
@@ -37,6 +40,13 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
         protected override void OnParametersSet()
         {
+            GradeList.Clear();
+            OriginalGradeList.Clear();
+            EditingSubject = false;
+            DeleteConfirmationRequested = false;
+            CreatingRequirement = false;
+            CreatingStatisticGroup = false;
+            CreatingGradeTable = false;
             List<Subject> allSub = DataStorage.GetAllSubjects();
             if (SubjectId is null)
             {
@@ -93,57 +103,78 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             }
         }
 
-        private void AddStatisticGroup()
+        private void ToggleStatGroupCreation()
         {
-            CreatingStatisticGroup = true;
+            CreatingStatisticGroup = !CreatingStatisticGroup;
         }
 
-        private void AddRequirement()
+        private void ToggleRequirementCreation()
         {
-            CreatingRequirement = true;
+            CreatingRequirement = !CreatingRequirement;
         }
 
-        private void AddGradeTable()
+        private void ToggleGradeTableCreation()
         {
-            CreatingGradeTable = true;
+            CreatingGradeTable = !CreatingGradeTable;
         }
 
-        private void CancelStatisticGroupCreation()
-        {
-            CreatingStatisticGroup = false;
-        }
+        //private void CancelStatisticGroupCreation()
+        //{
+        //    CreatingStatisticGroup = false;
+        //}
 
-        private void CancelRequirementCreation()
-        {
-            CreatingRequirement = false;
-        }
+        //private void CancelRequirementCreation()
+        //{
+        //    CreatingRequirement = false;
+        //}
 
-        private void CancelGradeTableCreation()
-        {
-            CreatingGradeTable = false;
-        }
+        //private void CancelGradeTableCreation()
+        //{
+        //    CreatingGradeTable = false;
+        //}
         private async Task ToggleEditSubject()
         {
-            if (EditingSubject)
+            if (!EditingSubject)
             {
-                CurrentSubject.Name = SubjectName;
-                Parser.TryParseInt(SubjectCredit,"",out int newCredit);
-                await SubjectService.ModifySubject(CurrentSubject.Id, SubjectName,newCredit);
-                List<float> newGradeList = new();
-                foreach (var grade in GradeList)
+                OriginalSubjectName = SubjectName;
+                OriginalSubjectCredit = SubjectCredit;
+                OriginalGradeList = new(GradeList);
+                EditingSubject = true;
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(SubjectName) || !int.TryParse(SubjectCredit, out int newCredit))
+            {
+                return;
+            }
+
+            CurrentSubject.Name = SubjectName;
+            await SubjectService.ModifySubject(CurrentSubject.Id, SubjectName, newCredit);
+            List<float> newGradeList = new();
+            foreach (var grade in GradeList)
+            {
+                if (float.TryParse(grade, out float newGrade))
                 {
-                    Parser.TryParseFloat(grade, "", out float newGrade);
                     newGradeList.Add(newGrade);
                 }
-                if (CurrentSubject.GradeTable != null)
-                {
-                    await RequirementService.ModifyGradeTable(CurrentSubject.Id, newGradeList);
-                }
-
             }
-            EditingSubject = !EditingSubject;
+            if (CurrentSubject.GradeTable != null)
+            {
+                await RequirementService.ModifyGradeTable(CurrentSubject.Id, newGradeList);
+            }
+
+            EditingSubject = false;
         }
-        private async void DeleteSubject()
+
+        private void CancelEdit()
+        {
+            SubjectName = OriginalSubjectName;
+            SubjectCredit = OriginalSubjectCredit;
+            GradeList = new(OriginalGradeList);
+            EditingSubject = false;
+        }
+
+        private async Task DeleteSubject()
         {
             if (CurrentSubject is not null)
             {

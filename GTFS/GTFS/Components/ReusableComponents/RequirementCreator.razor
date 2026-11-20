@@ -1,22 +1,39 @@
-﻿<div class="flex w-full flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
-    <div class="shrink-0 lg:min-w-[150px]">Create requirement</div>
-    <select @bind="requirementType" class="min-w-0 flex-1">
+﻿<div class="subject-page__field-grid">
+    <div class="subject-page__field">
+        <label for="requirement-type">Type</label>
+        <select id="requirement-type" @bind="requirementType">
         <option value="ORAL">ORAL</option>
         <option value="WRITTEN">WRITTEN</option>
         <option value="MIXED">MIXED</option>
         <option value="TEST">TEST</option>
         <option value="TASK">TASK</option>
     </select>
-    <input placeholder="Name" @bind="requirementName" class="min-w-0 flex-1" />
-    <input type="number" placeholder="Maximum score (Optional)" @bind="requirementMaxScore" class="min-w-0 flex-1" />
-    <input type="number" placeholder="Score (Optional)" @bind="requirementScore" class="min-w-0 flex-1" />
-    <button @onclick="CreateRequirement" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+    </div>
+    <div class="subject-page__field">
+        <label for="requirement-name">Name</label>
+        <input id="requirement-name" placeholder="e.g. Final exam" @bind="requirementName" />
+    </div>
+    <div class="subject-page__field">
+        <label for="requirement-max-score">Maximum score <span>(optional)</span></label>
+        <input id="requirement-max-score" type="number" placeholder="Optional" @bind="requirementMaxScore" />
+    </div>
+    <div class="subject-page__field">
+        <label for="requirement-score">Score <span>(optional)</span></label>
+        <input id="requirement-score" type="number" placeholder="Optional" @bind="requirementScore" />
+    </div>
+    <div class="subject-page__action-row">
+        <button @onclick="CreateRequirement" disabled="@isCreating">
         Create
-    </button>
-    <button @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+        </button>
+        <button @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="subject-page__secondary-button">
         Cancel
-    </button>
+        </button>
+    </div>
 </div>
+@if (!string.IsNullOrWhiteSpace(createError))
+{
+    <p class="subject-page__error" role="alert">@createError</p>
+}
 
 
 
@@ -50,6 +67,7 @@
     private async Task CreateRequirement()
     {
         isCreating = true;
+        createError = string.Empty;
         if (
             !TryParseEnum(requirementType, "Requirement type", out RequirementType type) ||
             string.IsNullOrWhiteSpace(requirementName))
@@ -58,6 +76,7 @@
             {
                 createError = "Requirement name is required.";
             }
+            isCreating = false;
             return;
         }
 
@@ -67,12 +86,14 @@
         if (!string.IsNullOrWhiteSpace(requirementMaxScore) && !float.TryParse(requirementMaxScore, out maxScore))
         {
             createError = "Maximum score is invalid.";
+            isCreating = false;
             return;
         }
 
         if (!string.IsNullOrWhiteSpace(requirementScore) && !float.TryParse(requirementScore, out scoreValue))
         {
             createError = "Score is invalid.";
+            isCreating = false;
             return;
         }
 

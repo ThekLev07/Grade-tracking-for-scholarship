@@ -190,3 +190,227 @@ input[type="reset"]:disabled {
 nav .active div {
     background-color: #85ab8e;
 }
+
+.subject-page {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.subject-page__toolbar,
+.subject-page__header,
+.subject-page__section-header,
+.subject-page__action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.subject-page__toolbar {
+    flex-wrap: wrap;
+}
+
+.subject-page__header {
+    align-items: flex-start;
+    margin: 1rem 0 1.5rem;
+}
+
+.subject-page__eyebrow {
+    margin: 0 0 0.35rem;
+    color: #5c756a;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.subject-page__title {
+    margin: 0;
+    color: #164b4b;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.1;
+}
+
+.subject-page__header-actions,
+.subject-page__toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.subject-page__card,
+.subject-page__section {
+    background: rgba(244, 246, 245, 0.78);
+    border: 1px solid #c8d3ce;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(33, 104, 105, 0.08);
+}
+
+.subject-page__card {
+    padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.subject-page__section {
+    padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.subject-page__section + .subject-page__section {
+    margin-top: 1rem;
+}
+
+.subject-page__section-header {
+    margin-bottom: 1rem;
+}
+
+.subject-page__section-title {
+    margin: 0;
+    color: #164b4b;
+    font-size: 1.35rem;
+}
+
+.subject-page__field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+.subject-page__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.subject-page__field label {
+    color: #216869;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.subject-page__selector {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+}
+
+.subject-page__selector label,
+.subject-page__summary-label {
+    color: #5c756a;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.subject-page__summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.subject-page__summary-item {
+    padding: 0.85rem 1rem;
+    background: #e9edea;
+    border-radius: 12px;
+}
+
+.subject-page__summary-value {
+    display: block;
+    margin-top: 0.2rem;
+    color: #164b4b;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.subject-page__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.subject-page__empty-state {
+    padding: 1rem;
+    color: #5c756a;
+    background: #e9edea;
+    border: 1px dashed #a8c9ad;
+    border-radius: 12px;
+}
+
+.subject-page__inline-form {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: #e9edea;
+    border: 1px solid #c8d3ce;
+    border-radius: 12px;
+}
+
+.subject-page__secondary-button {
+    background-color: transparent;
+    color: #216869;
+    border-color: #82a98a;
+}
+
+.subject-page__secondary-button:hover {
+    color: white;
+    background-color: #91b99a;
+}
+
+.subject-page__danger-button {
+    background-color: #fff1f1;
+    color: #ad0909;
+    border-color: #cc0e0e;
+}
+
+.subject-page__danger-button:hover {
+    color: white;
+    background-color: #ad0909;
+}
+
+.subject-page__confirm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    color: #850707;
+    background: #fff1f1;
+    border: 1px solid #e6a4a4;
+    border-radius: 12px;
+}
+
+.subject-page__error {
+    margin: 0.75rem 0 0;
+    color: #ad0909;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.subject-page button:focus-visible,
+.subject-page input:focus-visible,
+.subject-page select:focus-visible {
+    outline: 3px solid rgba(33, 104, 105, 0.35);
+    outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+    .subject-page__header,
+    .subject-page__section-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .subject-page__header-actions,
+    .subject-page__toolbar-actions,
+    .subject-page__action-row {
+        width: 100%;
+    }
+
+    .subject-page__header-actions > button,
+    .subject-page__toolbar-actions > button,
+    .subject-page__action-row > button {
+        flex: 1;
+    }
+}

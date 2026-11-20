@@ -1,17 +1,28 @@
-﻿<div class="flex w-full flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
-    <div class="shrink-0 lg:min-w-[150px]">Create Statistic Group</div>
-    <select @bind="groupType" class="min-w-0 flex-1">
+﻿<div class="subject-page__field-grid">
+    <div class="subject-page__field">
+        <label for="stat-group-type">Type</label>
+        <select id="stat-group-type" @bind="groupType">
         <option value="SUM">SUM</option>
         <option value="INDIVIDUAL">INDIVIDUAL</option>
     </select>
-    <input type="number" placeholder="Threshold" @bind="statThreshold" class="min-w-0 flex-1" />
-    <button @onclick="CreateStatGroup" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+    </div>
+    <div class="subject-page__field">
+        <label for="stat-threshold">Threshold</label>
+        <input id="stat-threshold" type="number" placeholder="e.g. 60" @bind="statThreshold" />
+    </div>
+    <div class="subject-page__action-row">
+    <button @onclick="CreateStatGroup" disabled="@isCreating">
         Create
     </button>
-    <button @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+    <button @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="subject-page__secondary-button">
         Cancel
     </button>
+    </div>
 </div>
+@if (!string.IsNullOrWhiteSpace(createError))
+{
+    <p class="subject-page__error" role="alert">@createError</p>
+}
 
 
 
@@ -49,6 +60,7 @@
             {
                 createError = "Threshold is required.";
             }
+            isCreating = false;
             return;
         }
 
