@@ -9,6 +9,7 @@ namespace Grade_tracking_for_scholarship.Services
         Task<Session?> RegisterAsync(string email, string password, string username);
         Task<Session?> LoginAsync(string email, string password);
         Task LogoutAsync();
+        Task<bool> IsPremiumUser();
     }
 
     //public interface ITemplateService

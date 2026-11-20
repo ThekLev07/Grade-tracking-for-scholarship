@@ -6,12 +6,15 @@
             int c = i;
             <div>
                 <input type="number" @bind="Values[c]" />
-                <p>- @(c + 1)</p>
+                <p>@(c + 2)</p>
             </div>
         }
         <div>
-            <input type="number" @onchange="(e) => FieldChanged(e)" placeholder="New Value" />
-            <p>- @Values.Count+1</p>
+            @if (Values.Count < 4)
+            {
+                <input type="number" @onchange="(e) => FieldChanged(e)" placeholder="New Value" />
+                <p>@(Values.Count + 2)</p>
+            }
         </div>
     </div>
 

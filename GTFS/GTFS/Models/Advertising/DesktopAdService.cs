@@ -10,9 +10,9 @@ namespace Grade_tracking_for_scholarship.Models.Advertising
         {
         }
 
-        public bool TryShowInterstitial()
+        Task<bool> IAdService.TryShowInterstitial()
         {
-            return false;
+            throw new NotImplementedException();
         }
     }
 }

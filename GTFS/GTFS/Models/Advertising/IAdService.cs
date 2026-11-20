@@ -8,10 +8,6 @@ namespace Grade_tracking_for_scholarship.Models.Advertising
     {
         void PreloadInterstitial();
 
-        bool TryShowInterstitial();
-    }
-    public interface IAdBannerService
-    {
-        View? CreateBanner();
+        Task<bool> TryShowInterstitial();
     }
 }
