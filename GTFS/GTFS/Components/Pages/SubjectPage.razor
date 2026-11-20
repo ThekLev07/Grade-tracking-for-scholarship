@@ -35,20 +35,20 @@
         }
 
         <div class="flex w-full flex-col gap-3 rounded-lg border p-4">
-            <div class="flex flex-col gap-1">
+            <div class="flex flex-row justify-between">
                 <h1 class="!text-4xl font-bold">@CurrentSubject.Name</h1>
-            </div>
-            <div class="subject-page__header-actions">
-                <button @onclick="ToggleEditSubject"
-                        class="edit-button"
-                        aria-label="@(EditingSubject ? "Save Subject" : "Edit Subject")">
-                    <span>@(EditingSubject ? "Save" : "Edit")</span>
-                </button>
-                @if (EditingSubject)
-                {
-                    <button @onclick="CancelEdit" class="subject-page__secondary-button">Cancel</button>
-                }
-                <button @onclick="RequestDeleteSubject" class="subject-page__danger-button">Delete</button>
+                <div class="reusable-component__card-actions">
+                    <button @onclick="ToggleEditSubject"
+                            class="edit-button"
+                            aria-label="@(EditingSubject ? "Save Subject" : "Edit Subject")">
+                        <span>@(EditingSubject ? "Save" : "Edit")</span>
+                    </button>
+                    @if (EditingSubject)
+                    {
+                        <button @onclick="CancelEdit" class="subject-page__secondary-button">Cancel</button>
+                    }
+                    <button @onclick="RequestDeleteSubject" class="subject-page__danger-button">Delete</button>
+                </div>
             </div>
 @*             <h2 class="!text-2xl font-bold">Subject Summary</h2> *@
             @if (EditingSubject)

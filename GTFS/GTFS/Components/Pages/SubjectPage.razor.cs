@@ -118,20 +118,6 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             CreatingGradeTable = !CreatingGradeTable;
         }
 
-        //private void CancelStatisticGroupCreation()
-        //{
-        //    CreatingStatisticGroup = false;
-        //}
-
-        //private void CancelRequirementCreation()
-        //{
-        //    CreatingRequirement = false;
-        //}
-
-        //private void CancelGradeTableCreation()
-        //{
-        //    CreatingGradeTable = false;
-        //}
         private async Task ToggleEditSubject()
         {
             if (!EditingSubject)
@@ -153,7 +139,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             List<float> newGradeList = new();
             foreach (var grade in GradeList)
             {
-                if (float.TryParse(grade, out float newGrade))
+                if (Parser.TryParseFloat(grade,"", out float newGrade))
                 {
                     newGradeList.Add(newGrade);
                 }

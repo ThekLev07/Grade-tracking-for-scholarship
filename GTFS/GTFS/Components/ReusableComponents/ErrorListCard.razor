@@ -1,0 +1,16 @@
+﻿<div class="subject-page__card" style="background-color:#fff1f1; color:#ad0909; border-color:#cc0e0e">
+    <h1 class="!text-4xl font-bold">An error occurred during @ActionName</h1>
+    <div>
+        @foreach (var error in Errors)
+        {
+            <p class="subject-page__error" role="alert">@error</p>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public List<string> Errors { get; set; } = new List<string>();
+    [Parameter]
+    public string ActionName { get; set; } = string.Empty;
+}
