@@ -1,4 +1,5 @@
-﻿<div class="subject-page__field-grid">
+﻿<div class="reusable-component">
+<div class="subject-page__field-grid">
     <div class="subject-page__field">
         <label for="requirement-type">Type</label>
         <select id="requirement-type" @bind="requirementType">
@@ -9,6 +10,8 @@
         <option value="TASK">TASK</option>
     </select>
     </div>
+<p class="reusable-component__helper">Optional scores can be added later if they are not known yet.</p>
+</div>
     <div class="subject-page__field">
         <label for="requirement-name">Name</label>
         <input id="requirement-name" placeholder="e.g. Final exam" @bind="requirementName" />

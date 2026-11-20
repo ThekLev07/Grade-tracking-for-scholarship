@@ -5,10 +5,6 @@
 @using Grade_tracking_for_scholarship.Components.ReusableComponents
 
 <div class="subject-page flex min-w-0 flex-col gap-5">
-    <div class="subject-page__toolbar">
-        <button @onclick="ReturnToProgram" class="subject-page__secondary-button">Back to Program</button>
-        <button @onclick="CompleteAction" class="subject-page__secondary-button">Show ad</button>
-    </div>
     @if (CurrentSubject is null)
     {
         <div class="subject-page__card">
@@ -18,9 +14,28 @@
     }
     else
     {
-        <div class="flex w-full flex-col justify-between gap-4 rounded-lg border p-4 lg:flex-row lg:items-center">
+        @if (SubjectsInCurrentSemester.Any())
+        {
+            <div class="subject-page__card subject-page__selector flex flex-row">
+                <button @onclick="ReturnToProgram" class="subject-page__secondary-button">Back to Program</button>
+                <div>
+                    <label for="subject-select" class="shrink-0 lg:min-w-[150px]">Subject</label>
+                    <select id="subject-select"
+                            value="@CurrentSubject.Id"
+                            @onchange="OnSubjectChanged"
+                            class="min-w-0 flex-1">
+                        @foreach (var subject in SubjectsInCurrentSemester.OrderByDescending(subject => subject.Id))
+                        {
+                            <option value="@subject.Id">@subject.Name</option>
+                        }
+                    </select>
+                </div>
+                <button @onclick="CompleteAction" class="subject-page__secondary-button">Show ad</button>
+            </div>
+        }
+
+        <div class="flex w-full flex-col gap-3 rounded-lg border p-4">
             <div class="flex flex-col gap-1">
-                <p class="text-sm opacity-70">Subject workspace</p>
                 <h1 class="!text-4xl font-bold">@CurrentSubject.Name</h1>
             </div>
             <div class="subject-page__header-actions">
@@ -35,37 +50,7 @@
                 }
                 <button @onclick="RequestDeleteSubject" class="subject-page__danger-button">Delete</button>
             </div>
-        </div>
-
-        @if (DeleteConfirmationRequested)
-        {
-            <div class="flex w-full flex-col gap-3 rounded-lg border border-red-500 p-4">
-                <p>Delete <strong>@CurrentSubject.Name</strong>? This action cannot be undone.</p>
-                <div class="flex flex-wrap items-center gap-3">
-                    <button @onclick="ConfirmDeleteSubject" class="subject-page__danger-button">Confirm delete</button>
-                    <button @onclick="CancelDeleteSubject" class="subject-page__secondary-button">Keep subject</button>
-                </div>
-            </div>
-        }
-
-        @if (SubjectsInCurrentSemester.Any())
-        {
-            <div class="subject-page__card subject-page__selector">
-                <label for="subject-select" class="shrink-0 lg:min-w-[150px]">Subject</label>
-                <select id="subject-select"
-                        value="@CurrentSubject.Id"
-                        @onchange="OnSubjectChanged"
-                        class="min-w-0 flex-1">
-                    @foreach (var subject in SubjectsInCurrentSemester.OrderByDescending(subject => subject.Id))
-                    {
-                        <option value="@subject.Id">@subject.Name</option>
-                    }
-                </select>
-            </div>
-        }
-
-        <div class="flex w-full flex-col gap-3 rounded-lg border p-4">
-            <h2 class="!text-2xl font-bold">Subject Summary</h2>
+@*             <h2 class="!text-2xl font-bold">Subject Summary</h2> *@
             @if (EditingSubject)
             {
                 <div class="subject-page__field-grid">
@@ -128,6 +113,17 @@
                         <button @onclick="ToggleGradeTableCreation" class="subject-page__secondary-button">Add grade table</button>
                     </div>
                 }
+            }
+
+            @if (DeleteConfirmationRequested)
+            {
+                <div class="flex w-full flex-col gap-3 rounded-lg border border-red-500 p-4">
+                    <p>Delete <strong>@CurrentSubject.Name</strong>? This action cannot be undone.</p>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button @onclick="ConfirmDeleteSubject" class="subject-page__danger-button">Confirm delete</button>
+                        <button @onclick="CancelDeleteSubject" class="subject-page__secondary-button">Keep subject</button>
+                    </div>
+                </div>
             }
 
             @if (CreatingGradeTable)
@@ -193,32 +189,3 @@
         </div>
     }
 </div>
-
-@code {
-    private bool DeleteConfirmationRequested;
-
-    private void RequestDeleteSubject()
-    {
-        DeleteConfirmationRequested = true;
-    }
-
-    private void CancelDeleteSubject()
-    {
-        DeleteConfirmationRequested = false;
-    }
-
-    private async Task ConfirmDeleteSubject()
-    {
-        DeleteConfirmationRequested = false;
-        await DeleteSubject();
-    }
-
-    private async Task CompleteAction()
-    {
-        // Perform action first.
-        await Task.Delay(100);
-
-        // Show an ad if one is ready and cooldown has passed.
-        Ads.TryShowInterstitial();
-    }
-}

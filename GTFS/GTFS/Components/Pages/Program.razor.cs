@@ -24,6 +24,9 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private bool CreatingSubject { get; set; } = false;
         private bool EditingProgram { get; set; } = false;
         private string ProgramName { get; set; } = string.Empty;
+        private string OriginalProgramName { get; set; } = string.Empty;
+        private bool ProgramDeleteConfirmationRequested { get; set; }
+        private bool SemesterDeleteConfirmationRequested { get; set; }
 
         protected override void OnInitialized()
         {
@@ -46,7 +49,23 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             CreatingSubject = true;
         }
 
-        private async void DeleteProgram()
+        private void RequestProgramDelete()
+        {
+            ProgramDeleteConfirmationRequested = true;
+        }
+
+        private void CancelDeleteConfirmation()
+        {
+            ProgramDeleteConfirmationRequested = false;
+        }
+
+        private async Task ConfirmProgramDelete()
+        {
+            ProgramDeleteConfirmationRequested = false;
+            await DeleteProgram();
+        }
+
+        private async Task DeleteProgram()
         {
             if (ProgramData is not null)
             {
@@ -55,7 +74,23 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             }
         }
 
-        private async void DeleteSemester()
+        private void RequestSemesterDelete()
+        {
+            SemesterDeleteConfirmationRequested = true;
+        }
+
+        private void CancelSemesterDelete()
+        {
+            SemesterDeleteConfirmationRequested = false;
+        }
+
+        private async Task ConfirmSemesterDelete()
+        {
+            SemesterDeleteConfirmationRequested = false;
+            await DeleteSemester();
+        }
+
+        private async Task DeleteSemester()
         {
             if (SelectedSemester is not null)
             {
@@ -66,12 +101,25 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
         private async Task ToggleEditProgram()
         {
-            if (EditingProgram)
+            if (!EditingProgram)
+            {
+                OriginalProgramName = ProgramName;
+                EditingProgram = true;
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(ProgramName))
             {
                 ProgramData!.Name = ProgramName;
                 await ProgramService.ModifyProgram(ProgramData.Id, ProgramName);
             }
-            EditingProgram = !EditingProgram;
+            EditingProgram = false;
+        }
+
+        private void CancelEditProgram()
+        {
+            ProgramName = OriginalProgramName;
+            EditingProgram = false;
         }
 
 
@@ -88,6 +136,9 @@ namespace Grade_tracking_for_scholarship.Components.Pages
                 .OrderByDescending(s => s.Id)
                 .FirstOrDefault();
             ProgramName = ProgramData?.Name ?? string.Empty;
+            EditingProgram = false;
+            ProgramDeleteConfirmationRequested = false;
+            SemesterDeleteConfirmationRequested = false;
         }
 
         private void HandleStateChanged()

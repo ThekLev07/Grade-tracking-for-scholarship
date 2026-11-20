@@ -1,9 +1,11 @@
-﻿<div class="w-full rounded-lg border p-4 lg:items-center lg:justify-between">
-    <div class="flex flex-col gap-2 lg:flex-row lg:items-center">
-        <div class="flex flex-col gap-2 lg:flex-row lg:items-center">
+﻿<div class="subject-page__card">
+    <div class="reusable-component__card-content">
+        <div class="subject-page__field-grid">
             @if (EditingGroup)
             {
-                <select @onchange="OnTypeChange">
+                <div class="subject-page__field">
+                <label for="group-type-@statGroup.Id">Type</label>
+                <select id="group-type-@statGroup.Id" @onchange="OnTypeChange">
                     @foreach (var groupType in Enum.GetValues<GroupType>().Where(t => t != GroupType.GRADETABLE))
                     {
                         <option value="@groupType" selected="@(groupType == Type)">
@@ -11,23 +13,33 @@
                         </option>
                     }
                 </select>
+                </div>
             }
             else
             {
-                <p>@statGroup.GetType()</p>
+                <div class="reusable-component__metadata-item">
+                    <span class="reusable-component__metadata-label">Type</span>
+                    <span class="reusable-component__metadata-value">@statGroup.GetType()</span>
+                </div>
             }
-            <p>>=</p>
             @if (EditingGroup)
             {
-                <input type="number" disabled="@(!EditingGroup)" @onchange="e => Threshold = e.Value?.ToString()" value="@Threshold" />
+                <div class="subject-page__field">
+                    <label for="group-threshold-@statGroup.Id">Threshold</label>
+                    <input id="group-threshold-@statGroup.Id" type="number" @onchange="e => Threshold = e.Value?.ToString()" value="@Threshold" />
+                </div>
             }
             else
             {
-                <p>@statGroup.Threshold</p>
+                <div class="reusable-component__metadata-item">
+                    <span class="reusable-component__metadata-label">Threshold</span>
+                    <span class="reusable-component__metadata-value">@statGroup.Threshold</span>
+                </div>
             }
         </div>
-        <div class="flex justify-between lg:justify-end w-full lg:w-3/4 gap-4 items-center">
-            <select @onchange="OnRequirementSelected">
+        <div class="subject-page__field">
+            <label for="group-requirement-@statGroup.Id">Add requirement</label>
+            <select id="group-requirement-@statGroup.Id" @onchange="OnRequirementSelected">
                 <option value="">Select a requirement</option>
                 @foreach (var requirement in requirementsNotInGroup)
                 {
@@ -35,6 +47,21 @@
                 }
             </select>
             <button @onclick="AddToGroup">Add To Group</button>
+        </div>
+        <div>
+            <p class="subject-page__eyebrow">Included requirements</p>
+            <div class="subject-page__list">
+            @foreach (var requirement in requirementsInGroup)
+            {
+                <div class="reusable-component__metadata-item">
+                    <span class="reusable-component__metadata-value">@requirement.Name</span>
+                    <button value="@requirement.Id" @onclick="RemoveReqFromGroup(requirement.Id)" class="subject-page__secondary-button">Remove</button>
+                </div>
+            }
+            </div>
+        </div>
+    </div>
+    <div class="reusable-component__card-actions">
             <button @onclick="ToggleEditGroup"
                     class="edit-button"
                     aria-label="@(EditingGroup ? "Save Group" : "Edit Group")">
@@ -58,23 +85,26 @@
                     </div>
                 }
             </button>
-            <button @onclick="DeleteGroup" class="delete-button">
+            @if (EditingGroup)
+            {
+                <button @onclick="CancelEditGroup" class="subject-page__secondary-button">Cancel</button>
+            }
+            <button @onclick="RequestGroupDelete" class="subject-page__danger-button">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
                     <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
                 </svg>
             </button>
         </div>
-    </div>
-    <div>
-        @foreach (var requirement in requirementsInGroup)
-        {
-            <div class="flex justify-between lg:justify-end w-full">
-                <div class="font-bold">@requirement.Name</div>
-                <button value="@requirement.Id" @onclick="RemoveReqFromGroup(requirement.Id)">-</button>
+    @if (DeleteConfirmationRequested)
+    {
+        <div class="subject-page__confirm" role="alert">
+            <span>Delete this statistic group? This cannot be undone.</span>
+            <div class="subject-page__toolbar-actions">
+                <button @onclick="ConfirmGroupDelete" class="subject-page__danger-button">Delete group</button>
+                <button @onclick="CancelGroupDelete" class="subject-page__secondary-button">Keep group</button>
             </div>
-
-        }
-    </div>
+        </div>
+    }
 </div>
 
 
@@ -96,6 +126,9 @@
     public bool EditingGroup { get; set; } = false;
     public GroupType Type = GroupType.SUM;
     public string Threshold = "";
+    private GroupType OriginalType;
+    private string OriginalThreshold = "";
+    private bool DeleteConfirmationRequested;
 
     protected override void OnParametersSet()
     {
@@ -123,7 +156,23 @@
         Type = parsed;
     }
 
-    private async void DeleteGroup()
+    private void RequestGroupDelete()
+    {
+        DeleteConfirmationRequested = true;
+    }
+
+    private void CancelGroupDelete()
+    {
+        DeleteConfirmationRequested = false;
+    }
+
+    private async Task ConfirmGroupDelete()
+    {
+        DeleteConfirmationRequested = false;
+        await DeleteGroup();
+    }
+
+    private async Task DeleteGroup()
     {
         if (statGroup is not null)
         {
@@ -141,11 +190,26 @@
 
 private async Task ToggleEditGroup()
 {
+    if (!EditingGroup)
+    {
+        OriginalType = Type;
+        OriginalThreshold = Threshold;
+        EditingGroup = true;
+        return;
+    }
+
     if (EditingGroup)
     {
         Parser.TryParseFloat(Threshold, "", out float newTreshold);
         await requirementService.ModifyStatisticGroup(statGroup.Id, Type, newTreshold);
     }
-    EditingGroup = !EditingGroup;
+    EditingGroup = false;
+}
+
+private void CancelEditGroup()
+{
+    Type = OriginalType;
+    Threshold = OriginalThreshold;
+    EditingGroup = false;
 }
 }

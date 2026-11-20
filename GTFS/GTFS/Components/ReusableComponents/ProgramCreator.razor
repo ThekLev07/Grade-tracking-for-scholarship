@@ -1,14 +1,22 @@
-﻿<div class="w-full lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
-    <input placeholder="Name" @bind="programName" class="min-w-0 flex-1" />
-    <div class="flex-shrink-0 gap-3 felx-col">
-        <button @onclick="CreateProgram" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+﻿<div class="reusable-component">
+    <div class="subject-page__field">
+        <label for="new-program-name">Program name</label>
+        <input id="new-program-name" placeholder="e.g. Computer Science" @bind="programName" />
+        <p class="reusable-component__helper">Use a name that will be easy to recognize in the navigation.</p>
+    </div>
+    <div class="subject-page__action-row">
+        <button @onclick="CreateProgram" disabled="@isCreating">
             Create
         </button>
-        <button @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
+        <button @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="subject-page__secondary-button">
             Cancel
         </button>
     </div>
 </div>
+@if (!string.IsNullOrWhiteSpace(createError))
+{
+    <p class="subject-page__error" role="alert">@createError</p>
+}
 
 
 
