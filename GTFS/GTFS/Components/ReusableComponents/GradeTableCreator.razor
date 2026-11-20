@@ -1,4 +1,5 @@
-﻿<div class="subject-page__field-grid">
+﻿<div class="reusable-component">
+<div class="subject-page__field-grid">
     <div class="subject-page__field">
         <label>Grade thresholds</label>
         <div class="flex flex-wrap gap-3">
@@ -18,6 +19,7 @@
         </div>
         </div>
     </div>
+    <p class="reusable-component__helper">Add up to four thresholds. New values are added as you enter them.</p>
 
     <div class="subject-page__action-row">
     <button @onclick="CreateGradeTable" disabled="@isCreating">
@@ -32,6 +34,7 @@
 {
     <p class="subject-page__error" role="alert">@createError</p>
 }
+</div>
 
 
 

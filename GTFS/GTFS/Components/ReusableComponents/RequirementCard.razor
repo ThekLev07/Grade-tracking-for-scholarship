@@ -1,30 +1,59 @@
-﻿<div class="w-full rounded-lg border p-4 lg:items-center lg:justify-between">
-    <div class="flex w-full flex-col gap-2 rounded-lg border p-4 lg:flex-row lg:items-center lg:justify-between">
+﻿<div class="subject-page__card">
+    <div class="reusable-component__card-content">
         @if (EditingRequirement)
         {
-            <input type="text" disabled="@(!EditingRequirement)" @onchange="e => ReqName = e.Value?.ToString() ?? string.Empty" value="@ReqName" />
-            <select @onchange="OnTypeChange">
-                @foreach (var reqType in Enum.GetValues<RequirementType>())
-                {
-                    <option value="@reqType" selected="@(reqType == Type)">
-                        @reqType
-                    </option>
-                }
-            </select>
-            <input type="number" disabled="@(!EditingRequirement)" @onchange="e => ReqScore = e.Value?.ToString() ?? string.Empty" value="@ReqScore" />
-            <input type="number" disabled="@(!EditingRequirement)" @onchange="e => ReqPred = e.Value?.ToString() ?? string.Empty" value="@ReqPred" />
-            <input type="number" disabled="@(!EditingRequirement)" @onchange="e => ReqMaxScore = e.Value?.ToString() ?? string.Empty" value="@ReqMaxScore" />
+            <div class="subject-page__field-grid">
+                <div class="subject-page__field">
+                    <label for="requirement-name-@Requirement.Id">Name</label>
+                    <input id="requirement-name-@Requirement.Id" type="text" @onchange="e => ReqName = e.Value?.ToString() ?? string.Empty" value="@ReqName" />
+                </div>
+                <div class="subject-page__field">
+                    <label for="requirement-type-@Requirement.Id">Type</label>
+                    <select id="requirement-type-@Requirement.Id" @onchange="OnTypeChange">
+                        @foreach (var reqType in Enum.GetValues<RequirementType>())
+                        {
+                            <option value="@reqType" selected="@(reqType == Type)">@reqType</option>
+                        }
+                    </select>
+                </div>
+                <div class="subject-page__field">
+                    <label for="requirement-score-@Requirement.Id">Score</label>
+                    <input id="requirement-score-@Requirement.Id" type="number" @onchange="e => ReqScore = e.Value?.ToString() ?? string.Empty" value="@ReqScore" />
+                </div>
+                <div class="subject-page__field">
+                    <label for="requirement-prediction-@Requirement.Id">Prediction</label>
+                    <input id="requirement-prediction-@Requirement.Id" type="number" @onchange="e => ReqPred = e.Value?.ToString() ?? string.Empty" value="@ReqPred" />
+                </div>
+                <div class="subject-page__field">
+                    <label for="requirement-max-score-@Requirement.Id">Maximum score</label>
+                    <input id="requirement-max-score-@Requirement.Id" type="number" @onchange="e => ReqMaxScore = e.Value?.ToString() ?? string.Empty" value="@ReqMaxScore" />
+                </div>
+            </div>
         }
         else
         {
-            <div class="font-bold">@(string.IsNullOrWhiteSpace(Requirement.Name) ? "Unnamed requirement" : Requirement.Name)</div>
-            <p>@Requirement.GetType()</p>
-            <p>Result: @Requirement.Result / @Requirement.MaxScore</p>
-            <p>Prediction: @Requirement.PredictedResult / @Requirement.MaxScore</p>
+            <div>
+                <p class="subject-page__eyebrow">Requirement</p>
+                <h3 class="subject-page__section-title">@(string.IsNullOrWhiteSpace(Requirement.Name) ? "Unnamed requirement" : Requirement.Name)</h3>
+            </div>
+            <div class="reusable-component__metadata">
+                <div class="reusable-component__metadata-item">
+                    <span class="reusable-component__metadata-label">Type</span>
+                    <span class="reusable-component__metadata-value">@Requirement.GetType()</span>
+                </div>
+                <div class="reusable-component__metadata-item">
+                    <span class="reusable-component__metadata-label">Result</span>
+                    <span class="reusable-component__metadata-value">@Requirement.Result / @Requirement.MaxScore</span>
+                </div>
+                <div class="reusable-component__metadata-item">
+                    <span class="reusable-component__metadata-label">Prediction</span>
+                    <span class="reusable-component__metadata-value">@Requirement.PredictedResult / @Requirement.MaxScore</span>
+                </div>
+            </div>
         }
 
     </div>
-    <div class="flex justify-between lg:justify-end w-full lg:w-3/4 gap-4 items-center">
+    <div class="reusable-component__card-actions">
         <button @onclick="ToggleEditRequirement"
                 class="edit-button"
                 aria-label="@(EditingRequirement ? "Save Requirement" : "Edit Requirement")">
@@ -48,13 +77,27 @@
                 </div>
             }
         </button>
-        <button @onclick="DeleteRequirement" class="delete-button">
+        @if (EditingRequirement)
+        {
+            <button @onclick="CancelEditRequirement" class="subject-page__secondary-button">Cancel</button>
+        }
+        <button @onclick="RequestRequirementDelete" class="subject-page__danger-button">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
                 <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
             </svg>
         </button>
     </div>
 </div>
+@if (DeleteConfirmationRequested)
+{
+    <div class="subject-page__confirm" role="alert">
+        <span>Delete <strong>@Requirement.Name</strong>? This cannot be undone.</span>
+        <div class="subject-page__toolbar-actions">
+            <button @onclick="ConfirmRequirementDelete" class="subject-page__danger-button">Delete requirement</button>
+            <button @onclick="CancelRequirementDelete" class="subject-page__secondary-button">Keep requirement</button>
+        </div>
+    </div>
+}
 
 
 
@@ -73,6 +116,12 @@
     public string ReqScore = "";
     public string ReqPred = "";
     public string ReqName = "";
+    private string OriginalReqMaxScore = "";
+    private string OriginalReqScore = "";
+    private string OriginalReqPred = "";
+    private string OriginalReqName = "";
+    private RequirementType OriginalType;
+    private bool DeleteConfirmationRequested;
 
     protected override void OnParametersSet()
     {
@@ -83,7 +132,23 @@
         ReqName = Requirement.Name;
     }
 
-    private async void DeleteRequirement()
+    private void RequestRequirementDelete()
+    {
+        DeleteConfirmationRequested = true;
+    }
+
+    private void CancelRequirementDelete()
+    {
+        DeleteConfirmationRequested = false;
+    }
+
+    private async Task ConfirmRequirementDelete()
+    {
+        DeleteConfirmationRequested = false;
+        await DeleteRequirement();
+    }
+
+    private async Task DeleteRequirement()
     {
         await requirementService.RemoveRequirementFromSubject(Requirement.SubjectId, Requirement.Id);
     }
@@ -96,6 +161,17 @@
 
     private async Task ToggleEditRequirement()
     {
+        if (!EditingRequirement)
+        {
+            OriginalReqMaxScore = ReqMaxScore;
+            OriginalReqScore = ReqScore;
+            OriginalReqPred = ReqPred;
+            OriginalReqName = ReqName;
+            OriginalType = Type;
+            EditingRequirement = true;
+            return;
+        }
+
         if (EditingRequirement)
         {
             Parser.TryParseFloat(ReqScore, "", out float newScore);
@@ -105,6 +181,16 @@
             await requirementService.AddScoreToRequirement(Requirement.Id, newScore, false);
             await requirementService.AddScoreToRequirement(Requirement.Id, newPred, true);
     }
-    EditingRequirement = !EditingRequirement;
+    EditingRequirement = false;
+}
+
+private void CancelEditRequirement()
+{
+    ReqMaxScore = OriginalReqMaxScore;
+    ReqScore = OriginalReqScore;
+    ReqPred = OriginalReqPred;
+    ReqName = OriginalReqName;
+    Type = OriginalType;
+    EditingRequirement = false;
 }
 }

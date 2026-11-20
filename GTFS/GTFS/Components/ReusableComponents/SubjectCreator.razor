@@ -1,8 +1,11 @@
-﻿<div class="subject-page__field-grid">
+﻿<div class="reusable-component">
+<div class="subject-page__field-grid">
     <div class="subject-page__field">
         <label for="new-subject-name">Subject name</label>
         <input id="new-subject-name" placeholder="e.g. Mathematics" @bind="subjectName" />
     </div>
+<p class="reusable-component__helper">Add the basic details for the subject. The code is optional.</p>
+</div>
     <div class="subject-page__field">
         <label for="new-subject-code">Subject code</label>
         <input id="new-subject-code" placeholder="Optional" @bind="subjectCode" />

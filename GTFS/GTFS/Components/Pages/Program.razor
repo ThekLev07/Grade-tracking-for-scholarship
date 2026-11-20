@@ -22,7 +22,7 @@
                     <h1 class="!text-4xl font-bold">@ProgramName</h1>
                 }
             </div>
-            <div class="flex justify-between gap-4 items-center">
+            <div class="subject-page__header-actions">
                 <button @onclick="ToggleEditProgram"
                         class="edit-button"
                         aria-label="@(EditingProgram ? "Save program name" : "Edit program name")">
@@ -46,13 +46,27 @@
                         </div>
                     }
                 </button>
-                <button @onclick="DeleteProgram" class="delete-button">
+                @if (EditingProgram)
+                {
+                    <button @onclick="CancelEditProgram" class="subject-page__secondary-button">Cancel</button>
+                }
+                <button @onclick="RequestProgramDelete" class="subject-page__danger-button">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
                         <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
                     </svg>
                 </button>
             </div>
         </div>
+        @if (ProgramDeleteConfirmationRequested)
+        {
+            <div class="subject-page__confirm" role="alert">
+                <span>Delete <strong>@ProgramData.Name</strong>? This cannot be undone.</span>
+                <div class="subject-page__toolbar-actions">
+                    <button @onclick="ConfirmProgramDelete" class="subject-page__danger-button">Delete program</button>
+                    <button @onclick="CancelDeleteConfirmation" class="subject-page__secondary-button">Keep program</button>
+                </div>
+            </div>
+        }
         @if (ProgramData.Semesters is null || ProgramData.Semesters.Count == 0)
         {
             <div>No semesters available for this program.</div>
@@ -87,13 +101,23 @@
                             Add Semester
                         </div>
                     </button>
-                    <button @onclick="DeleteSemester" class="delete-button">
+                    <button @onclick="RequestSemesterDelete" class="subject-page__danger-button">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
                             <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
                         </svg>
                     </button>
                 </div>
             </div>
+            @if (SemesterDeleteConfirmationRequested)
+            {
+                <div class="subject-page__confirm" role="alert">
+                    <span>Delete the selected semester and its contents?</span>
+                    <div class="subject-page__toolbar-actions">
+                        <button @onclick="ConfirmSemesterDelete" class="subject-page__danger-button">Delete semester</button>
+                        <button @onclick="CancelSemesterDelete" class="subject-page__secondary-button">Keep semester</button>
+                    </div>
+                </div>
+            }
 
             <div class="flex w-full flex-col gap-3">
                 <div class="flex w-full flex-col justify-between gap-3 lg:flex-row lg:items-center">
