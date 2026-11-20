@@ -23,10 +23,6 @@
         </button>
     </div>
 </div>
-@if (!string.IsNullOrWhiteSpace(createError))
-{
-    <p class="subject-page__error" role="alert">@createError</p>
-}
 
 
 
@@ -42,34 +38,29 @@
     private string subjectCreditCount = string.Empty;
     private string subjectName = string.Empty;
     private string subjectCode = string.Empty;
-    private string createError = string.Empty;
+    private List<string> createError = new();
     private bool isCreating = false;
 
     private async Task CreateSubject()
     {
         isCreating = true;
-        createError = string.Empty;
+        createError = new();
 
-        if (string.IsNullOrWhiteSpace(subjectName))
+        if (Parser.IsNullOrWhiteSpace(subjectName,"Subject name", out string error))
         {
-            createError = "Subject name is required.";
-            isCreating = false;
-            return;
+            createError.Add(error);
         }
-        // if (string.IsNullOrWhiteSpace(subjectCode))
-        // {
-        //     createError = "Requirement code is required.";
-        //     return;
-        // }
         int creditCount;
-        if (!int.TryParse(subjectCreditCount, out int parsedCreditCount))
+    if (!Parser.TryParseNatural(subjectCreditCount, "Credit count", out creditCount, out string creditError))
         {
-            createError = "Credits are required and must be a valid integer.";
-            isCreating = false;
-            return;
+        createError.Add(creditError);
         }
-        creditCount = parsedCreditCount;
+        if (createError.Count > 0)
+        {
+        isCreating = false;
+        return;
 
+        }
 
         await subjectService.CreateSubject(SemesterId, subjectName, creditCount);
         subjectCode = string.Empty;

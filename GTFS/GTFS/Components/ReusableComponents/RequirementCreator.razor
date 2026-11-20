@@ -33,10 +33,6 @@
         </button>
     </div>
 </div>
-@if (!string.IsNullOrWhiteSpace(createError))
-{
-    <p class="subject-page__error" role="alert">@createError</p>
-}
 
 
 
@@ -55,7 +51,7 @@
     private string requirementMaxScore = string.Empty;
     private string requirementScore = string.Empty;
 
-    private string createError = string.Empty;
+    private List<string> createError = new();
     private bool isCreating = false;
 
     private void CancelCreation()
@@ -64,42 +60,38 @@
         requirementName = string.Empty;
         requirementMaxScore = string.Empty;
         requirementScore = string.Empty;
-        createError = string.Empty;
+        createError = new();
     }
 
     private async Task CreateRequirement()
     {
         isCreating = true;
-        createError = string.Empty;
+        createError = new();
         if (
-            !TryParseEnum(requirementType, "Requirement type", out RequirementType type) ||
-            string.IsNullOrWhiteSpace(requirementName))
+            !Parser.TryParseEnum(requirementType, "Requirement type", out RequirementType type,out string enumError) |
+        Parser.IsNullOrWhiteSpace(requirementName, "Requirement name", out string nameError))
         {
-            if (string.IsNullOrWhiteSpace(requirementName))
-            {
-                createError = "Requirement name is required.";
-            }
-            isCreating = false;
-            return;
+            createError.Add(enumError);
+            createError.Add(nameError);
         }
 
         float maxScore = -1;
         float scoreValue = -1;
 
-        if (!string.IsNullOrWhiteSpace(requirementMaxScore) && !float.TryParse(requirementMaxScore, out maxScore))
+    if (Parser.IsNullOrWhiteSpace(requirementMaxScore, "Max score", out string maxScoreError) && !Parser.TryParseFloat(requirementMaxScore, "Max score", out maxScore, out maxScoreError))
         {
-            createError = "Maximum score is invalid.";
-            isCreating = false;
-            return;
+        createError.Add(maxScoreError);
         }
 
-        if (!string.IsNullOrWhiteSpace(requirementScore) && !float.TryParse(requirementScore, out scoreValue))
+        if (Parser.IsNullOrWhiteSpace(requirementScore, "Score", out string scoreError) && !Parser.TryParseFloat(requirementScore,"Score", out scoreValue, out scoreError))
         {
-            createError = "Score is invalid.";
-            isCreating = false;
+        createError.Add(scoreError);
+        }
+        if (createError.Count > 0)
+        {
+        isCreating = false;
             return;
         }
-
         await requirementService.CreateRequirement(SubjectId, type, requirementName, maxScore, scoreValue);
         requirementName = string.Empty;
         requirementMaxScore = string.Empty;
@@ -108,15 +100,4 @@
         await OnCancelClicked.InvokeAsync();
     }
 
-    private bool TryParseEnum<TEnum>(string value, string fieldName, out TEnum result)
-    where TEnum : struct, Enum
-    {
-        if (Enum.TryParse(value, true, out result))
-        {
-            return true;
-        }
-
-        createError = $"{fieldName} is invalid.";
-        return false;
-    }
 }

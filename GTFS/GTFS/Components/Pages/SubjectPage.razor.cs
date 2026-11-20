@@ -32,6 +32,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private string OriginalSubjectName { get; set; } = string.Empty;
         private string OriginalSubjectCredit { get; set; } = string.Empty;
         private List<string> OriginalGradeList { get; set; } = new();
+
+        List<string> Errors;
         protected override void OnInitialized()
         {
             Ads.PreloadInterstitial();
@@ -134,6 +136,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         //}
         private async Task ToggleEditSubject()
         {
+            Errors = new();
             if (!EditingSubject)
             {
                 OriginalSubjectName = SubjectName;
@@ -143,8 +146,10 @@ namespace Grade_tracking_for_scholarship.Components.Pages
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(SubjectName) || !int.TryParse(SubjectCredit, out int newCredit))
+            if (Parser.IsNullOrWhiteSpace(SubjectName,"Subject name", out string subjectNameError) | !Parser.TryParseNatural(SubjectCredit,"Credit number", out int newCredit, out string creditError))
             {
+                Errors.Add(subjectNameError);
+                Errors.Add(creditError);
                 return;
             }
 
