@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace Grade_tracking_for_scholarship.Components.Pages
 {
-    public partial class SubjectPage
+    public partial class SubjectPage : IDisposable
     {
         [Inject]
         private DataStorageService DataStorage { get; set; } = default!;
@@ -32,6 +32,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         protected override void OnInitialized()
         {
             Ads.PreloadInterstitial();
+            DataStorage.OnStateChanged += StateHasChanged;
         }
 
         protected override void OnParametersSet()
@@ -64,6 +65,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             SubjectCredit = CurrentSubject.Credit.ToString();
         }
 
+
+
         private void ReturnToProgram()
         {
             if (CurrentSemester is not null)
@@ -80,6 +83,14 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         {
             Parser.TryParseGuid(args.Value.ToString(),"",out Guid subjectId);
             NavigationManager.NavigateTo($"/subjectPage/{subjectId}");
+        }
+
+        private void ToggleCompletion(ChangeEventArgs args)
+        {
+            if (CurrentSubject is not null)
+            {
+                SubjectService.ToggleCompletion(CurrentSubject.Id);
+            }
         }
 
         private void AddStatisticGroup()
@@ -139,6 +150,11 @@ namespace Grade_tracking_for_scholarship.Components.Pages
                 await SubjectService.DeleteSubject(CurrentSubject.Id, CurrentSubject.SemesterId);
                 NavigationManager.NavigateTo("/");
             }
+        }
+
+        public void Dispose()
+        {
+            DataStorage.OnStateChanged -= StateHasChanged;
         }
     }
 }

@@ -95,7 +95,7 @@
             {
                 <div class="font-bold">@CurrentSubject.Name</div>
                 <div>Credits: @CurrentSubject.Credit</div>
-                <div>Completed: @(CurrentSubject.Completed ? "Yes" : "No")</div>
+                <div>Completed: <input type="checkbox" disabled="@EditingSubject" @onchange="ToggleCompletion" checked="@CurrentSubject.Completed"/></div>
                 @if (CurrentSubject.GradeTable != null && CurrentSubject.GradeTable?.ValueList.Count != 0)
                 {
                     int counter = 1;

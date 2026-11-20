@@ -179,7 +179,7 @@ namespace Grade_tracking_for_scholarship.Services
                 throw new Exception("Subject not found");
             }
             existingSubject.Completed = !existingSubject.Completed;
-            await existingSubject.Update<Subject>();
+            await supabaseClient.From<Subject>().Where(s => s.Id == subjectId).Update(existingSubject);
             dsService.UpdateSubjectInSemester(existingSubject.SemesterId, existingSubject);
             return await querryService.GetFullSubject(existingSubject.Id);
         }
