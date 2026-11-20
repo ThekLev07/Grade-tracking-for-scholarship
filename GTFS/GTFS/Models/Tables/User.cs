@@ -22,8 +22,28 @@ public class User : BaseModel
     public DateTime CreatedAt { get; set; }
 
     [Column("type")]
-    public UserType Type { get; set; } = UserType.NORMAL;
+    public string TypeDbString { get; set; } = UserType.NORMAL.ToString();
+    new public UserType GetType()
+    {
+        return TypeDbString switch
+        {
+            "NORMAL" => UserType.NORMAL,
+            "PREMIUM" => UserType.PREMIUM,
+            _ => UserType.NORMAL
+        };
+    }
+
+    public void SetType(UserType type)
+    {
+        TypeDbString = type switch
+        {
+            UserType.NORMAL => "NORMAL",
+            UserType.PREMIUM => "PREMIUM",
+            _ => "NORMAL"
+        };
+    }
 }
+
 
 
 [JsonConverter(typeof(StringEnumConverter))]

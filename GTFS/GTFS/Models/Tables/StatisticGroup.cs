@@ -29,7 +29,7 @@ public class StatisticGroup : BaseModel
     public List<RequirementStatisticGroup> ?RequirementLinks { get; set; }
 
 
-    public GroupType GetType()
+    new public GroupType GetType()
     {
         return TypeDbString switch
         {

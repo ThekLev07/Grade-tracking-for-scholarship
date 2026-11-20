@@ -1,7 +1,9 @@
 ﻿
-
+using DBUser = Grade_tracking_for_scholarship.Models.Tables.User;
 using Supabase.Gotrue;
+using Grade_tracking_for_scholarship.Models.Tables;
 namespace Grade_tracking_for_scholarship.Services;
+
 
 public class AuthService : IAuthService
 {
@@ -53,6 +55,21 @@ public class AuthService : IAuthService
         {
         }
         return null;
+    }
+
+    public async Task<bool> IsPremiumUser()
+    {
+        var user = supabaseClient.Auth.CurrentUser;
+        if (user is null)
+        {
+            return false;
+        }
+        DBUser? currentUser = await supabaseClient.From<DBUser>().Where(u => u.Id == Guid.Parse(user.Id!)).Single();
+        if (currentUser is null)
+        {
+            return false;
+        }
+        return currentUser.GetType() == UserType.PREMIUM;
     }
 
     public async Task LogoutAsync()
