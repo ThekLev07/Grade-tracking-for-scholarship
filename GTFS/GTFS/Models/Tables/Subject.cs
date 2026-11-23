@@ -34,13 +34,17 @@ public class Subject : BaseModel
 
     public float GetGrade(CalculationMetric metric)
     {
-        if (GradeTable == null || GradeTable.ValueList.Count == 0)
+        if (GradeTable == null || GradeTable.ValueList.Count == 0 )
         {
             return 0.0f;
         }
         float total;
         if (metric == CalculationMetric.ACTUAL)
         {
+            if((bool)(Requirements?.Any(r => r.Result == -1)))
+            {
+                return 0;
+            }
             total = Requirements?.Sum(r => r.Result) ?? 0.0f;
         }
         else if(metric == CalculationMetric.PREDICTED)
@@ -61,7 +65,7 @@ public class Subject : BaseModel
                 return i+1;
             }
         }
-        return GradeTable.ValueList.Count;
+        return GradeTable.ValueList.Count+1;
     }
 
 

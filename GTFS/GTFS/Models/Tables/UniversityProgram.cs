@@ -27,7 +27,7 @@ public class UniversityProgram : BaseModel
         {
             return 0.0f;
         }
-        float total = Semesters.Sum(s => s.GetGradedCredits(metric)/s.GetCreditCount(metric));
+        float total = Semesters.Where(s => s.GetCreditCount(metric) != 0 && s.GetGradedCredits(metric) != 0).Sum(s => s.GetGradedCredits(metric)/s.GetCreditCount(metric));
         return total;
     }
 

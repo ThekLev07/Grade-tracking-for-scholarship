@@ -28,6 +28,12 @@
                             Home
                         </div>
                     </NavLink>
+                    <NavLink class="!text-white font-bold" href="statisticsPage" Match="NavLinkMatch.All">
+                        <div class="flex justify-center items-center py-3 hover:bg-[#91b99a]">
+                            Statistics
+                        </div>
+                    </NavLink>
+
                     @for (int i = 0; i < DataStorageService.Programs.Count; i++)
                     {
                         var program = DataStorageService.Programs[i];

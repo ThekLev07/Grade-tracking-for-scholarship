@@ -1,0 +1,36 @@
+﻿@page "/statisticsPage"
+@inject Grade_tracking_for_scholarship.Models.Advertising.IAdService Ads
+
+@using Grade_tracking_for_scholarship.Components.ReusableComponents
+
+<h1>Statistics page</h1>
+<input type="range" min="0" max="2" step="1" @bind="SelectedCalculationMetric" class="three-way-slider" ValueChanged="OnSliderValueChanged" />
+
+<p>Selected: @SelectedCalculationMetric</p>
+<select id="program-select"
+        value="@SelectedProgram?.Id"
+        class="w-full"
+        @onchange="OnProgramChanged">
+    @foreach (var program in DataStorage.Programs)
+    {
+        <option value="@program.Id">@program.Name</option>
+    }
+</select>
+
+<h2>Program info:</h2>
+<p>Accumulated average:</p>@ProgramAccumulatedAverage
+<p>Credit index:</p>@ProgramCreditIndex
+
+<select id="semester-select"
+        value="@SelectedSemester?.Id"
+        class="w-full"
+        @onchange="OnSemesterChanged">
+    @foreach (var semester in SelectedProgram.Semesters.OrderByDescending(s => s.Number).Reverse())
+    {
+        <option value="@semester.Id">@semester.Number - Credits: @semester.Subjects?.Select(s => s.Credit).Sum()</option>
+    }
+</select>
+<h2>Subject info:</h2>
+<p>Average:</p>@SemesterAverage
+<p>Weighted average:</p>@SemesterWeightedAverage
+<p>Credit index:</p>@SemesterCreditIndex

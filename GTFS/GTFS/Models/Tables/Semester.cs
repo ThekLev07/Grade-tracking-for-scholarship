@@ -32,7 +32,7 @@ public class Semester : BaseModel
         {
             return 0.0f;
         }
-        float totalCredits = Subjects.Where(s => s.GetGrade(metric) != 0).Sum(s => s.Credit * s.GetGrade(metric));
+        float totalCredits = Subjects.Where(s => (int)s.GetGrade(metric) != 0).Sum(s => s.Credit * s.GetGrade(metric));
         return totalCredits;
     }
 
@@ -42,7 +42,7 @@ public class Semester : BaseModel
         {
             return 0.0f;
         }
-        float totalCredits = Subjects.Where(s => s.GetGrade(metric) != 0).Sum(s => s.Credit);
+        float totalCredits = Subjects.Where(s => (int)s.GetGrade(metric) != 0).Sum(s => s.Credit);
         return totalCredits;
     }
 
@@ -53,7 +53,9 @@ public class Semester : BaseModel
             return 0.0f;
         }
         float total = Subjects.Sum(s => s.GetGrade(metric));
-        return total / Subjects.Count;
+        int finishedSubjects = Subjects.Count(s => (int)s.GetGrade(metric) > 0);
+        if (finishedSubjects == 0) return 0;
+        return total / finishedSubjects;
     }
 
     public float GetWeightedAverage(CalculationMetric metric)
