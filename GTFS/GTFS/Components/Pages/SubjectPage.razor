@@ -98,7 +98,7 @@
                 </div>
                 @if (CurrentSubject.GradeTable != null && CurrentSubject.GradeTable?.ValueList.Count != 0)
                 {
-                    int counter = 1;
+                    int counter = 2;
                     @foreach (float grade in CurrentSubject.GradeTable!.ValueList.Order())
                     {
                         int c = counter;

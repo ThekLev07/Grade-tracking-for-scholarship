@@ -45,6 +45,15 @@ public class Semester : BaseModel
         float totalCredits = Subjects.Where(s => (int)s.GetGrade(metric) != 0).Sum(s => s.Credit);
         return totalCredits;
     }
+    public float GetCompletedCreditCount(CalculationMetric metric)
+    {
+        if (Subjects == null || Subjects.Count == 0)
+        {
+            return 0.0f;
+        }
+        float totalCredits = Subjects.Where(s => (int)s.GetGrade(metric) != 0).Sum(s => s.Credit);
+        return totalCredits;
+    }
 
     public float GetAverage(CalculationMetric metric)
     {

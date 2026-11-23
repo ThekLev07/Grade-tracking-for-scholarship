@@ -27,7 +27,8 @@ public class UniversityProgram : BaseModel
         {
             return 0.0f;
         }
-        float total = Semesters.Where(s => s.GetCreditCount(metric) != 0 && s.GetGradedCredits(metric) != 0).Sum(s => s.GetGradedCredits(metric)/s.GetCreditCount(metric));
+        IEnumerable<Semester> semesters = Semesters.Where(s => s.GetCreditCount(metric) != 0 && s.GetGradedCredits(metric) != 0);
+        float total = semesters.Sum(s => s.GetGradedCredits(metric))/semesters.Sum(s => s.GetCreditCount(metric));
         return total;
     }
 
@@ -37,7 +38,9 @@ public class UniversityProgram : BaseModel
         {
             return 0.0f;
         }
-        float totalCredits = Semesters.Sum(s => s.GetGradedCredits(metric) / (30 * Semesters.Where(sem => sem.Subjects != null && sem.Subjects.Count > 0).Count()));
+        IEnumerable<Semester> semesters = Semesters.Where(s => s.GetCreditCount(metric) != 0 && s.GetGradedCredits(metric) != 0);
+
+        float totalCredits = Semesters.Sum(s => s.GetGradedCredits(metric)) / 30;
         return totalCredits;
     }
     public bool HasAnySemester()
