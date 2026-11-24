@@ -12,18 +12,15 @@ namespace Grade_tracking_for_scholarship.Services
         Task<bool> IsPremiumUser();
     }
 
-    //public interface ITemplateService
-    //{
-    //    public IReadOnlyList<ProgramTemplate> GetPrograms();
-    //    public IReadOnlyList<SemesterTemplate> GetSemesters(Guid programId);
-    //    public IReadOnlyList<SubjectTemplate> GetSubjects(Guid semesterId);
-    //    public IReadOnlyList<RequirementTemplate> GetRequirements(Guid subjectId);
-    //    public IReadOnlyList<RequirementGroup> GetRequirementGroups(Guid subjectId);  
-    //    public GradeTable GetGradeTable(Guid subjectId);
-    //    public Guid UseProgramTemplate(Guid programId, params Guid[] semesterIds);
-    //    public Guid UseSubjectTemplate(Guid semesterId, Guid subjectId);
-    //    public Guid UseRequirementGroupTemplate(Guid subjectId, Guid requirementGroupId);
-    //}
+    public interface ITemplateService
+    {
+        //public IReadOnlyList<ProgramTemplate> GetPrograms();
+        //public IReadOnlyList<SemesterTemplate> GetSemesters(Guid programId);
+        public IReadOnlyList<SubjectTemplate> GetSubjects(Guid semesterId);
+        public IReadOnlyList<RequirementTemplate> GetRequirements(Guid subjectId);
+        public Guid UseSubjectTemplate(Guid semesterId, Guid subjectId);
+        public Guid UseSemesterTemplate(Guid programId, Guid semesterId);
+    }
 
     public interface IProgramService
     {

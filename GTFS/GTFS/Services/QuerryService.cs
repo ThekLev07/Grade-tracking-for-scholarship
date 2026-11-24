@@ -14,22 +14,18 @@ namespace Grade_tracking_for_scholarship.Services
             this.supabaseClient = supabaseClient;
             this.dsService = dsService;
         }
+
         public async Task<List<UniversityProgram>> GetFullProgramsForUser(Guid userId)
         {
             string currentUserId = supabaseClient.Auth.CurrentUser?.Id;
             var res = await supabaseClient
                 .From<UniversityProgram>()
                 .SelectDeep()
-                //.Where(p => p.UserId == userId)
                 .Get();
 
-            //System.Diagnostics.Debug.WriteLine($"NYERS JSON VÁLASZ: {res.Content}");
-
-            //System.Diagnostics.Debug.WriteLine($"FELDOLGOZOTT MODELLEK SZÁMA: {res.Models.Count}");
             foreach (var p in res.Models) p.Semesters ??= new List<Semester>();
             List<UniversityProgram> programs = res.Models.Where(p => p.UserId == userId).ToList();
             return programs;
-            //return res.Models;
         }
 
         public async Task<UniversityProgram> GetFullProgram(Guid programId)

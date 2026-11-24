@@ -66,8 +66,6 @@ public class Requirement : BaseModel
             };
     }
 
-    //[JsonProperty("requirement_statistic_group")]
-    //[Reference(typeof(RequirementStatisticGroup))]
     [Column("requirement_statistic_group", ignoreOnInsert: true, ignoreOnUpdate: true)]
     public List<RequirementStatisticGroup> ?StatisticGroupLinks { get; set; }
 }

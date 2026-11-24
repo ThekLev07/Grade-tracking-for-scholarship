@@ -11,6 +11,8 @@ namespace Grade_tracking_for_scholarship.Services
         private /*readonly*/ Supabase.Client supabaseClient;
         public event Action? OnStateChanged;
         public List<UniversityProgram> Programs { get; private set; } = new();
+        private List<UniversityProgram> TemplatePrograms { get;  set; } = new();
+        public DateTime TemlateUpdateTime { get; private set; } = DateTime.MinValue;
         //[Inject]
         //private DataStorageService DataStorage { get; set; } = default!;
 
@@ -33,7 +35,8 @@ namespace Grade_tracking_for_scholarship.Services
                 await supabase.InitializeAsync();
             }
             supabaseClient = supabase;
-            LoadProgramsAsync(Guid.Parse(supabaseClient.Auth.CurrentUser?.Id));
+            await LoadProgramsAsync(Guid.Parse(supabaseClient.Auth.CurrentUser!.Id!));
+            await LoadTemplateProgramsAsync(Guid.Parse(supabaseClient.Auth.CurrentUser!.Id!));
         }
         public async Task LoadProgramsAsync(Guid userId)
         {
@@ -43,13 +46,37 @@ namespace Grade_tracking_for_scholarship.Services
                 .SelectDeep()
                 .Get();
             Programs = res.Models.ToList();
-            CleanData();
+            CleanData(Programs);
             NotifyStateChanged();
         }
 
-        private void CleanData()
+        public async Task LoadTemplateProgramsAsync(Guid userId)
         {
-            foreach (UniversityProgram p in Programs)
+            string currentUserId = supabaseClient.Auth.CurrentUser!.Id!;
+            var res = await supabaseClient
+                .From<UniversityProgram>()
+                .Select("*,semester(*,subject:subject_templates(*,requirement:requirement_templates(*),statistic_group(*,requirement_statistic_group(*))))")
+                .Where(p => p.Id != userId)
+                .Get();
+
+            TemplatePrograms = res.Models.ToList();
+            CleanData(TemplatePrograms);
+            TemlateUpdateTime = DateTime.Now;
+            NotifyStateChanged();
+        }
+
+        public async Task<List<UniversityProgram>> GetTemplatePrograms()
+        {
+            if (TemplatePrograms == null || (DateTime.Now - TemlateUpdateTime).TotalMinutes > 5)
+            {
+                await LoadTemplateProgramsAsync(Guid.Parse(supabaseClient.Auth.CurrentUser!.Id!));
+            }
+            return TemplatePrograms ?? new List<UniversityProgram>();
+        }
+
+        private void CleanData(List<UniversityProgram> programs)
+        {
+            foreach (UniversityProgram p in programs)
             {
                 p.Semesters ??= new List<Semester>();
                 foreach (Semester s in p.Semesters)

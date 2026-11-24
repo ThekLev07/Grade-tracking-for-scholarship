@@ -16,6 +16,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         [Inject]
         private IProgramService ProgramService { get; set; } = default!;
         [Inject]
+        private DataStorageService dsService { get; set; } = default!;
+        [Inject]
         private ISemesterService SemesterService { get; set; } = default!;
         [Inject]
         private ISubjectService SubjectService { get; set; } = default!;
@@ -236,7 +238,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
             isLoadingPrograms = true;
 
-                programs = await ProgramService.GetProgramsForUser(userId);
+                //await dsService.LoadTemplateProgramsAsync(userId);
+                programs = await dsService.GetTemplatePrograms();
             try
             {
                 Console.WriteLine(userId);
