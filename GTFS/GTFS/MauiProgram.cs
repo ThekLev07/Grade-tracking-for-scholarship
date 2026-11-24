@@ -4,7 +4,9 @@ using Grade_tracking_for_scholarship.Models;
 using MyMauiApp;
 using Supabase;
 using Microsoft.AspNetCore.Components.Authorization;
-#if ANDROID||IOS
+using Grade_tracking_for_scholarship.Models.Payment;
+
+#if ANDROID || IOS
 using Plugin.AdMob;
 using Plugin.AdMob.Configuration;
 //using Plugin.AdMob.Services;
@@ -93,12 +95,12 @@ namespace Grade_tracking_for_scholarship
     builder.UseAdMob();
 
 #else
-
             builder.Services.AddSingleton<
                 IAdService,
                 DesktopAdService>();
 
 #endif
+            builder.Services.AddSingleton<PurchaseService>();
             return builder.Build();
 //#if WINDOWS
 //            var mauiWindow = Application.Current!.Windows[0];

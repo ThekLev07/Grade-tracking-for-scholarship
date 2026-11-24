@@ -83,6 +83,7 @@
         <PackageReference Include="Microsoft.UI.Xaml" Version="2.8.7" />
         <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
         <PackageReference Include="Supabase" Version="8.6.0" />
+        <PackageReference Include="Plugin.InAppBilling" Version="11.0.1" />
     </ItemGroup>
   <ItemGroup Condition="&#xD;&#xA;    '$(TargetFramework)' == 'net10.0-android'&#xD;&#xA;    Or '$(TargetFramework)' == 'net10.0-ios'">
 

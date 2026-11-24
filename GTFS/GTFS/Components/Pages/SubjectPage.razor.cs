@@ -1,3 +1,4 @@
+using Grade_tracking_for_scholarship.Models.Payment;
 using Grade_tracking_for_scholarship.Models.Tables;
 using Grade_tracking_for_scholarship.Services;
 using Microsoft.AspNetCore.Components;
@@ -14,6 +15,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private IRequirementService RequirementService { get; set; } = default!;
         [Inject]
         private ISubjectService SubjectService { get; set; } = default!;
+        [Inject]
+        private PurchaseService _purchaseService { get; set; } = default!;
 
         [Parameter]
         public Guid? SubjectId { get; set; }
@@ -33,7 +36,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private string OriginalSubjectCredit { get; set; } = string.Empty;
         private List<string> OriginalGradeList { get; set; } = new();
 
-        List<string> Errors;
+        List<string> Errors = new();
+
         protected override void OnInitialized()
         {
             Ads.PreloadInterstitial();
@@ -204,6 +208,20 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
             // Show an ad if one is ready and cooldown has passed.
             Ads.TryShowInterstitial();
+        }
+        private async void RemoveAds_Clicked()
+        {
+            bool success = await _purchaseService.PurchaseRemoveAdsAsync();
+
+            if (success)
+            {
+                System.Diagnostics.Debug.WriteLine("Purchase was completed");
+            }
+            else
+            {
+                Errors.Add("Purchase was not completed");
+                System.Diagnostics.Debug.WriteLine("Purchase was not completed");
+            }
         }
     }
 }
