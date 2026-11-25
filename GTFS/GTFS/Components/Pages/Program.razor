@@ -49,7 +49,7 @@
                 </button>
                 @if (EditingProgram)
                 {
-                    <button @onclick="CancelEditProgram" class="subject-page__secondary-button">Cancel</button>
+                    <button @onclick="CancelEditProgram">Cancel</button>
                 }
                 <button @onclick="RequestProgramDelete" class="subject-page__danger-button">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
@@ -64,7 +64,7 @@
                 <span>Delete <strong>@ProgramData.Name</strong>? This cannot be undone.</span>
                 <div class="subject-page__toolbar-actions">
                     <button @onclick="ConfirmProgramDelete" class="subject-page__danger-button">Delete program</button>
-                    <button @onclick="CancelDeleteConfirmation" class="subject-page__secondary-button">Keep program</button>
+                    <button @onclick="CancelDeleteConfirmation">Keep program</button>
                 </div>
             </div>
         }
@@ -78,7 +78,7 @@
                         Add Semester
                     </div>
                 </button>
-                <button @onclick="ToggleSemesterTemplateSelector" class="subject-page__secondary-button w-full shrink-0 lg:w-auto">
+                <button @onclick="ToggleSemesterTemplateSelector" class=" w-full shrink-0 lg:w-auto">
                     Apply semester template
                 </button>
             </div>
@@ -109,7 +109,7 @@
                             Add Semester
                         </div>
                     </button>
-                    <button @onclick="ToggleSemesterTemplateSelector" class="subject-page__secondary-button">
+                    <button @onclick="ToggleSemesterTemplateSelector" class="">
                         Apply semester template
                     </button>
                     <button @onclick="RequestSemesterDelete" class="subject-page__danger-button">
@@ -129,7 +129,7 @@
                     <span>Delete the selected semester and its contents?</span>
                     <div class="subject-page__toolbar-actions">
                         <button @onclick="ConfirmSemesterDelete" class="subject-page__danger-button">Delete semester</button>
-                        <button @onclick="CancelSemesterDelete" class="subject-page__secondary-button">Keep semester</button>
+                        <button @onclick="CancelSemesterDelete" class="">Keep semester</button>
                     </div>
                 </div>
             }
@@ -149,7 +149,7 @@
                     </button>
                     <button @onclick="ToggleSubjectTemplateSelector"
                             disabled="@CreatingSubject"
-                            class="subject-page__secondary-button w-full shrink-0 lg:w-auto">
+                            class=" w-full shrink-0 lg:w-auto">
                         Apply subject template
                     </button>
                 </div>
