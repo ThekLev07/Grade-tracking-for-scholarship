@@ -156,13 +156,13 @@
                                                     </li>
                                                     <li>
                                                         Grade table
-                                                        @if (subject.StatisticGroups is null || subject.StatisticGroups.Find(s =>s.GetType() == Models.Tables.GroupType.GRADETABLE) is null)
+                                                        @if (subject.GradeTable is null)
                                                         {
                                                             <div>(null)</div>
                                                         }
                                                         else
                                                         {
-                                                            <div class="pl-10">Grade table: @subject.StatisticGroups.Find(s => s.GetType() == Models.Tables.GroupType.GRADETABLE).Id - Type: GRADETABLE - Threshold: @subject.StatisticGroups.Find(s => s.GetType() == Models.Tables.GroupType.GRADETABLE).ValueList.Count()</div>
+                                                            <div class="pl-10">Grade table: @subject.GradeTable.Id - Type: GRADETABLE - Threshold: @subject.GradeTable.ValueList.Count()</div>
                                                         }
                                                     </li>
                                                 </ul>

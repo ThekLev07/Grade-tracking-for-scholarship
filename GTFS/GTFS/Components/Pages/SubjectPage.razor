@@ -3,6 +3,7 @@
 @inject Grade_tracking_for_scholarship.Models.Advertising.IAdService Ads
 
 @using Grade_tracking_for_scholarship.Components.ReusableComponents
+@using Grade_tracking_for_scholarship.Services
 
 <div class="subject-page flex min-w-0 flex-col gap-5">
     @if (CurrentSubject is null)
@@ -32,7 +33,13 @@
                 </div>
                 <button @onclick="CompleteAction" class="subject-page__secondary-button">Show ad</button>
                 <button @onclick="RemoveAds_Clicked" class="subject-page__secondary-button">Get premium</button>
+                <button @onclick="ToggleSubjectTemplateSelector" class="subject-page__secondary-button">Apply subject template</button>
             </div>
+        }
+
+        @if (SelectingSubjectTemplate && CurrentSemester is not null)
+        {
+            <TemplateSelectorCard Type="TemplateType.SUBJECT" ParentId="@CurrentSemester.Id" />
         }
 
         <div class="flex w-full flex-col gap-3 rounded-lg border p-4">

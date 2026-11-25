@@ -8,13 +8,11 @@ namespace Grade_tracking_for_scholarship.Services
 {
     public class DataStorageService
     {
-        private /*readonly*/ Supabase.Client supabaseClient;
+        private Supabase.Client supabaseClient;
         public event Action? OnStateChanged;
         public List<UniversityProgram> Programs { get; private set; } = new();
-        private List<UniversityProgram> TemplatePrograms { get;  set; } = new();
+        private List<UniversityProgram> TemplatePrograms { get; set; } = new();
         public DateTime TemlateUpdateTime { get; private set; } = DateTime.MinValue;
-        //[Inject]
-        //private DataStorageService DataStorage { get; set; } = default!;
 
         public DataStorageService(Supabase.Client supabase)
         {
@@ -35,8 +33,14 @@ namespace Grade_tracking_for_scholarship.Services
                 await supabase.InitializeAsync();
             }
             supabaseClient = supabase;
-            await LoadProgramsAsync(Guid.Parse(supabaseClient.Auth.CurrentUser!.Id!));
-            await LoadTemplateProgramsAsync(Guid.Parse(supabaseClient.Auth.CurrentUser!.Id!));
+            if (supabaseClient.Auth.CurrentUser?.Id != null)
+            {
+                Guid userId;
+                Parser.TryParseGuid(supabaseClient.Auth.CurrentUser?.Id!, "", out userId);
+                System.Diagnostics.Debug.WriteLine(userId);
+                await LoadProgramsAsync(userId);
+                await LoadTemplateProgramsAsync(userId);
+            }
         }
         public async Task LoadProgramsAsync(Guid userId)
         {
@@ -44,6 +48,7 @@ namespace Grade_tracking_for_scholarship.Services
             var res = await supabaseClient
                 .From<UniversityProgram>()
                 .SelectDeep()
+                .Where(p => p.UserId == userId)
                 .Get();
             Programs = res.Models.ToList();
             CleanData(Programs);
@@ -56,7 +61,7 @@ namespace Grade_tracking_for_scholarship.Services
             var res = await supabaseClient
                 .From<UniversityProgram>()
                 .Select("*,semester(*,subject:subject_templates(*,requirement:requirement_templates(*),statistic_group(*,requirement_statistic_group(*))))")
-                .Where(p => p.Id != userId)
+                .Where(p => p.UserId != userId)
                 .Get();
 
             TemplatePrograms = res.Models.ToList();
@@ -72,6 +77,44 @@ namespace Grade_tracking_for_scholarship.Services
                 await LoadTemplateProgramsAsync(Guid.Parse(supabaseClient.Auth.CurrentUser!.Id!));
             }
             return TemplatePrograms ?? new List<UniversityProgram>();
+        }
+
+        public async Task<List<Semester>> GetTemplateSemesters()
+        {
+            await GetTemplatePrograms();
+            List<Semester> res = new();
+            foreach (UniversityProgram p in TemplatePrograms)
+            {
+                if (p.Semesters != null && p.Semesters.Count() > 0)
+                {
+                    foreach (Semester s in p.Semesters)
+                    {
+                        s.ProgramName = p.Name;
+                    }
+                    res.AddRange(p.Semesters);
+                }
+            }
+            return res;
+        }
+
+        public async Task<List<Subject>> GetTemplateSubjects()
+        {
+            await GetTemplatePrograms();
+            List<Subject> res = new();
+            foreach (UniversityProgram p in TemplatePrograms)
+            {
+                if (p.Semesters != null && p.Semesters.Count() > 0)
+                {
+                    foreach(Semester s in p.Semesters)
+                    {
+                        if (s.Subjects != null && s.Subjects.Count() > 0)
+                        {
+                            res.AddRange(s.Subjects);
+                        }
+                    }
+                }
+            }
+            return res;
         }
 
         private void CleanData(List<UniversityProgram> programs)
@@ -105,7 +148,8 @@ namespace Grade_tracking_for_scholarship.Services
                 program.Semesters ??= new List<Semester>();
 
                 allSemesters.AddRange(program.Semesters);
-            }            NotifyStateChanged();
+            }
+            NotifyStateChanged();
 
             return allSemesters;
         }
@@ -432,7 +476,7 @@ namespace Grade_tracking_for_scholarship.Services
             {
                 if (group.GetType() == GroupType.GRADETABLE)
                 {
-                    if(subject.GradeTable != null && subject.GradeTable.ValueList.Count > 0)
+                    if (subject.GradeTable != null && subject.GradeTable.ValueList.Count > 0)
                     {
                         throw new Exception("Local Storage Error: Subject already has Grade Table");
                     }
@@ -478,7 +522,7 @@ namespace Grade_tracking_for_scholarship.Services
                     subject.GradeTable = null;
                     NotifyStateChanged();
                 }
-                if (subject.GradeTable == null || subject.GradeTable.Id != groupToRemove.Id) 
+                if (subject.GradeTable == null || subject.GradeTable.Id != groupToRemove.Id)
                 {
                     throw new Exception("Local Storage Error: Grade Table not found in the subject");
                 }
@@ -607,5 +651,11 @@ namespace Grade_tracking_for_scholarship.Services
 
         #endregion
 
+    }
+
+    public enum TemplateType
+    {
+        SEMESTER,
+        SUBJECT
     }
 }

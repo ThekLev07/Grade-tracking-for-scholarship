@@ -32,6 +32,7 @@ namespace Grade_tracking_for_scholarship.Services
 
     public interface ISemesterService
     {
+        Task<Semester?> CloneSemesterTemplateAsync(Guid templateSemesterId, Guid targetProgramId, int? year = null, bool? fall = null);
         public Task<Semester> CreateSemester(Guid programId, int number = -1);
         public Task<Semester> ModifySemester(Guid programId, Guid semesterId, int newNumber);
         public Task<UniversityProgram> AddSemesterToProgram(Guid programId, Guid semesterId);
@@ -41,6 +42,7 @@ namespace Grade_tracking_for_scholarship.Services
     }
     public interface ISubjectService
     {
+        public Task<Subject?> CloneSubjectTemplateAsync(Guid templateSubjectId, Guid targetSemesterId);
         public Task<Subject> CreateSubject(Guid semesterId, string name, int creditCount);
         public Task<Subject> ModifySubject(Guid subjectId, string newName = "", int newCreditCount = -1);
         public Task<Semester> AddSubjectToSemester(Guid semesterId, Guid subjectId);

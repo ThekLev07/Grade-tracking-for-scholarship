@@ -22,6 +22,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         public UniversityProgram? ProgramData { get; private set; }
         public Semester? SelectedSemester { get; private set; }
         private bool CreatingSubject { get; set; } = false;
+        private bool SelectingSemesterTemplate { get; set; } = false;
+        private bool SelectingSubjectTemplate { get; set; } = false;
         private bool EditingProgram { get; set; } = false;
         private string ProgramName { get; set; } = string.Empty;
         private string OriginalProgramName { get; set; } = string.Empty;
@@ -47,6 +49,16 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private async void AddSubject()
         {
             CreatingSubject = true;
+        }
+
+        private void ToggleSemesterTemplateSelector()
+        {
+            SelectingSemesterTemplate = !SelectingSemesterTemplate;
+        }
+
+        private void ToggleSubjectTemplateSelector()
+        {
+            SelectingSubjectTemplate = !SelectingSubjectTemplate;
         }
 
         private void RequestProgramDelete()
@@ -139,6 +151,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             EditingProgram = false;
             ProgramDeleteConfirmationRequested = false;
             SemesterDeleteConfirmationRequested = false;
+            SelectingSemesterTemplate = false;
+            SelectingSubjectTemplate = false;
         }
 
         private void HandleStateChanged()

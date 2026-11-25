@@ -29,6 +29,7 @@ public class User : BaseModel
         {
             "NORMAL" => UserType.NORMAL,
             "PREMIUM" => UserType.PREMIUM,
+            "TEMPLATE" => UserType.TEMPLATE,
             _ => UserType.NORMAL
         };
     }
@@ -39,6 +40,7 @@ public class User : BaseModel
         {
             UserType.NORMAL => "NORMAL",
             UserType.PREMIUM => "PREMIUM",
+            UserType.TEMPLATE => "TEMPLATE",
             _ => "NORMAL"
         };
     }
@@ -53,5 +55,8 @@ public enum UserType
     NORMAL,
 
     [EnumMember(Value = "PREMIUM")]
-    PREMIUM
+    PREMIUM,
+
+    [EnumMember(Value = "TEMPLATE")]
+    TEMPLATE
 }

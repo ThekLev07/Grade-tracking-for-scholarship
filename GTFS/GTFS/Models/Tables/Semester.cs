@@ -26,6 +26,8 @@ public class Semester : BaseModel
     [Column("subject", ignoreOnInsert: true, ignoreOnUpdate: true)]
     public List<Subject> ?Subjects { get; set; }
 
+    public string ProgramName = string.Empty;
+
     public float GetGradedCredits(CalculationMetric metric)
     {
         if (Subjects == null || Subjects.Count == 0)

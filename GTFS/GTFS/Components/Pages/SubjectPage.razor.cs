@@ -27,6 +27,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private bool CreatingRequirement { get; set; } = false;
         private bool CreatingStatisticGroup { get; set; } = false;
         private bool CreatingGradeTable { get; set; } = false;
+        private bool SelectingSubjectTemplate { get; set; } = false;
         private bool EditingSubject { get; set; } = false;
         private string SubjectName { get; set; } = string.Empty;
         private string SubjectCode { get; set; } = string.Empty;
@@ -53,6 +54,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             CreatingRequirement = false;
             CreatingStatisticGroup = false;
             CreatingGradeTable = false;
+            SelectingSubjectTemplate = false;
             List<Subject> allSub = DataStorage.GetAllSubjects();
             if (SubjectId is null)
             {
@@ -122,6 +124,11 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private void ToggleGradeTableCreation()
         {
             CreatingGradeTable = !CreatingGradeTable;
+        }
+
+        private void ToggleSubjectTemplateSelector()
+        {
+            SelectingSubjectTemplate = !SelectingSubjectTemplate;
         }
 
         private async Task ToggleEditSubject()

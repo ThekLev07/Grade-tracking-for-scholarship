@@ -1,0 +1,208 @@
+﻿@using Grade_tracking_for_scholarship.Models.Tables
+@using Grade_tracking_for_scholarship.Services
+
+<section class="reusable-component__card template-selector" aria-labelledby="template-selector-title">
+    <div class="template-selector__header">
+        <div>
+            <p class="subject-page__eyebrow">Templates</p>
+            <h2 id="template-selector-title" class="subject-page__section-title">
+                Select a @Type.ToString().ToLowerInvariant() template
+            </h2>
+        </div>
+        <span class="template-selector__count">@FilteredTemplateCount available</span>
+    </div>
+
+    <div class="subject-page__field-grid template-selector__filters">
+        <div class="subject-page__field">
+            <label for="template-name-filter">@(Type == TemplateType.SEMESTER ? "Program name" : "Subject name")</label>
+            <input id="template-name-filter"
+                   type="search"
+                   placeholder="Filter by name"
+                   @bind="NameFilter"
+                   @bind:event="oninput" />
+        </div>
+        @if (Type == TemplateType.SEMESTER)
+        {
+            <div class="subject-page__field">
+                <label for="template-number-filter">Semester number</label>
+                <input id="template-number-filter" type="number" min="1" placeholder="Any number" @bind="NumberFilter" />
+            </div>
+        }
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="template-selector__error" role="alert">@ErrorMessage</div>
+    }
+    else if (IsLoading)
+    {
+        <div class="subject-page__empty-state">Loading templates...</div>
+    }
+    else if (FilteredTemplateCount == 0)
+    {
+        <div class="subject-page__empty-state">No matching templates found.</div>
+    }
+    else if (Type == TemplateType.SEMESTER)
+    {
+        <div class="template-selector__results">
+            @foreach (var semester in GetFilteredSemesters())
+            {
+                <article class="template-selector__template-card">
+                    <div class="reusable-component__card-content">
+                        <h3>@semester.ProgramName</h3>
+                        <div class="reusable-component__metadata">
+                            <div class="reusable-component__metadata-item">
+                                <span class="reusable-component__metadata-label">Semester</span>
+                                <span class="reusable-component__metadata-value">@semester.Number</span>
+                            </div>
+                            <div class="reusable-component__metadata-item">
+                                <span class="reusable-component__metadata-label">Term</span>
+                                <span class="reusable-component__metadata-value">@semester.Year - @(semester.Fall ? "Fall" : "Spring")</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="reusable-component__card-actions">
+                        <button @onclick="() => CloneSemesterTemplate(semester.Id)" disabled="@IsCloning">
+                            @(IsCloning ? "Cloning..." : "Use template")
+                        </button>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="template-selector__results">
+            @foreach (var subject in GetFilteredSubjects())
+            {
+                <article class="template-selector__template-card">
+                    <div class="reusable-component__card-content">
+                        <h3>@subject.Name</h3>
+                        <div class="reusable-component__metadata">
+                            <div class="reusable-component__metadata-item">
+                                <span class="reusable-component__metadata-label">Credits</span>
+                                <span class="reusable-component__metadata-value">@subject.Credit</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="reusable-component__card-actions">
+                        <button @onclick="() => CloneSubjectTemplate(subject.Id)" disabled="@IsCloning">
+                            @(IsCloning ? "Cloning..." : "Use template")
+                        </button>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    [Inject]
+    private DataStorageService dsService { get; set; } = default!;
+    [Inject]
+    private ISemesterService semesterService { get; set; } = default!;
+    [Inject]
+    private ISubjectService subjectService { get; set; } = default!;
+
+    [Parameter]
+    public TemplateType Type { get; set; }
+    [Parameter]
+    public Guid ParentId { get; set; }
+
+    private string NameFilter = string.Empty;
+    private int NumberFilter;
+    private List<Semester> Semesters = new();
+    private List<Subject> Subjects = new();
+    private bool IsLoading;
+    private bool IsCloning;
+    private string ErrorMessage = string.Empty;
+
+    private int FilteredTemplateCount => Type == TemplateType.SEMESTER
+        ? GetFilteredSemesters().Count()
+        : GetFilteredSubjects().Count();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await GetTemplates();
+    }
+
+    private async Task GetTemplates()
+    {
+        IsLoading = true;
+        ErrorMessage = string.Empty;
+        try
+        {
+            if (Type == TemplateType.SEMESTER)
+            {
+                Semesters = await dsService.GetTemplateSemesters();
+                Subjects.Clear();
+            }
+            else
+            {
+                Subjects = await dsService.GetTemplateSubjects();
+                Semesters.Clear();
+            }
+        }
+        catch (Exception exception)
+        {
+            ErrorMessage = exception.Message;
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private async Task CloneSemesterTemplate(Guid templateSemesterId)
+    {
+        await CloneTemplate(() => semesterService.CloneSemesterTemplateAsync(templateSemesterId, ParentId, null, null));
+    }
+
+    private async Task CloneSubjectTemplate(Guid templateSubjectId)
+    {
+        await CloneTemplate(() => subjectService.CloneSubjectTemplateAsync(templateSubjectId, ParentId));
+    }
+
+    private async Task CloneTemplate(Func<Task> cloneAction)
+    {
+        IsCloning = true;
+        ErrorMessage = string.Empty;
+        try
+        {
+            await cloneAction();
+            await GetTemplates();
+        }
+        catch (Exception exception)
+        {
+            ErrorMessage = exception.Message;
+        }
+        finally
+        {
+            IsCloning = false;
+        }
+    }
+
+    private IEnumerable<Semester> GetFilteredSemesters()
+    {
+        IEnumerable<Semester> sem = Semesters;
+        if (NameFilter.Trim() != "")
+        {
+            sem = sem.Where(s => s.ProgramName.ToLower().StartsWith(NameFilter.Trim().ToLower()));
+        }
+        if (NumberFilter > 0)
+        {
+            sem = sem.Where(s => s.Number == NumberFilter);
+        }
+        return sem;
+    }
+
+    private IEnumerable<Subject> GetFilteredSubjects()
+    {
+        IEnumerable<Subject> sub = Subjects;
+        if (NameFilter.Trim() != "")
+        {
+            sub = sub.Where(s => s.Name.ToLower().StartsWith(NameFilter.Trim().ToLower()));
+        }
+        return sub;
+    }
+}

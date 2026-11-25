@@ -16,7 +16,8 @@ namespace Grade_tracking_for_scholarship.Services
             this.dsService = dsService;
         }
 
-        public async Task<UniversityProgram> AddSemesterToProgram(Guid programId, Guid semesterId){
+        public async Task<UniversityProgram> AddSemesterToProgram(Guid programId, Guid semesterId)
+        {
             //Latest version of UniProgram in DB
             var queryRes = await supabaseClient
                 .From<UniversityProgram>()
@@ -162,6 +163,36 @@ namespace Grade_tracking_for_scholarship.Services
                 throw new Exception("Program not found after deletion");
             }
             return updatedProgram;
+        }
+
+        public async Task<Semester?> CloneSemesterTemplateAsync(
+            Guid templateSemesterId,
+            Guid targetProgramId,
+            int? year = null,
+            bool? fall = null)
+        {
+            var rpcParams = new Dictionary<string, object?>
+            {
+                { "source_semester_id", templateSemesterId },
+                { "target_program_id", targetProgramId },
+                { "target_year", year },
+                { "target_fall", fall }
+            };
+
+            Guid newSemesterId = await supabaseClient.Rpc<Guid>("clone_semester_template", rpcParams);
+
+            var clonedSemester = await supabaseClient
+                .From<Semester>()
+                .Select("*,subject(*,requirement(*),statistic_group(*,requirement_statistic_group(*)))")
+                .Where(s => s.Id == newSemesterId)
+                .Single();
+
+            if (clonedSemester != null)
+            {
+                dsService.AddSemesterToProgram(clonedSemester.ProgramId, clonedSemester);
+            }
+
+            return clonedSemester;
         }
     }
 }

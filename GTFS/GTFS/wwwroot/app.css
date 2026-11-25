@@ -69,6 +69,72 @@ html, body {
     font-size: 0.85rem;
 }
 
+.template-selector {
+    gap: 1.25rem;
+}
+
+.template-selector__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.template-selector__header .subject-page__eyebrow {
+    margin-bottom: 0.2rem;
+}
+
+.template-selector__count {
+    flex-shrink: 0;
+    padding: 0.45rem 0.75rem;
+    color: #216869;
+    background: #e9edea;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.template-selector__filters {
+    padding: 1rem;
+    background: #e9edea;
+    border-radius: 12px;
+}
+
+.template-selector__results {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.template-selector__template-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    background: #ffffff;
+    border: 1px solid #c8d3ce;
+    border-radius: 12px;
+}
+
+.template-selector__template-card h3 {
+    margin: 0;
+    color: #164b4b;
+    font-size: 1.05rem;
+}
+
+.template-selector__template-card .reusable-component__metadata {
+    margin-top: 0.75rem;
+}
+
+.template-selector__error {
+    padding: 0.85rem 1rem;
+    color: #8d2929;
+    background: #f9e1e1;
+    border: 1px solid #e5aaaa;
+    border-radius: 12px;
+}
+
 @media (min-width: 700px) {
     .reusable-component__card {
         flex-direction: row;
@@ -89,6 +155,16 @@ html, body {
     .reusable-component__card-actions,
     .reusable-component__card-actions > button {
         width: 100%;
+    }
+
+    .template-selector__header,
+    .template-selector__template-card {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .template-selector__count {
+        align-self: flex-start;
     }
 }
 

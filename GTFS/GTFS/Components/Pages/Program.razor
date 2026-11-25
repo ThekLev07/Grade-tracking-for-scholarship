@@ -1,5 +1,6 @@
 ﻿@page "/programs/{ProgramId:guid}"
 @using Grade_tracking_for_scholarship.Components.ReusableComponents
+@using Grade_tracking_for_scholarship.Services;
 
 <div class="flex w-full min-w-0 flex-col gap-5">
     @if (ProgramData is null)
@@ -70,14 +71,21 @@
         @if (ProgramData.Semesters is null || ProgramData.Semesters.Count == 0)
         {
             <div>No semesters available for this program.</div>
-            <div class="w-full lg:flex-row lg:items-center">
+            <div class="flex w-full flex-wrap gap-3 lg:items-center">
                 <button @onclick="AddSemester" class="w-full shrink-0 lg:w-auto">
                     <div class="flex items-center gap-2">
                         <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" stroke="#ffffff"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --> <title></title> <g id="Complete"> <g id="add-square"> <g> <rect data-name="--Rectangle" fill="none" height="20" id="_--Rectangle" rx="2" ry="2" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" width="20" x="2" y="2"></rect> <line fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" x1="15.5" x2="8.5" y1="12" y2="12"></line> <line fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" x1="12" x2="12" y1="15.5" y2="8.5"></line> </g> </g> </g> </g></svg>
                         Add Semester
                     </div>
                 </button>
+                <button @onclick="ToggleSemesterTemplateSelector" class="subject-page__secondary-button w-full shrink-0 lg:w-auto">
+                    Apply semester template
+                </button>
             </div>
+            @if (SelectingSemesterTemplate)
+            {
+                <TemplateSelectorCard Type="TemplateType.SEMESTER" ParentId="@ProgramId" />
+            }
         }
         else
         {
@@ -101,6 +109,9 @@
                             Add Semester
                         </div>
                     </button>
+                    <button @onclick="ToggleSemesterTemplateSelector" class="subject-page__secondary-button">
+                        Apply semester template
+                    </button>
                     <button @onclick="RequestSemesterDelete" class="subject-page__danger-button">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
                             <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
@@ -108,6 +119,10 @@
                     </button>
                 </div>
             </div>
+            @if (SelectingSemesterTemplate)
+            {
+                <TemplateSelectorCard Type="TemplateType.SEMESTER" ParentId="@ProgramId" />
+            }
             @if (SemesterDeleteConfirmationRequested)
             {
                 <div class="subject-page__confirm" role="alert">
@@ -132,7 +147,16 @@
                             Add Subject
                         </div>
                     </button>
+                    <button @onclick="ToggleSubjectTemplateSelector"
+                            disabled="@CreatingSubject"
+                            class="subject-page__secondary-button w-full shrink-0 lg:w-auto">
+                        Apply subject template
+                    </button>
                 </div>
+                @if (SelectingSubjectTemplate && SelectedSemester is not null)
+                {
+                    <TemplateSelectorCard Type="TemplateType.SUBJECT" ParentId="@SelectedSemester.Id" />
+                }
                     @if (CreatingSubject)
 				    {
 					    <SubjectCreator SemesterId="@SelectedSemester!.Id" OnCancelClicked="CancelSubjectCreation" />

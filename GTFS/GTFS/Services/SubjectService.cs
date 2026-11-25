@@ -36,7 +36,7 @@ namespace Grade_tracking_for_scholarship.Services
             }
             existingSubject.SemesterId = semesterId;
             await existingSubject.Update<Subject>();
-            dsService.UpdateSubjectInSemester(existingSubject.SemesterId,existingSubject);
+            dsService.UpdateSubjectInSemester(existingSubject.SemesterId, existingSubject);
             var updateRes = await supabaseClient
                 .From<Semester>()
                 .Where(s => s.Id == semesterId)
@@ -196,6 +196,30 @@ namespace Grade_tracking_for_scholarship.Services
             }
 
             return res.Models.Count > 0;
+        }
+
+        public async Task<Subject?> CloneSubjectTemplateAsync(Guid templateSubjectId, Guid targetSemesterId)
+        {
+            var rpcParams = new Dictionary<string, object>
+            {
+                { "source_subject_id", templateSubjectId },
+                { "target_semester_id", targetSemesterId }
+            };
+
+            Guid newSubjectId = await supabaseClient.Rpc<Guid>("clone_subject_template", rpcParams);
+
+            var clonedSubject = await supabaseClient
+                .From<Subject>()
+                .Select("*,requirement(*),statistic_group(*,requirement_statistic_group(*))")
+                .Where(s => s.Id == newSubjectId)
+                .Single();
+
+            if (clonedSubject != null)
+            {
+                dsService.AddSubjectToSemester(clonedSubject.SemesterId, clonedSubject);
+            }
+
+            return clonedSubject;
         }
     }
 }
