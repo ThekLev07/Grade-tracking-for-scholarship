@@ -522,7 +522,7 @@ namespace Grade_tracking_for_scholarship.Services
                     subject.GradeTable = null;
                     NotifyStateChanged();
                 }
-                if (subject.GradeTable == null || subject.GradeTable.Id != groupToRemove.Id)
+                else
                 {
                     throw new Exception("Local Storage Error: Grade Table not found in the subject");
                 }

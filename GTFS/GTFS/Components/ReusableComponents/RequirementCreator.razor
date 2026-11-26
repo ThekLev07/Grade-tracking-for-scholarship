@@ -78,12 +78,12 @@
         float maxScore = -1;
         float scoreValue = -1;
 
-    if (Parser.IsNullOrWhiteSpace(requirementMaxScore, "Max score", out string maxScoreError) && !Parser.TryParseFloat(requirementMaxScore, "Max score", out maxScore, out maxScoreError))
+    if (!Parser.IsNullOrWhiteSpace(requirementMaxScore, "Max score", out string maxScoreError) && !Parser.TryParseFloat(requirementMaxScore, "Max score", out maxScore, out maxScoreError))
         {
         createError.Add(maxScoreError);
         }
 
-        if (Parser.IsNullOrWhiteSpace(requirementScore, "Score", out string scoreError) && !Parser.TryParseFloat(requirementScore,"Score", out scoreValue, out scoreError))
+        if (!Parser.IsNullOrWhiteSpace(requirementScore, "Score", out string scoreError) && !Parser.TryParseFloat(requirementScore,"Score", out scoreValue, out scoreError))
         {
         createError.Add(scoreError);
         }

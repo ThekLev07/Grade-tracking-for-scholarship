@@ -71,16 +71,24 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             {
                 throw new Exception("Semester is null");
             }
-            if (CurrentSubject.GradeTable != null)
+            LoadGradeList();
+            SubjectName = CurrentSubject.Name;
+            SubjectCredit = CurrentSubject.Credit.ToString();
+        }
+
+        // Rebuild the editable grade list from the subject's current grade table.
+        // Called on parameter set AND when editing starts, because the grade table can be
+        // created or deleted on this page after OnParametersSet ran.
+        private void LoadGradeList()
+        {
+            GradeList.Clear();
+            if (CurrentSubject?.GradeTable != null)
             {
-                for(int i = 0; i < CurrentSubject.GradeTable.ValueList.Count; i++)
+                for (int i = 0; i < CurrentSubject.GradeTable.ValueList.Count; i++)
                 {
                     GradeList.Add(CurrentSubject.GradeTable.ValueList[i].ToString());
                 }
-
             }
-            SubjectName = CurrentSubject.Name;
-            SubjectCredit = CurrentSubject.Credit.ToString();
         }
 
 
@@ -138,6 +146,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             {
                 OriginalSubjectName = SubjectName;
                 OriginalSubjectCredit = SubjectCredit;
+                LoadGradeList();
                 OriginalGradeList = new(GradeList);
                 EditingSubject = true;
                 return;
@@ -162,7 +171,15 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             }
             if (CurrentSubject.GradeTable != null)
             {
-                await RequirementService.ModifyGradeTable(CurrentSubject.Id, newGradeList);
+                if (newGradeList.Count == 0)
+                {
+                    // Every grade was cleared: remove the grade table from the database too.
+                    await RequirementService.RemoveGradeTableFromSubject(CurrentSubject.Id, CurrentSubject.GradeTable.Id);
+                }
+                else
+                {
+                    await RequirementService.ModifyGradeTable(CurrentSubject.Id, newGradeList);
+                }
             }
 
             EditingSubject = false;

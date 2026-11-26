@@ -226,7 +226,7 @@ namespace Grade_tracking_for_scholarship.Services
             {
                 throw new Exception("Grade Table not in subject");
             }
-            var res = await supabaseClient.From<StatisticGroup>().Where(g => g.Id == subjectId).Delete();
+            var res = await supabaseClient.From<StatisticGroup>().Where(g => g.Id == gradeTableId).Delete();
             dsService.RemoveStatisticGroupFromSubject(subjectId,gradeTableId);
             return res.Model;
         }
