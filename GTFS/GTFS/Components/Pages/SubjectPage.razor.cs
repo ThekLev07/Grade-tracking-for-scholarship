@@ -76,7 +76,11 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             SubjectCredit = CurrentSubject.Credit.ToString();
         }
 
-        // Rebuild the editable grade list from the subject's current grade table.
+        // A grade table holds at most this many thresholds (grades 2-5).
+        private const int MaxGradeThresholds = 4;
+
+        // Rebuild the editable grade list from the subject's current grade table, padded with
+        // empty slots so every threshold is editable, not only the ones that already have a value.
         // Called on parameter set AND when editing starts, because the grade table can be
         // created or deleted on this page after OnParametersSet ran.
         private void LoadGradeList()
@@ -84,9 +88,13 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             GradeList.Clear();
             if (CurrentSubject?.GradeTable != null)
             {
-                for (int i = 0; i < CurrentSubject.GradeTable.ValueList.Count; i++)
+                foreach (float value in CurrentSubject.GradeTable.ValueList.Take(MaxGradeThresholds))
                 {
-                    GradeList.Add(CurrentSubject.GradeTable.ValueList[i].ToString());
+                    GradeList.Add(value.ToString());
+                }
+                while (GradeList.Count < MaxGradeThresholds)
+                {
+                    GradeList.Add(string.Empty);
                 }
             }
         }

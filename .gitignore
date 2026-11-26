@@ -364,3 +364,6 @@ FodyWeavers.xsd
 
 # Supabase local keys
 **/SupabaseSecrets.cs
+
+# graphify knowledge graph output
+graphify-out/
