@@ -118,7 +118,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
             await ExecuteCreate(async () =>
             {
-                Semester s = await SemesterService.CreateSemester(guid, number);
+                //Semester s = await SemesterService.CreateSemester(guid, number);
                 semesterNumber = string.Empty;
             });
         }
@@ -134,7 +134,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
             await ExecuteCreate(async () =>
             {
-                await SubjectService.CreateSubject(Guid.Parse(subjectSemesterId), subjectName, creditCount);
+                await SubjectService.AddSubjectToSemester(Guid.Parse(subjectSemesterId), subjectName, creditCount);
                 subjectName = string.Empty;
                 subjectCreditCount = string.Empty;
             });
@@ -153,7 +153,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
             await ExecuteCreate(async () =>
             {
-                await RequirementService.CreateRequirement(guid, type, requirementName, maxScore, scoreValue);
+                await RequirementService.AddRequirementToSubject(guid, type, requirementName, maxScore, scoreValue);
                 requirementName = string.Empty;
                 requirementMaxScore = string.Empty;
                 requirementScore = string.Empty;

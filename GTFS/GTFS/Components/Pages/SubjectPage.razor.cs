@@ -115,7 +115,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
         private void OnSubjectChanged(ChangeEventArgs args)
         {
-            Parser.TryParseGuid(args.Value.ToString(),"",out Guid subjectId);
+            Parser.TryParseGuid(args.Value.ToString(),"Subject ID",out Guid subjectId);
             NavigationManager.NavigateTo($"/subjectPage/{subjectId}");
         }
 
@@ -172,7 +172,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             List<float> newGradeList = new();
             foreach (var grade in GradeList)
             {
-                if (Parser.TryParseFloat(grade,"", out float newGrade))
+                if (Parser.TryParseFloat(grade,"Grade", out float newGrade))
                 {
                     newGradeList.Add(newGrade);
                 }
@@ -205,7 +205,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         {
             if (CurrentSubject is not null)
             {
-                await SubjectService.DeleteSubject(CurrentSubject.Id, CurrentSubject.SemesterId);
+                await SubjectService.RemoveSubjectFromSemester(CurrentSubject.SemesterId, CurrentSubject.Id);
                 NavigationManager.NavigateTo("/");
             }
         }

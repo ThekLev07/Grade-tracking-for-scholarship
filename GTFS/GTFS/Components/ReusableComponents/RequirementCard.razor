@@ -153,7 +153,7 @@ private async Task DeleteRequirement()
 
 private void OnTypeChange(ChangeEventArgs args)
 {
-    Parser.TryParseEnum<RequirementType>(args.Value?.ToString(), "", out RequirementType parsed);
+    Parser.TryParseEnum<RequirementType>(args.Value?.ToString(), "Requirement Type", out RequirementType parsed);
     Type = parsed;
 }
 
@@ -172,9 +172,9 @@ private async Task ToggleEditRequirement()
 
     if (EditingRequirement)
     {
-        Parser.TryParseFloat(ReqScore, "", out float newScore);
-        Parser.TryParseFloat(ReqMaxScore, "", out float newMaxScore);
-        Parser.TryParseFloat(ReqPred, "", out float newPred);
+        Parser.TryParseFloat(ReqScore, "Score", out float newScore);
+        Parser.TryParseFloat(ReqMaxScore, "Max Score", out float newMaxScore);
+        Parser.TryParseFloat(ReqPred, "Predicted Score", out float newPred);
         await requirementService.ModifyRequirement(Requirement.Id, Type, ReqName, newMaxScore);
         await requirementService.AddScoreToRequirement(Requirement.Id, newScore, false);
         await requirementService.AddScoreToRequirement(Requirement.Id, newPred, true);

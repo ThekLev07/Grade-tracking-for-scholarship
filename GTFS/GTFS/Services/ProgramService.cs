@@ -10,12 +10,14 @@ namespace Grade_tracking_for_scholarship.Services
         private readonly Client supabaseClient;
         private readonly IQuerryService querryService;
         private readonly DataStorageService dsService;
+        private readonly ToastService toastService;
 
-        public ProgramService(Client supabaseClient, IQuerryService querryService, DataStorageService dsService)
+        public ProgramService(Client supabaseClient, IQuerryService querryService, DataStorageService dsService, ToastService toastService)
         {
             this.supabaseClient = supabaseClient;
             this.querryService = querryService;
             this.dsService = dsService;
+            this.toastService = toastService;
         }
 
         public async Task<List<UniversityProgram>> GetProgramsForUser(Guid userId)
@@ -23,50 +25,75 @@ namespace Grade_tracking_for_scholarship.Services
             return await querryService.GetFullProgramsForUser(userId);
         }
 
-        public async Task<UniversityProgram> CreateProgram(string name, Guid userId)
+        public async Task CreateProgram(string name, Guid userId)
         {
-           UniversityProgram program = new UniversityProgram
+            try
             {
-                Id = Guid.CreateVersion7(),
-                Name = name,
-                UserId = userId,
-            };
+               UniversityProgram program = new UniversityProgram
+                {
+                    Id = Guid.CreateVersion7(),
+                    Name = name,
+                    UserId = userId,
+                };
 
-            var res = await supabaseClient
-                .From<UniversityProgram>()
-                .Insert(program);
+                var res = await supabaseClient
+                    .From<UniversityProgram>()
+                    .Insert(program);
 
-            UniversityProgram inserted = res.Models.First();
-            dsService.AddProgram(inserted);
-            return inserted;
+                UniversityProgram inserted = res.Models.First();
+                dsService.AddProgram(inserted);
+                toastService.ShowSuccess($"Program created successfully.");
+            }
+            catch (Exception ex)
+            {
+                toastService.ShowError($"Error creating program: {ex.Message}");
+            }
         }
 
-        public async Task<bool> DeleteProgram(Guid programId)
+        public async Task DeleteProgram(Guid programId)
         {
-            var res = await supabaseClient
-                .From<UniversityProgram>()
-                .Where(p => p.Id == programId)
-                .Delete();
-
-            if (res.Models.Count > 0)
+            try
             {
-                dsService.RemoveProgram(programId);
+                var res = await supabaseClient
+                    .From<UniversityProgram>()
+                    .Where(p => p.Id == programId)
+                    .Delete();
+
+                if (res.Models.Count > 0)
+                {
+                    dsService.RemoveProgram(programId);
+                    toastService.ShowSuccess($"Program deleted successfully.");
+                }
+                else
+                {
+                    throw new Exception("Program not found");
+                }
             }
-            return res.Models.Count > 0;
+            catch (Exception ex)
+            {
+                toastService.ShowError($"Error deleting program: {ex.Message}");
+            }
         }
 
-        public async Task<UniversityProgram> ModifyProgram(Guid programId, string newName)
+        public async Task ModifyProgram(Guid programId, string newName)
         {
-            UniversityProgram? program = dsService.Programs.Find(p => p.Id == programId);
-
-            if (program == null)
+            try
             {
-                throw new Exception("Program not found");
+                UniversityProgram? program = dsService.Programs.Find(p => p.Id == programId);
+
+                if (program == null)
+                {
+                    throw new Exception("Program not found");
+                }
+                program.Name = newName;
+                await program.Update<UniversityProgram>();
+                dsService.UpdateProgram(program);
+                toastService.ShowSuccess($"Program modified successfully.");
             }
-            program.Name = newName;
-            await program.Update<UniversityProgram>();
-            dsService.UpdateProgram(program);
-            return program;
+            catch (Exception ex)
+            {
+                toastService.ShowError($"Error modifying program: {ex.Message}");
+            }
         }
     }
 }

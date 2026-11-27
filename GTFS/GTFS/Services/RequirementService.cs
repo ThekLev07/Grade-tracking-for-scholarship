@@ -81,7 +81,7 @@ namespace Grade_tracking_for_scholarship.Services
             return newGradeTable;
         }
 
-        public async Task<Requirement> CreateRequirement(Guid subjectId, RequirementType type, string name, float maxScore = -1, float score = -1)
+        public async Task<Requirement> AddRequirementToSubject(Guid subjectId, RequirementType type, string name, float maxScore = -1, float score = -1)
         {
             Subject? existingSubject = dsService.GetAllSubjects().Find(s => s.Id == subjectId);
             if (existingSubject == null)

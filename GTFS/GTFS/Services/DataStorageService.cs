@@ -2,7 +2,6 @@
 using Grade_tracking_for_scholarship.Models.Tables;
 using MyMauiApp;
 using Supabase;
-using System.Diagnostics;
 
 namespace Grade_tracking_for_scholarship.Services
 {
@@ -37,7 +36,6 @@ namespace Grade_tracking_for_scholarship.Services
             {
                 Guid userId;
                 Parser.TryParseGuid(supabaseClient.Auth.CurrentUser?.Id!, "", out userId);
-                System.Diagnostics.Debug.WriteLine(userId);
                 await LoadProgramsAsync(userId);
                 await LoadTemplateProgramsAsync(userId);
             }
@@ -70,6 +68,31 @@ namespace Grade_tracking_for_scholarship.Services
             NotifyStateChanged();
         }
 
+        private void CleanData(List<UniversityProgram> programs)
+        {
+            foreach (UniversityProgram p in programs)
+            {
+                p.Semesters ??= new List<Semester>();
+                foreach (Semester s in p.Semesters)
+                {
+                    s.Subjects ??= new List<Subject>();
+                    foreach (Subject sub in s.Subjects)
+                    {
+                        sub.Requirements ??= new List<Requirement>();
+                        sub.StatisticGroups ??= new List<StatisticGroup>();
+                        StatisticGroup? gradeTable = sub.StatisticGroups.Find(stat => stat.GetType() == GroupType.GRADETABLE);
+                        if (gradeTable is not null)
+                        {
+                            sub.StatisticGroups.Remove(gradeTable);
+                            sub.GradeTable = gradeTable;
+                        }
+                    }
+                }
+            }
+        }
+        private void NotifyStateChanged() => OnStateChanged?.Invoke();
+
+        #region Query Methods
         public async Task<List<UniversityProgram>> GetTemplatePrograms()
         {
             if (TemplatePrograms == null || (DateTime.Now - TemlateUpdateTime).TotalMinutes > 5)
@@ -117,29 +140,6 @@ namespace Grade_tracking_for_scholarship.Services
             return res;
         }
 
-        private void CleanData(List<UniversityProgram> programs)
-        {
-            foreach (UniversityProgram p in programs)
-            {
-                p.Semesters ??= new List<Semester>();
-                foreach (Semester s in p.Semesters)
-                {
-                    s.Subjects ??= new List<Subject>();
-                    foreach (Subject sub in s.Subjects)
-                    {
-                        sub.Requirements ??= new List<Requirement>();
-                        sub.StatisticGroups ??= new List<StatisticGroup>();
-                        StatisticGroup? gradeTable = sub.StatisticGroups.Find(stat => stat.GetType() == GroupType.GRADETABLE);
-                        if (gradeTable is not null)
-                        {
-                            sub.StatisticGroups.Remove(gradeTable);
-                            sub.GradeTable = gradeTable;
-                        }
-                    }
-                }
-            }
-        }
-        private void NotifyStateChanged() => OnStateChanged?.Invoke();
         public List<Semester> GetAllSemesters()
         {
             List<Semester> allSemesters = new List<Semester>();
@@ -209,6 +209,7 @@ namespace Grade_tracking_for_scholarship.Services
             }
             return allStatisticGroups;
         }
+        #endregion
 
         #region Program Management
 

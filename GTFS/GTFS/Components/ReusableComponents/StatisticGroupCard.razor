@@ -156,7 +156,7 @@ private void OnRequirementSelected(ChangeEventArgs args)
 
 private void OnTypeChange(ChangeEventArgs args)
 {
-    Parser.TryParseEnum<GroupType>(args.Value?.ToString(), "", out GroupType parsed);
+    Parser.TryParseEnum<GroupType>(args.Value?.ToString(), "Group Type", out GroupType parsed);
     Type = parsed;
 }
 
@@ -204,7 +204,7 @@ private async Task ToggleEditGroup()
 
     if (EditingGroup)
     {
-        Parser.TryParseFloat(Threshold, "", out float newTreshold);
+        Parser.TryParseFloat(Threshold, "Threshold", out float newTreshold);
         await requirementService.ModifyStatisticGroup(statGroup.Id, Type, newTreshold);
     }
     EditingGroup = false;

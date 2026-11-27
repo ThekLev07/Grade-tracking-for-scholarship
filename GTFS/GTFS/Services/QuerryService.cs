@@ -7,12 +7,10 @@ namespace Grade_tracking_for_scholarship.Services
     public class QuerryService : IQuerryService
     {
         private readonly Client supabaseClient;
-        private readonly DataStorageService dsService;
 
-        public QuerryService(Client supabaseClient, DataStorageService dsService)
+        public QuerryService(Client supabaseClient)
         {
             this.supabaseClient = supabaseClient;
-            this.dsService = dsService;
         }
 
         public async Task<List<UniversityProgram>> GetFullProgramsForUser(Guid userId)

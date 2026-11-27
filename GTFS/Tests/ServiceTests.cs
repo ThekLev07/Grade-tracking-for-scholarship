@@ -97,7 +97,7 @@ namespace Tests
         private async Task<Subject> AddSubject(int credit = 1, string subjectName = "Test subject")
         {
             Semester semester = await AddSemester();
-            Subject subject = await subjectService.CreateSubject(semester.Id, subjectName, credit);
+            Subject subject = await subjectService.AddSubjectToSemester(semester.Id, subjectName, credit);
             await subjectService.AddSubjectToSemester(semester.Id, subject.Id);
             return subject;
         }
@@ -105,7 +105,7 @@ namespace Tests
         private async Task<Semester> AddSemester()
         {
             UniversityProgram program = await AddProgram();
-            Semester semester = await semesterService.CreateSemester(program.Id);
+            Semester semester = await semesterService.AddSemesterToProgram(program.Id);
             await semesterService.AddSemesterToProgram(program.Id,semester.Id);
 
             return semester;

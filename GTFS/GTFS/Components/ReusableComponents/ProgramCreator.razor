@@ -13,11 +13,6 @@
         </button>
     </div>
 </div>
-@if (!string.IsNullOrWhiteSpace(createError))
-{
-    <p class="subject-page__error" role="alert">@createError</p>
-}
-
 
 
 @code {
@@ -32,16 +27,14 @@
     private Client SupabaseClient { get; set; } = default!;
     [Parameter] public EventCallback OnCancelClicked { get; set; }
     private string programName = string.Empty;
-    private string createError = string.Empty;
     private bool isCreating = false;
 
     private async Task CreateProgram()
     {
         isCreating = true;
         
-        if (string.IsNullOrWhiteSpace(programName))
+        if (Parser.IsNullOrWhiteSpace(programName, "Program Name", out string nameError))
         {
-            createError = "Program name is required.";
             isCreating = false;
             return;
         }

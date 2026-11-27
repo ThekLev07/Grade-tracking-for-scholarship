@@ -1,4 +1,5 @@
-﻿using Microsoft.Maui.Controls.Compatibility;
+﻿using Grade_tracking_for_scholarship.Services;
+using Microsoft.Maui.Controls.Compatibility;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -10,6 +11,8 @@ namespace Grade_tracking_for_scholarship
 {
     public class Parser
     {
+        public static event Action<string>? OnError;
+
         public static bool TryParseWithError<T>(string value, ref string createError, Func<string, bool> tryParseFunc, Func<string, T> parseFunc, out T retval) where T : new()
         {
             retval = new();
@@ -26,6 +29,7 @@ namespace Grade_tracking_for_scholarship
         public static bool TryParseGuid(string value, string fieldName, out Guid id, out string errorMessage)
         {
             errorMessage = $"{fieldName} must be a valid GUID.";
+
             return TryParseWithError<Guid>(value, ref errorMessage, (string a) => Guid.TryParse(a, out _), (string a) => Guid.Parse(a), out id);
 
         }
@@ -36,6 +40,8 @@ namespace Grade_tracking_for_scholarship
         {
 
             errorMessage = $"{fieldName} must be a whole number.";
+            OnError?.Invoke(errorMessage);
+
             return TryParseWithError(value, ref errorMessage, (string a) => int.TryParse(a, out _), (string a) => int.Parse(a), out result);
 
         }
@@ -44,6 +50,8 @@ namespace Grade_tracking_for_scholarship
         {
 
             errorMessage = $"{fieldName} must be a positive whole number.";
+            OnError?.Invoke(errorMessage);
+
             return TryParseWithError(value, ref errorMessage, (string a) => int.TryParse(a, out int result) && result >= 0, (string a) => int.Parse(a), out result);
 
         }
@@ -54,6 +62,8 @@ namespace Grade_tracking_for_scholarship
         {
 
             errorMessage = $"{fieldName} must be a number.";
+            OnError?.Invoke(errorMessage);
+
             return TryParseWithError(value, ref errorMessage, (string a) => float.TryParse(a, out _), (string a) => float.Parse(a), out result);
 
         }
@@ -64,6 +74,8 @@ namespace Grade_tracking_for_scholarship
         {
 
             errorMessage = $"{fieldName} is invalid.";
+            OnError?.Invoke(errorMessage);
+
             return TryParseWithError(value, ref errorMessage, (string a) => Enum.TryParse<TEnum>(a, true, out _), (string a) => Enum.Parse<TEnum>(a, true), out result);
 
         }
@@ -73,6 +85,7 @@ namespace Grade_tracking_for_scholarship
         {
             bool res = string.IsNullOrWhiteSpace(value);
             errorMessage = res ? fieldName + " is required." : "";
+            OnError?.Invoke(errorMessage);
 
             return res;
 

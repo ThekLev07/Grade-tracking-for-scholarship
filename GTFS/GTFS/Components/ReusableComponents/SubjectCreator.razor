@@ -62,7 +62,7 @@
 
         }
 
-        await subjectService.CreateSubject(SemesterId, subjectName, creditCount);
+        await subjectService.AddSubjectToSemester(SemesterId, subjectName, creditCount);
         subjectCode = string.Empty;
         subjectName = string.Empty;
         subjectCreditCount = string.Empty;

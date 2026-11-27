@@ -12,56 +12,33 @@ namespace Grade_tracking_for_scholarship.Services
         Task<bool> IsPremiumUser();
     }
 
-    public interface ITemplateService
-    {
-        //public IReadOnlyList<ProgramTemplate> GetPrograms();
-        //public IReadOnlyList<SemesterTemplate> GetSemesters(Guid programId);
-        public IReadOnlyList<SubjectTemplate> GetSubjects(Guid semesterId);
-        public IReadOnlyList<RequirementTemplate> GetRequirements(Guid subjectId);
-        public Guid UseSubjectTemplate(Guid semesterId, Guid subjectId);
-        public Guid UseSemesterTemplate(Guid programId, Guid semesterId);
-    }
-
     public interface IProgramService
     {
         public Task<List<UniversityProgram>> GetProgramsForUser(Guid userId);
-        public Task<UniversityProgram> CreateProgram(string name, Guid userId);
-        public Task<UniversityProgram> ModifyProgram(Guid programId, string newName);
-        public Task<bool> DeleteProgram(Guid programId);
+        public Task CreateProgram(string name, Guid userId);
+        public Task ModifyProgram(Guid programId, string newName);
+        public Task DeleteProgram(Guid programId);
     }
 
     public interface ISemesterService
     {
-        Task<Semester?> CloneSemesterTemplateAsync(Guid templateSemesterId, Guid targetProgramId, int? year = null, bool? fall = null);
-        public Task<Semester> CreateSemester(Guid programId, int number = -1);
-        public Task<Semester> ModifySemester(Guid programId, Guid semesterId, int newNumber);
-        public Task<UniversityProgram> AddSemesterToProgram(Guid programId, Guid semesterId);
-        public Task<UniversityProgram> RemoveSemesterFromProgram(Guid programId, Guid semesterId);
-
-        //public Task<IReadOnlyList<Subject>> GetSubjects(Semester semester);
+        public Task CloneSemesterTemplateAsync(Guid templateSemesterId, Guid targetProgramId, int? year = null, bool? fall = null);
+        public Task AddSemesterToProgram(Guid programId, int number = -1);
+        public Task ModifySemester(Guid programId, Guid semesterId, int newNumber);
+        public Task RemoveSemesterFromProgram(Guid programId, Guid semesterId);
     }
     public interface ISubjectService
     {
-        public Task<Subject?> CloneSubjectTemplateAsync(Guid templateSubjectId, Guid targetSemesterId);
-        public Task<Subject> CreateSubject(Guid semesterId, string name, int creditCount);
-        public Task<Subject> ModifySubject(Guid subjectId, string newName = "", int newCreditCount = -1);
-        public Task<Semester> AddSubjectToSemester(Guid semesterId, Guid subjectId);
-        public Task<Semester> RemoveSubjectFromSemester(Guid semesterId, Guid subjectId);
-        public Task<bool> CheckSatisfaction(Guid subjectId);
-        public Task<Subject> ToggleCompletion(Guid subjectId);
-        public Task<bool> DeleteSubject(Guid subjectId, Guid semesterId);
-
-        //bool AddRequirements(Guid subjectId, params Guid[] requirementIds);
-        //bool AddRequirementGroups(Guid subjectId, params Guid[] requirementGroupIds);
-        //bool AddGradeTable(Guid subjectId, Guid gradeTableId);
-        //public IReadOnlyList<Requirement> GetRequirements(Guid subjectId);
-        //public IReadOnlyList<RequirementGroup> GetRequirementGroups(Guid subjectId);
-        //public GradeTable GetGradeTable(Guid subjectId);
+        public Task CloneSubjectTemplateAsync(Guid templateSubjectId, Guid targetSemesterId);
+        public Task AddSubjectToSemester(Guid semesterId, string name, int creditCount);
+        public Task ModifySubject(Guid subjectId, string newName = "", int newCreditCount = -1);
+        public Task ToggleCompletion(Guid subjectId);
+        public Task RemoveSubjectFromSemester(Guid subjectId, Guid semesterId);
     }
 
     public interface IRequirementService
     {
-        public Task<Requirement> CreateRequirement(Guid subjectId, RequirementType type, string name, float maxScore = -1, float score = -1);
+        public Task<Requirement> AddRequirementToSubject(Guid subjectId, RequirementType type, string name, float maxScore = -1, float score = -1);
         public Task<Requirement> ModifyRequirement(Guid requirementId, RequirementType? type, string name = "", float maxScore = -1, float score = -1);
         public Task<Subject> RemoveRequirementFromSubject(Guid subjectId, Guid requirementId);
         public Task<StatisticGroup> CreateStatisticGroup(Guid subjectId, GroupType type, float threshold);

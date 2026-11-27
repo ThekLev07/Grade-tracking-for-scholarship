@@ -1,0 +1,42 @@
+﻿@using Grade_tracking_for_scholarship.Services
+@inject ToastService ToastService
+@implements IDisposable
+
+<div class="fixed top-4 right-4 z-50 flex flex-col gap-2 w-80 max-w-[90vw] pointer-events-none">
+    @foreach (var toast in ToastService.Toasts)
+    {
+        <div @key="toast.Id"
+             class="pointer-events-auto flex items-start justify-between gap-3 p-4 rounded-lg shadow-lg text-white @GetColorClass(toast.Level)">
+            <span class="text-sm leading-snug">@toast.Message</span>
+            <button type="button"
+                    class="text-white/80 hover:text-white font-bold leading-none"
+                    @onclick="() => ToastService.Dismiss(toast.Id)">
+                &times;
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        ToastService.OnChange += HandleToastsChanged;
+    }
+
+    private void HandleToastsChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private static string GetColorClass(ToastLevel level) => level switch
+    {
+        ToastLevel.Success => "bg-emerald-600",
+        ToastLevel.Warning => "bg-amber-600",
+        _ => "bg-red-600"
+    };
+
+    public void Dispose()
+    {
+        ToastService.OnChange -= HandleToastsChanged;
+    }
+}

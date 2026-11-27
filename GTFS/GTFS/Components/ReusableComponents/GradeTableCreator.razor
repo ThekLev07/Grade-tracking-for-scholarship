@@ -69,7 +69,7 @@ private async Task CreateGradeTable()
     List<float> floatList = new();
     for (int i = 0; i < Values.Count; i++)
     {
-        if (!Parser.TryParseFloat(Values[i], (i+1)+". value", out float parsed, out string error))
+        if (!Parser.TryParseFloat(Values[i], "Grade " + (i+2), out float parsed, out string error))
             {
             createError.Add(error);
                 isCreating = false;

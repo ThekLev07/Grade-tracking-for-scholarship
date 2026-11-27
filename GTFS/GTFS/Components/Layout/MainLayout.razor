@@ -1,4 +1,5 @@
-﻿@inherits LayoutComponentBase
+﻿@using Grade_tracking_for_scholarship.Components.ReusableComponents
+@inherits LayoutComponentBase
 
 <div class="page">
     <div class="sidebar bg-[#a8c9ad]">
@@ -6,6 +7,7 @@
     </div>
     <main>
         <article class="content px-4">
+            <ToastContainer />
             @Body
         </article>
     </main>

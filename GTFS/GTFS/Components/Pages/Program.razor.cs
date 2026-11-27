@@ -43,7 +43,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
         private async void AddSemester()
         {
-            await semesterService.CreateSemester(ProgramId);
+            await semesterService.AddSemesterToProgram(ProgramId);
         }
 
         private async void AddSubject()

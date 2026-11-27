@@ -68,8 +68,8 @@
         isCreating = true;
         createError = new();
         if (
-            !Parser.TryParseEnum(requirementType, "Requirement type", out RequirementType type,out string enumError) |
-        Parser.IsNullOrWhiteSpace(requirementName, "Requirement name", out string nameError))
+            !Parser.TryParseEnum(requirementType, "Requirement Type", out RequirementType type,out string enumError) |
+        Parser.IsNullOrWhiteSpace(requirementName, "Requirement Name", out string nameError))
         {
             createError.Add(enumError);
             createError.Add(nameError);
@@ -78,7 +78,7 @@
         float maxScore = -1;
         float scoreValue = -1;
 
-    if (!Parser.IsNullOrWhiteSpace(requirementMaxScore, "Max score", out string maxScoreError) && !Parser.TryParseFloat(requirementMaxScore, "Max score", out maxScore, out maxScoreError))
+    if (!Parser.IsNullOrWhiteSpace(requirementMaxScore, "Max Score", out string maxScoreError) && !Parser.TryParseFloat(requirementMaxScore, "Max Score", out maxScore, out maxScoreError))
         {
         createError.Add(maxScoreError);
         }
@@ -92,7 +92,7 @@
         isCreating = false;
             return;
         }
-        await requirementService.CreateRequirement(SubjectId, type, requirementName, maxScore, scoreValue);
+        await requirementService.AddRequirementToSubject(SubjectId, type, requirementName, maxScore, scoreValue);
         requirementName = string.Empty;
         requirementMaxScore = string.Empty;
         requirementScore = string.Empty;

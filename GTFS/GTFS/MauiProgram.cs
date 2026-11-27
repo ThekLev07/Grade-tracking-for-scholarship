@@ -5,6 +5,8 @@ using MyMauiApp;
 using Supabase;
 using Microsoft.AspNetCore.Components.Authorization;
 using Grade_tracking_for_scholarship.Models.Payment;
+using Supabase.Gotrue;
+
 
 #if ANDROID || IOS
 using Plugin.AdMob;
@@ -35,9 +37,8 @@ namespace Grade_tracking_for_scholarship
             builder.Services.AddSingleton<IRequirementService, RequirementService>();
             builder.Services.AddSingleton<IAuthService, AuthService>();
             builder.Services.AddSingleton<IQuerryService, QuerryService>();
-
+            builder.Services.AddSingleton<ToastService>();
             builder.Services.AddAuthorizationCore();
-
             builder.Services.AddCascadingAuthenticationState();
 
             builder.Services.AddScoped<SupabaseAuthenticationStateProvider>();
@@ -101,7 +102,11 @@ namespace Grade_tracking_for_scholarship
 
 #endif
             builder.Services.AddSingleton<PurchaseService>();
-            return builder.Build();
+
+            var app = builder.Build();
+            ToastService toastService = app.Services.GetRequiredService<ToastService>();
+            Parser.OnError += msg => toastService.ShowWarning(msg);
+            return app;
 //#if WINDOWS
 //            var mauiWindow = Application.Current!.Windows[0];
 
