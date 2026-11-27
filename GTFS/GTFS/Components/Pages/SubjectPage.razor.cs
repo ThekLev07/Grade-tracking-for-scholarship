@@ -17,6 +17,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private ISubjectService SubjectService { get; set; } = default!;
         [Inject]
         private PurchaseService _purchaseService { get; set; } = default!;
+        [Inject]
+        Grade_tracking_for_scholarship.Models.Advertising.IAdService Ads { get; set; } = default!;
 
         [Parameter]
         public Guid? SubjectId { get; set; }
@@ -41,8 +43,9 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
         protected override void OnInitialized()
         {
-            Ads.PreloadInterstitial();
             DataStorage.OnStateChanged += StateHasChanged;
+            Ads.TryShowInterstitial();
+
         }
 
         protected override void OnParametersSet()
@@ -172,7 +175,11 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             List<float> newGradeList = new();
             foreach (var grade in GradeList)
             {
-                if (Parser.TryParseFloat(grade,"Grade", out float newGrade))
+                if(grade == "")
+                {
+                    continue;
+                }
+                if ( Parser.TryParseFloat(grade,"Grade", out float newGrade))
                 {
                     newGradeList.Add(newGrade);
                 }
@@ -233,14 +240,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             await DeleteSubject();
         }
 
-        private async Task CompleteAction()
-        {
-            // Perform action first.
-            await Task.Delay(100);
-
-            // Show an ad if one is ready and cooldown has passed.
-            Ads.TryShowInterstitial();
-        }
+        
         private async void RemoveAds_Clicked()
         {
             bool success = await _purchaseService.PurchaseRemoveAdsAsync();

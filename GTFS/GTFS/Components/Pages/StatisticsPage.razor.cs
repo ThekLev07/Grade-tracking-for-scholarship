@@ -14,6 +14,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private IRequirementService RequirementService { get; set; } = default!;
         [Inject]
         private ISubjectService SubjectService { get; set; } = default!;
+        [Inject]
+        Grade_tracking_for_scholarship.Models.Advertising.IAdService Ads { get; set; } = default!;
 
         public int SelectedCalculationMetric { get; set; }
         public float ProgramAccumulatedAverage => GetProgramAccumulatedAverage();
@@ -45,6 +47,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         {
             SelectedProgram = DataStorage.Programs.FirstOrDefault();
             SelectedSemester = SelectedProgram?.Semesters?.FirstOrDefault();
+            Ads.TryShowInterstitial();
         }
         private CalculationMetric IntToCalculationMetric(int metric)
         {

@@ -9,7 +9,7 @@ using System.Text;
 
 namespace Grade_tracking_for_scholarship
 {
-    public class Parser
+    public static class Parser
     {
         public static event Action<string>? OnError;
 
@@ -22,7 +22,7 @@ namespace Grade_tracking_for_scholarship
                 retval = parseFunc(value);
                 return true;
             }
-
+            OnError?.Invoke(createError);
             return false;
 
         }
@@ -40,7 +40,6 @@ namespace Grade_tracking_for_scholarship
         {
 
             errorMessage = $"{fieldName} must be a whole number.";
-            OnError?.Invoke(errorMessage);
 
             return TryParseWithError(value, ref errorMessage, (string a) => int.TryParse(a, out _), (string a) => int.Parse(a), out result);
 
@@ -50,19 +49,26 @@ namespace Grade_tracking_for_scholarship
         {
 
             errorMessage = $"{fieldName} must be a positive whole number.";
-            OnError?.Invoke(errorMessage);
 
             return TryParseWithError(value, ref errorMessage, (string a) => int.TryParse(a, out int result) && result >= 0, (string a) => int.Parse(a), out result);
 
         }
         public static bool TryParseNatural(string value, string fieldName, out int result) => TryParseNatural(value, fieldName, out result, out _);
+        public static bool TryParseIntClamp(string value, string fieldName, Range range, out int result, out string errorMessage)
+        {
+
+            errorMessage = $"{fieldName} must be a number between " + range.Start + " and " + range.End + ".";
+
+            return TryParseWithError(value, ref errorMessage, (string a) => int.TryParse(a, out int result) && result >= range.Start.Value && result <= range.End.Value, (string a) => int.Parse(a), out result);
+
+        }
+        public static bool TryParseIntClamp(string value, string fieldName, Range range, out int result) => TryParseIntClamp(value, fieldName, range, out result, out _);
 
 
         public static bool TryParseFloat(string value, string fieldName, out float result, out string errorMessage)
         {
 
             errorMessage = $"{fieldName} must be a number.";
-            OnError?.Invoke(errorMessage);
 
             return TryParseWithError(value, ref errorMessage, (string a) => float.TryParse(a, out _), (string a) => float.Parse(a), out result);
 
@@ -74,18 +80,16 @@ namespace Grade_tracking_for_scholarship
         {
 
             errorMessage = $"{fieldName} is invalid.";
-            OnError?.Invoke(errorMessage);
 
             return TryParseWithError(value, ref errorMessage, (string a) => Enum.TryParse<TEnum>(a, true, out _), (string a) => Enum.Parse<TEnum>(a, true), out result);
 
         }
         public static bool TryParseEnum<TEnum>(string value, string fieldName, out TEnum result) where TEnum : struct, Enum => TryParseEnum<TEnum>(value, fieldName, out result, out _);
-    
+
         public static bool IsNullOrWhiteSpace(string? value, string fieldName, out string errorMessage)
         {
             bool res = string.IsNullOrWhiteSpace(value);
             errorMessage = res ? fieldName + " is required." : "";
-            OnError?.Invoke(errorMessage);
 
             return res;
 

@@ -24,12 +24,12 @@ public sealed class MobileAdService : IAdService
         Auth = inAuth;
     }
 
-    public void PreloadInterstitial()
+    public override void PreloadInterstitial()
     {
         _interstitial.PrepareAd();
     }
 
-    public async Task<bool> TryShowInterstitial()
+    public override async Task<bool> TryShowInterstitial()
     {
 
     if(await Auth.IsPremiumUser()){
