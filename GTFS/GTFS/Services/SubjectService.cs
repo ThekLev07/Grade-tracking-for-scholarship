@@ -216,8 +216,8 @@ namespace Grade_tracking_for_scholarship.Services
                     { "target_semester_id", targetSemesterId }
                 };
 
-                Guid newSubjectId = await supabaseClient.Rpc<Guid>("clone_subject_template", rpcParams);
-
+                var newSubjectId = await supabaseClient.Rpc<Guid>("clone_subject_template", rpcParams);
+                System.Diagnostics.Debug.WriteLine($"Cloned subject ID: {newSubjectId}");
                 var clonedSubject = await supabaseClient
                     .From<Subject>()
                     .Select("*,requirement(*),statistic_group(*,requirement_statistic_group(*))")

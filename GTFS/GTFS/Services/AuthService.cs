@@ -9,10 +9,12 @@ public class AuthService : IAuthService
 {
     private readonly Supabase.Client supabaseClient;
     private readonly DataStorageService ds;
-    public AuthService(Supabase.Client supabaseClient, DataStorageService ds)
+    private readonly ToastService toastService;
+    public AuthService(Supabase.Client supabaseClient, DataStorageService ds, ToastService toastService)
     {
         this.supabaseClient = supabaseClient;
         this.ds = ds;
+        this.toastService = toastService;
     }
 
     public async Task<Session?> RegisterAsync(string email, string password, string username)
@@ -33,8 +35,9 @@ public class AuthService : IAuthService
                 return session;
             }
         }
-        catch
+        catch (Exception ex)
         {
+            toastService.ShowError($"Error during registration: {ex.Message}");
         }
         return null;
     }
@@ -51,8 +54,9 @@ public class AuthService : IAuthService
                 return session;
             }
         }
-        catch
+        catch (Exception ex)
         {
+            toastService.ShowError($"Error during login: {ex.Message}");
         }
         return null;
     }
@@ -70,6 +74,22 @@ public class AuthService : IAuthService
             return false;
         }
         return currentUser.GetType() == UserType.PREMIUM;
+    }
+
+    public async Task SetUserType(UserType userType)
+    {
+        var user = supabaseClient.Auth.CurrentUser;
+        if (user is null)
+        {
+            return;
+        }
+        DBUser? currentUser = await supabaseClient.From<DBUser>().Where(u => u.Id == Guid.Parse(user.Id!)).Single();
+        if (currentUser is null)
+        {
+            return;
+        }
+        currentUser.SetType(userType);
+        await supabaseClient.From<DBUser>().Where(u => u.Id == Guid.Parse(user.Id!)).Update(currentUser);
     }
 
     public async Task LogoutAsync()

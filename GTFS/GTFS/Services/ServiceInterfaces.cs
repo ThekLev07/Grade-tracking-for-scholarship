@@ -10,6 +10,7 @@ namespace Grade_tracking_for_scholarship.Services
         Task<Session?> LoginAsync(string email, string password);
         Task LogoutAsync();
         Task<bool> IsPremiumUser();
+        Task SetUserType(UserType userType);
     }
 
     public interface IProgramService
