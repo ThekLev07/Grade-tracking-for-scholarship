@@ -10,11 +10,13 @@ namespace Grade_tracking_for_scholarship.Services
         private readonly IQuerryService querryService;
 
         private readonly DataStorageService dsService;
-        public RequirementService(Client supabaseClient, IQuerryService querryService, DataStorageService dsService)
+        private readonly ToastService toastService;
+        public RequirementService(Client supabaseClient, IQuerryService querryService, DataStorageService dsService, ToastService toastService)
         {
             this.supabaseClient = supabaseClient;
             this.querryService = querryService;
             this.dsService = dsService;
+            this.toastService = toastService;
         }
 
         public async Task<Subject> AddRequirementToGroup(Guid groupId, Guid requirementId)
@@ -55,6 +57,7 @@ namespace Grade_tracking_for_scholarship.Services
                 throw new Exception($"New score must be smaller or equal to max score: {existingRequirement.MaxScore}");
             }
             Requirement updated = dsService.AddScoreToRequirement(reqId, newScore, prediction);
+            toastService.ShowSuccess("Score updated");
             var res = await supabaseClient
                 .From<Requirement>()
                 .Where(r => r.Id == updated.Id)

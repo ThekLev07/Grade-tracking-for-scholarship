@@ -1,110 +1,110 @@
 ﻿<div class="subject-page__card flex flex-wrap gap-4 p-4 sm:p-5 lg:flex-row lg:items-start lg:justify-between">
-    <div class="flex flex-1 flex-col gap-3">
-        @if (EditingRequirement)
-        {
-            <div class="subject-page__field-grid">
-                <div class="subject-page__field">
-                    <label for="requirement-name-@Requirement.Id">Name</label>
-                    <input id="requirement-name-@Requirement.Id" type="text" @onchange="e => ReqName = e.Value?.ToString() ?? string.Empty" value="@ReqName" />
-                </div>
-                <div class="subject-page__field">
-                    <label for="requirement-type-@Requirement.Id">Type</label>
-                    <select id="requirement-type-@Requirement.Id" @onchange="OnTypeChange">
-                        @foreach (var reqType in Enum.GetValues<RequirementType>())
-                        {
-                            <option value="@reqType" selected="@(reqType == Type)">@reqType</option>
-                        }
-                    </select>
-                </div>
-                <div class="subject-page__field">
-                    <label for="requirement-score-@Requirement.Id">Score</label>
-                    <input id="requirement-score-@Requirement.Id" type="number" @onchange="e => ReqScore = e.Value?.ToString() ?? string.Empty" value="@ReqScore" />
-                </div>
-                <div class="subject-page__field">
-                    <label for="requirement-prediction-@Requirement.Id">Prediction</label>
-                    <input id="requirement-prediction-@Requirement.Id" type="number" @onchange="e => ReqPred = e.Value?.ToString() ?? string.Empty" value="@ReqPred" />
-                </div>
-                <div class="subject-page__field">
-                    <label for="requirement-max-score-@Requirement.Id">Maximum score</label>
-                    <input id="requirement-max-score-@Requirement.Id" type="number" @onchange="e => ReqMaxScore = e.Value?.ToString() ?? string.Empty" value="@ReqMaxScore" />
-                </div>
-            </div>
-        }
-        else
-        {
-            <div>
-                <p class="text-xs font-bold tracking-wider text-[#5c756a] uppercase">Requirement</p>
-                <h3 class="mt-0.5 text-xl font-bold text-[#164b4b]">@(string.IsNullOrWhiteSpace(Requirement.Name) ? "Unnamed requirement" : Requirement.Name)</h3>
-            </div>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div class="rounded-[10px] bg-[#e9edea] px-3.5 py-3">
-                    <span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Type</span>
-                    <span class="mt-0.5 block font-bold text-[#164b4b]">@Requirement.GetType()</span>
-                </div>
-                <div class="rounded-[10px] bg-[#e9edea] px-3.5 py-3">
-                    <span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Result</span>
-                    <span class="mt-0.5 block font-bold text-[#164b4b]">@Requirement.Result / @Requirement.MaxScore</span>
-                </div>
-                <div class="rounded-[10px] bg-[#e9edea] px-3.5 py-3">
-                    <span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Prediction</span>
-                    <span class="mt-0.5 block font-bold text-[#164b4b]">@Requirement.PredictedResult / @Requirement.MaxScore</span>
-                </div>
-            </div>
-        }
-    </div>
+	<div class="flex flex-1 flex-col gap-3">
+		@if (EditingRequirement)
+		{
+			<div class="subject-page__field-grid">
+				<div class="subject-page__field">
+					<label for="requirement-name-@Requirement.Id">Name</label>
+					<input id="requirement-name-@Requirement.Id" type="text" @onchange="e => ReqName = e.Value?.ToString() ?? string.Empty" value="@ReqName" />
+				</div>
+				<div class="subject-page__field">
+					<label for="requirement-type-@Requirement.Id">Type</label>
+					<select id="requirement-type-@Requirement.Id" @onchange="OnTypeChange">
+						@foreach (var reqType in Enum.GetValues<RequirementType>())
+						{
+							<option value="@reqType" selected="@(reqType == Type)">@reqType</option>
+						}
+					</select>
+				</div>
+				<div class="subject-page__field">
+					<label for="requirement-score-@Requirement.Id">Score</label>
+					<input id="requirement-score-@Requirement.Id" type="number" @onchange="e => ReqScore = e.Value?.ToString() ?? string.Empty" value="@ReqScore" />
+				</div>
+				<div class="subject-page__field">
+					<label for="requirement-prediction-@Requirement.Id">Prediction</label>
+					<input id="requirement-prediction-@Requirement.Id" type="number" @onchange="e => ReqPred = e.Value?.ToString() ?? string.Empty" value="@ReqPred" />
+				</div>
+				<div class="subject-page__field">
+					<label for="requirement-max-score-@Requirement.Id">Maximum score</label>
+					<input id="requirement-max-score-@Requirement.Id" type="number" @onchange="e => ReqMaxScore = e.Value?.ToString() ?? string.Empty" value="@ReqMaxScore" />
+				</div>
+			</div>
+		}
+		else
+		{
+			<div>
+				<p class="text-xs font-bold tracking-wider text-[#5c756a] uppercase">Requirement</p>
+				<h3 class="mt-0.5 text-xl font-bold text-[#164b4b]">@(string.IsNullOrWhiteSpace(Requirement.Name) ? "Unnamed requirement" : Requirement.Name)</h3>
+			</div>
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+				<div class="rounded-[10px] bg-[#e9edea] px-3.5 py-3">
+					<span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Type</span>
+					<span class="mt-0.5 block font-bold text-[#164b4b]">@Requirement.GetType()</span>
+				</div>
+				<div class="rounded-[10px] bg-[#e9edea] px-3.5 py-3">
+					<span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Result</span>
+					<span class="mt-0.5 block font-bold text-[#164b4b]">@Requirement.Result/ @Requirement.MaxScore</span>
+				</div>
+				<div class="rounded-[10px] bg-[#e9edea] px-3.5 py-3">
+					<span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Prediction</span>
+					<span class="mt-0.5 block font-bold text-[#164b4b]"><input type="number" placeholder="@Requirement.PredictedResult" @onchange="(e) => FieldChanged(e)" /> / @Requirement.MaxScore</span>
+				</div>
+			</div>
+		}
+	</div>
 
-    <div class="flex shrink-0 flex-nowrap items-center justify-end gap-2.5 lg:min-w-[180px]">
-        <button @onclick="ToggleEditRequirement"
-                class="edit-button shrink-0 whitespace-nowrap"
-                aria-label="@(EditingRequirement ? "Save Requirement" : "Edit Requirement")">
-            @if (EditingRequirement)
-            {
-                <div class="flex items-center gap-2">
-                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path fill-rule="evenodd" clip-rule="evenodd" d="M18.1716 1C18.702 1 19.2107 1.21071 19.5858 1.58579L22.4142 4.41421C22.7893 4.78929 23 5.29799 23 5.82843V20C23 21.6569 21.6569 23 20 23H4C2.34315 23 1 21.6569 1 20V4C1 2.34315 2.34315 1 4 1H18.1716ZM4 3C3.44772 3 3 3.44772 3 4V20C3 20.5523 3.44772 21 4 21L5 21L5 15C5 13.3431 6.34315 12 8 12L16 12C17.6569 12 19 13.3431 19 15V21H20C20.5523 21 21 20.5523 21 20V6.82843C21 6.29799 20.7893 5.78929 20.4142 5.41421L18.5858 3.58579C18.2107 3.21071 17.702 3 17.1716 3H17V5C17 6.65685 15.6569 8 14 8H10C8.34315 8 7 6.65685 7 5V3H4ZM17 21V15C17 14.4477 16.5523 14 16 14L8 14C7.44772 14 7 14.4477 7 15L7 21L17 21ZM9 3H15V5C15 5.55228 14.5523 6 14 6H10C9.44772 6 9 5.55228 9 5V3Z" fill="white"></path>
-                    </svg>
-                    <span>Save</span>
-                </div>
-            }
-            else
-            {
-                <div class="flex items-center gap-2">
-                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M21.2799 6.40005L11.7399 15.94C10.7899 16.89 7.96987 17.33 7.33987 16.7C6.70987 16.07 7.13987 13.25 8.08987 12.3L17.6399 2.75002C17.8754 2.49308 18.1605 2.28654 18.4781 2.14284C18.7956 1.99914 19.139 1.92124 19.4875 1.9139C19.8359 1.90657 20.1823 1.96991 20.5056 2.10012C20.8289 2.23033 21.1225 2.42473 21.3686 2.67153C21.6147 2.91833 21.8083 3.21243 21.9376 3.53609C22.0669 3.85976 22.1294 4.20626 22.1211 4.55471C22.1128 4.90316 22.0339 5.24635 21.8894 5.5635C21.7448 5.88065 21.5375 6.16524 21.2799 6.40005V6.40005Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-                        <path d="M11 4H6C4.93913 4 3.92178 4.42142 3.17163 5.17157C2.42149 5.92172 2 6.93913 2 8V18C2 19.0609 2.42149 20.0783 3.17163 20.8284C3.92178 21.5786 4.93913 22 6 22H17C19.21 22 20 20.2 20 18V13" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-                    </svg>
-                    <span>Edit</span>
-                </div>
-            }
-        </button>
-        @if (EditingRequirement)
-        {
-            <button @onclick="CancelEditRequirement" class="shrink-0 whitespace-nowrap">Cancel</button>
-        }
-        <button @onclick="RequestRequirementDelete" class="subject-page__danger-button shrink-0" aria-label="Delete Requirement">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
-                <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
-            </svg>
-        </button>
-    </div>
+	<div class="flex shrink-0 flex-nowrap items-center justify-end gap-2.5 lg:min-w-[180px]">
+		<button @onclick="ToggleEditRequirement"
+				class="edit-button shrink-0 whitespace-nowrap"
+				aria-label="@(EditingRequirement ? "Save Requirement" : "Edit Requirement")">
+			@if (EditingRequirement)
+			{
+				<div class="flex items-center gap-2">
+					<svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<path fill-rule="evenodd" clip-rule="evenodd" d="M18.1716 1C18.702 1 19.2107 1.21071 19.5858 1.58579L22.4142 4.41421C22.7893 4.78929 23 5.29799 23 5.82843V20C23 21.6569 21.6569 23 20 23H4C2.34315 23 1 21.6569 1 20V4C1 2.34315 2.34315 1 4 1H18.1716ZM4 3C3.44772 3 3 3.44772 3 4V20C3 20.5523 3.44772 21 4 21L5 21L5 15C5 13.3431 6.34315 12 8 12L16 12C17.6569 12 19 13.3431 19 15V21H20C20.5523 21 21 20.5523 21 20V6.82843C21 6.29799 20.7893 5.78929 20.4142 5.41421L18.5858 3.58579C18.2107 3.21071 17.702 3 17.1716 3H17V5C17 6.65685 15.6569 8 14 8H10C8.34315 8 7 6.65685 7 5V3H4ZM17 21V15C17 14.4477 16.5523 14 16 14L8 14C7.44772 14 7 14.4477 7 15L7 21L17 21ZM9 3H15V5C15 5.55228 14.5523 6 14 6H10C9.44772 6 9 5.55228 9 5V3Z" fill="white"></path>
+					</svg>
+					<span>Save</span>
+				</div>
+			}
+			else
+			{
+				<div class="flex items-center gap-2">
+					<svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<path d="M21.2799 6.40005L11.7399 15.94C10.7899 16.89 7.96987 17.33 7.33987 16.7C6.70987 16.07 7.13987 13.25 8.08987 12.3L17.6399 2.75002C17.8754 2.49308 18.1605 2.28654 18.4781 2.14284C18.7956 1.99914 19.139 1.92124 19.4875 1.9139C19.8359 1.90657 20.1823 1.96991 20.5056 2.10012C20.8289 2.23033 21.1225 2.42473 21.3686 2.67153C21.6147 2.91833 21.8083 3.21243 21.9376 3.53609C22.0669 3.85976 22.1294 4.20626 22.1211 4.55471C22.1128 4.90316 22.0339 5.24635 21.8894 5.5635C21.7448 5.88065 21.5375 6.16524 21.2799 6.40005V6.40005Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+						<path d="M11 4H6C4.93913 4 3.92178 4.42142 3.17163 5.17157C2.42149 5.92172 2 6.93913 2 8V18C2 19.0609 2.42149 20.0783 3.17163 20.8284C3.92178 21.5786 4.93913 22 6 22H17C19.21 22 20 20.2 20 18V13" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+					</svg>
+					<span>Edit</span>
+				</div>
+			}
+		</button>
+		@if (EditingRequirement)
+		{
+			<button @onclick="CancelEditRequirement" class="shrink-0 whitespace-nowrap">Cancel</button>
+		}
+		<button @onclick="RequestRequirementDelete" class="subject-page__danger-button shrink-0" aria-label="Delete Requirement">
+			<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
+				<path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
+			</svg>
+		</button>
+	</div>
 
-    @if (DeleteConfirmationRequested)
-    {
-        <div class="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e6a4a4] bg-[#fff1f1] px-4 py-3 text-[#850707]" role="alert">
-            <span>Delete <strong>@Requirement.Name</strong>? This cannot be undone.</span>
-            <div class="flex flex-wrap items-center gap-2.5">
-                <button @onclick="ConfirmRequirementDelete" class="subject-page__danger-button">Delete requirement</button>
-                <button @onclick="CancelRequirementDelete">Keep requirement</button>
-            </div>
-        </div>
-    }
+	@if (DeleteConfirmationRequested)
+	{
+		<div class="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e6a4a4] bg-[#fff1f1] px-4 py-3 text-[#850707]" role="alert">
+			<span>Delete <strong>@Requirement.Name</strong>? This cannot be undone.</span>
+			<div class="flex flex-wrap items-center gap-2.5">
+				<button @onclick="ConfirmRequirementDelete" class="subject-page__danger-button">Delete requirement</button>
+				<button @onclick="CancelRequirementDelete">Keep requirement</button>
+			</div>
+		</div>
+	}
 </div>
 
 @code {
 @using Grade_tracking_for_scholarship.Models.Tables;
 @using Grade_tracking_for_scholarship.Services;
 
-    [Inject]
+	[Inject]
 private IRequirementService requirementService { get; set; } = default!;
 [Parameter]
 public Requirement Requirement { get; set; } = default!;
@@ -123,72 +123,83 @@ private bool DeleteConfirmationRequested;
 
 protected override void OnParametersSet()
 {
-    ReqScore = Requirement.Result.ToString();
-    ReqMaxScore = Requirement.MaxScore.ToString();
-    ReqPred = Requirement.PredictedResult.ToString();
-    Type = Requirement.GetType();
-    ReqName = Requirement.Name;
+	ReqScore = Requirement.Result.ToString();
+	ReqMaxScore = Requirement.MaxScore.ToString();
+	ReqPred = Requirement.PredictedResult.ToString();
+	Type = Requirement.GetType();
+	ReqName = Requirement.Name;
 }
 
 private void RequestRequirementDelete()
 {
-    DeleteConfirmationRequested = true;
+	DeleteConfirmationRequested = true;
 }
 
 private void CancelRequirementDelete()
 {
-    DeleteConfirmationRequested = false;
+	DeleteConfirmationRequested = false;
 }
 
 private async Task ConfirmRequirementDelete()
 {
-    DeleteConfirmationRequested = false;
-    await DeleteRequirement();
+	DeleteConfirmationRequested = false;
+	await DeleteRequirement();
 }
 
 private async Task DeleteRequirement()
 {
-    await requirementService.RemoveRequirementFromSubject(Requirement.SubjectId, Requirement.Id);
+	await requirementService.RemoveRequirementFromSubject(Requirement.SubjectId, Requirement.Id);
 }
 
 private void OnTypeChange(ChangeEventArgs args)
 {
-    Parser.TryParseEnum<RequirementType>(args.Value?.ToString(), "Requirement Type", out RequirementType parsed);
-    Type = parsed;
+	Parser.TryParseEnum<RequirementType>(args.Value?.ToString(), "Requirement Type", out RequirementType parsed);
+	Type = parsed;
 }
 
 private async Task ToggleEditRequirement()
 {
-    if (!EditingRequirement)
-    {
-        OriginalReqMaxScore = ReqMaxScore;
-        OriginalReqScore = ReqScore;
-        OriginalReqPred = ReqPred;
-        OriginalReqName = ReqName;
-        OriginalType = Type;
-        EditingRequirement = true;
-        return;
-    }
+	if (!EditingRequirement)
+	{
+		OriginalReqMaxScore = ReqMaxScore;
+		OriginalReqScore = ReqScore;
+		OriginalReqPred = ReqPred;
+		OriginalReqName = ReqName;
+		OriginalType = Type;
+		EditingRequirement = true;
+		return;
+	}
 
-    if (EditingRequirement)
-    {
-        Parser.TryParseFloat(ReqScore, "Score", out float newScore);
-        Parser.TryParseFloat(ReqMaxScore, "Max Score", out float newMaxScore);
-        Parser.TryParseFloat(ReqPred, "Predicted Score", out float newPred);
-        await requirementService.ModifyRequirement(Requirement.Id, Type, ReqName, newMaxScore);
-        await requirementService.AddScoreToRequirement(Requirement.Id, newScore, false);
-        await requirementService.AddScoreToRequirement(Requirement.Id, newPred, true);
-    }
-    EditingRequirement = false;
+	if (EditingRequirement)
+	{
+		Parser.TryParseFloat(ReqScore, "Score", out float newScore);
+		Parser.TryParseFloat(ReqMaxScore, "Max Score", out float newMaxScore);
+		Parser.TryParseFloat(ReqPred, "Predicted Score", out float newPred);
+		await requirementService.ModifyRequirement(Requirement.Id, Type, ReqName, newMaxScore);
+		await requirementService.AddScoreToRequirement(Requirement.Id, newScore, false);
+		await requirementService.AddScoreToRequirement(Requirement.Id, newPred, true);
+	}
+	EditingRequirement = false;
 }
 
 private void CancelEditRequirement()
 {
-    ReqMaxScore = OriginalReqMaxScore;
-    ReqScore = OriginalReqScore;
-    ReqPred = OriginalReqPred;
-    ReqName = OriginalReqName;
-    Type = OriginalType;
-    EditingRequirement = false;
+	ReqMaxScore = OriginalReqMaxScore;
+	ReqScore = OriginalReqScore;
+	ReqPred = OriginalReqPred;
+	ReqName = OriginalReqName;
+	Type = OriginalType;
+	EditingRequirement = false;
 }
+private async Task FieldChanged(ChangeEventArgs args)
+{
+	string? newValue = args.Value?.ToString();
+	if (!Parser.IsNullOrWhiteSpace(newValue, "Prediction", out _) && Parser.TryParseIntClamp(newValue!, "Prediction", 0..(int)(Requirement.MaxScore), out int newScore))
+	{
+
+		await requirementService.AddScoreToRequirement(Requirement.Id, newScore, true);
+	}
+
+}
+
 }

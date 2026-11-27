@@ -15,6 +15,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         private IProgramService ProgramService { get; set; } = default!;
         [Inject]
         private NavigationManager NavigationManager { get; set; } = default!;
+        [Inject]
+        Grade_tracking_for_scholarship.Models.Advertising.IAdService Ads { get; set; } = default!;
 
         [Parameter]
         public Guid ProgramId { get; set; }
@@ -34,6 +36,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         {
             dsService.OnStateChanged += HandleStateChanged;
             RefreshProgramState();
+            Ads.TryShowInterstitial();
         }
 
         protected override void OnParametersSet()

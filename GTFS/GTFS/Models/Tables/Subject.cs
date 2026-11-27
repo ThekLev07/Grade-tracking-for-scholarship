@@ -62,13 +62,26 @@ public class Subject : BaseModel
             float threshold = GradeTable.ValueList[i];
             if (total < threshold)
             {
-                return i+1;
+                return GetRealGradeFromGradetablePosition(i);//i+1;
             }
         }
-        return GradeTable.ValueList.Count+1;
+        return GetRealGradeFromGradetablePosition(GradeTable.ValueList.Count); //GradeTable.ValueList.Count+1;
     }
 
-
+    int GetRealGradeFromGradetablePosition(int gradetablePosition)
+    {
+        switch (GradeTable.ValueList.Count)
+        {
+            case 1:
+                return (gradetablePosition == 0) ? 1 : 5;
+            case 2:
+                return (gradetablePosition == 0) ? 1 : (gradetablePosition == 1) ? 3 : 5;
+            case 4:
+                return gradetablePosition+1;
+            default:
+                return 0;
+        }
+    }
     public bool HasAnyRequirement()
     {
         return Requirements?.Count > 0;

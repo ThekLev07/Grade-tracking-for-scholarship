@@ -5,6 +5,7 @@
 @inject SupabaseAuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Navigation
 @inject DataStorageService DataStorageService
+@inject Grade_tracking_for_scholarship.Models.Advertising.IAdService Ads
 
 <div class="flex items-center justify-center py-2 border-solid border-b-3 border-white">
     <div class="">
@@ -25,11 +26,17 @@
                     <NavLink class="!text-white font-bold" href="" Match="NavLinkMatch.All">
                         <div class="flex justify-center items-center py-3 hover:bg-[#91b99a]">
                             <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-down-circle-fill" viewBox="0 0 16 16">
+                                <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.5 4.5a.5.5 0 0 0-1 0v5.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293z" />
+                            </svg>
                             Home
                         </div>
                     </NavLink>
                     <NavLink class="!text-white font-bold" href="statisticsPage" Match="NavLinkMatch.All">
                         <div class="flex justify-center items-center py-3 hover:bg-[#91b99a]">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-graph-up-arrow" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd" d="M0 0h1v15h15v1H0zm10 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.9l-3.613 4.417a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61L13.445 4H10.5a.5.5 0 0 1-.5-.5" />
+                            </svg>
                             Statistics
                         </div>
                     </NavLink>
@@ -119,6 +126,7 @@
     {
         DataStorageService.OnStateChanged += StateHasChanged;
         CheckPremium();
+        Ads.PreloadInterstitial();
     }
     async Task CheckPremium()
     {

@@ -6,13 +6,16 @@ namespace Grade_tracking_for_scholarship.Models.Advertising
 {
     internal class DesktopAdService : IAdService
     {
-        public void PreloadInterstitial()
+        
+
+        public override void PreloadInterstitial()
         {
         }
 
-        Task<bool> IAdService.TryShowInterstitial()
+        public override Task<bool> TryShowInterstitial()
         {
-            throw new NotImplementedException();
+            return Task.FromResult(false);
         }
+
     }
 }

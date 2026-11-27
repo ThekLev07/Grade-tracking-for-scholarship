@@ -38,40 +38,46 @@
 
 @using Grade_tracking_for_scholarship.Services;
 
+
     [Inject]
-private IRequirementService requirementService { get; set; } = default!;
-[Parameter]
-public Guid SubjectId { get; set; }
-[Parameter] public EventCallback OnCancelClicked { get; set; }
-private List<string> Values = new();
-private bool isCreating = false;
-private List<string> createError = new();
+    private IRequirementService requirementService { get; set; } = default!;
+    [Inject]
+    private ToastService toastService { get; set; } = default!;
+    [Parameter]
+    public Guid SubjectId { get; set; }
+    [Parameter] public EventCallback OnCancelClicked { get; set; }
+    private List<string> Values = new();
+    private bool isCreating = false;
 
-private void FieldChanged(ChangeEventArgs args)
-{
-    string? newValue = args.Value?.ToString();
-    if (!string.IsNullOrWhiteSpace(newValue))
+    private void FieldChanged(ChangeEventArgs args)
     {
-        Values.Add(newValue);
+        string? newValue = args.Value?.ToString();
+        if (!string.IsNullOrWhiteSpace(newValue))
+        {
+            Values.Add(newValue);
+        }
     }
-}
 
-private async Task CreateGradeTable()
-{
-    isCreating = true;
-        createError = new();
+    private async Task CreateGradeTable()
+    {
+        isCreating = true;
         if (Values.Count == 0)
         {
-            createError.Add("Add at least one grade threshold.");
+        toastService.ShowError("Add at least one grade threshold.");
+            isCreating = false;
+            return;
+        }
+        if (Values.Count == 3)
+        {
+        toastService.ShowError("A subject with 4 grades are invalid.");
             isCreating = false;
             return;
         }
     List<float> floatList = new();
     for (int i = 0; i < Values.Count; i++)
     {
-        if (!Parser.TryParseFloat(Values[i], "Grade " + (i+2), out float parsed, out string error))
+        if (!Parser.TryParseFloat(Values[i], "Grade " + (i+2), out float parsed))
             {
-            createError.Add(error);
                 isCreating = false;
                 return;
             }
