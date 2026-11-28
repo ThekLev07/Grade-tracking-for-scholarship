@@ -13,14 +13,14 @@
     else
     {
         <div class="mb-5 flex w-full flex-col justify-between gap-4 lg:flex-row lg:items-center">
-            <div class="h-10">
+            <div class="min-w-0 flex-1">
                 @if (EditingProgram)
                 {
-                    <input type="text" disabled="@(!EditingProgram)" class="program-name-input !text-3xl font-bold" @onchange="e => ProgramName = e.Value?.ToString() ?? string.Empty" value="@ProgramName" />
-                } 
+                    <input type="text" disabled="@(!EditingProgram)" class="program-name-input w-full !text-3xl font-bold" @onchange="e => ProgramName = e.Value?.ToString() ?? string.Empty" value="@ProgramName" />
+                }
                 else
                 {
-                    <h1 class="!text-4xl font-bold">@ProgramName</h1>
+                    <h1 class="!text-4xl font-bold break-words">@ProgramName</h1>
                 }
             </div>
             <div class="flex shrink-0 flex-nowrap items-center gap-3">
@@ -30,7 +30,7 @@
                     @if (EditingProgram)
                     {
                         <div class="flex items-center gap-2">
-                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path fill-rule="evenodd" clip-rule="evenodd" d="M18.1716 1C18.702 1 19.2107 1.21071 19.5858 1.58579L22.4142 4.41421C22.7893 4.78929 23 5.29799 23 5.82843V20C23 21.6569 21.6569 23 20 23H4C2.34315 23 1 21.6569 1 20V4C1 2.34315 2.34315 1 4 1H18.1716ZM4 3C3.44772 3 3 3.44772 3 4V20C3 20.5523 3.44772 21 4 21L5 21L5 15C5 13.3431 6.34315 12 8 12L16 12C17.6569 12 19 13.3431 19 15V21H20C20.5523 21 21 20.5523 21 20V6.82843C21 6.29799 20.7893 5.78929 20.4142 5.41421L18.5858 3.58579C18.2107 3.21071 17.702 3 17.1716 3H17V5C17 6.65685 15.6569 8 14 8H10C8.34315 8 7 6.65685 7 5V3H4ZM17 21V15C17 14.4477 16.5523 14 16 14L8 14C7.44772 14 7 14.4477 7 15L7 21L17 21ZM9 3H15V5C15 5.55228 14.5523 6 14 6H10C9.44772 6 9 5.55228 9 5V3Z" fill="white"></path>
                             </svg>
                             <span>Save</span>
@@ -39,10 +39,11 @@
                     else
                     {
                         <div class="flex items-center gap-2">
-                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M21.2799 6.40005L11.7399 15.94C10.7899 16.89 7.96987 17.33 7.33987 16.7C6.70987 16.07 7.13987 13.25 8.08987 12.3L17.6399 2.75002C17.8754 2.49308 18.1605 2.28654 18.4781 2.14284C18.7956 1.99914 19.139 1.92124 19.4875 1.9139C19.8359 1.90657 20.1823 1.96991 20.5056 2.10012C20.8289 2.23033 21.1225 2.42473 21.3686 2.67153C21.6147 2.91833 21.8083 3.21243 21.9376 3.53609C22.0669 3.85976 22.1294 4.20626 22.1211 4.55471C22.1128 4.90316 22.0339 5.24635 21.8894 5.5635C21.7448 5.88065 21.5375 6.16524 21.2799 6.40005V6.40005Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
                                 <path d="M11 4H6C4.93913 4 3.92178 4.42142 3.17163 5.17157C2.42149 5.92172 2 6.93913 2 8V18C2 19.0609 2.42149 20.0783 3.17163 20.8284C3.92178 21.5786 4.93913 22 6 22H17C19.21 22 20 20.2 20 18V13" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
                             </svg>
+                            <span>Edit</span>
                         </div>
                     }
                 </button>
@@ -57,6 +58,7 @@
                 </button>
             </div>
         </div>
+
         @if (ProgramDeleteConfirmationRequested)
         {
             <div class="subject-page__confirm" role="alert">
@@ -67,18 +69,14 @@
                 </div>
             </div>
         }
+
         @if (ProgramData.Semesters is null || ProgramData.Semesters.Count == 0)
         {
             <div>No semesters available for this program.</div>
-            <div class="flex w-full flex-wrap gap-3 lg:items-center">
-                <button @onclick="AddSemester" class="w-full shrink-0 lg:w-auto">
-                    <div class="flex items-center gap-2">
-                        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" stroke="#ffffff"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --> <title></title> <g id="Complete"> <g id="add-square"> <g> <rect data-name="--Rectangle" fill="none" height="20" id="_--Rectangle" rx="2" ry="2" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" width="20" x="2" y="2"></rect> <line fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" x1="15.5" x2="8.5" y1="12" y2="12"></line> <line fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" x1="12" x2="12" y1="15.5" y2="8.5"></line> </g> </g> </g> </g></svg>
-                        Add Semester
-                    </div>
-                </button>
-                <button @onclick="ToggleSemesterTemplateSelector" class=" w-full shrink-0 lg:w-auto">
-                    Apply semester template
+            <div class="flex w-full flex-wrap items-center gap-2.5">
+                <button @onclick="AddSemester" class="shrink-0 whitespace-nowrap">+ Add</button>
+                <button @onclick="ToggleSemesterTemplateSelector" class="shrink-0 whitespace-nowrap !border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]">
+                    Template
                 </button>
             </div>
             @if (SelectingSemesterTemplate)
@@ -88,9 +86,9 @@
         }
         else
         {
-            <div class="flex flex-col lg:flex-row justify-between w-full gap-5">
-                <div class="flex items-center w-full lg:w-1/4 gap-5">
-                    <label for="semester-select">Semester</label>
+            <div class="flex w-full flex-col justify-between gap-4 lg:flex-row lg:items-center">
+                <div class="flex w-full items-center gap-4 lg:w-1/3">
+                    <label for="semester-select" class="shrink-0">Semester</label>
                     <select id="semester-select"
                             value="@SelectedSemester?.Id"
                             class="w-full"
@@ -101,23 +99,21 @@
                         }
                     </select>
                 </div>
-                <div class="flex justify-between lg:justify-end w-full lg:w-3/4 gap-4 items-center">
-                    <button @onclick="AddSemester">
-                        <div class="flex items-center gap-2">
-                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" stroke="#ffffff"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --> <title></title> <g id="Complete"> <g id="add-square"> <g> <rect data-name="--Rectangle" fill="none" height="20" id="_--Rectangle" rx="2" ry="2" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" width="20" x="2" y="2"></rect> <line fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" x1="15.5" x2="8.5" y1="12" y2="12"></line> <line fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" x1="12" x2="12" y1="15.5" y2="8.5"></line> </g> </g> </g> </g></svg>
-                            Add Semester
-                        </div>
-                    </button>
-                    <button @onclick="ToggleSemesterTemplateSelector" class="">
-                        Apply semester template
-                    </button>
-                    <button @onclick="RequestSemesterDelete" class="subject-page__danger-button">
+                <div class="flex w-full flex-nowrap items-center justify-end gap-3 lg:w-2/3">
+                    <div class="flex items-center gap-2">
+                        <button @onclick="AddSemester" class="shrink-0 whitespace-nowrap">+ Add</button>
+                        <button @onclick="ToggleSemesterTemplateSelector" class="shrink-0 whitespace-nowrap !border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]">
+                            Template
+                        </button>
+                    </div>
+                    <button @onclick="RequestSemesterDelete" class="subject-page__danger-button shrink-0" aria-label="Delete semester">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
                             <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
                         </svg>
                     </button>
                 </div>
             </div>
+
             @if (SelectingSemesterTemplate)
             {
                 <TemplateSelectorCard Type="TemplateType.SEMESTER" ParentId="@ProgramId" />
@@ -128,26 +124,24 @@
                     <span>Delete the selected semester and its contents?</span>
                     <div class="subject-page__toolbar-actions">
                         <button @onclick="ConfirmSemesterDelete" class="subject-page__danger-button">Delete semester</button>
-                        <button @onclick="CancelSemesterDelete" class="">Keep semester</button>
+                        <button @onclick="CancelSemesterDelete">Keep semester</button>
                     </div>
                 </div>
             }
 
             <div class="flex w-full flex-col gap-3">
-                <div class="flex w-full flex-col justify-between gap-3 lg:flex-row lg:items-center">
+                <div class="flex w-full items-center justify-between gap-3">
                     <h2 class="!text-2xl font-bold">Subjects</h2>
-                    <button @onclick="AddSubject" disabled="@CreatingSubject" class="w-full shrink-0 lg:w-auto">
-                        <div class="flex items-center gap-2">
-                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" stroke="#ffffff"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --> <title></title> <g id="Complete"> <g id="add-square"> <g> <rect data-name="--Rectangle" fill="none" height="20" id="_--Rectangle" rx="2" ry="2" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" width="20" x="2" y="2"></rect> <line fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" x1="15.5" x2="8.5" y1="12" y2="12"></line> <line fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" x1="12" x2="12" y1="15.5" y2="8.5"></line> </g> </g> </g> </g></svg>
-                            Add Subject
-                        </div>
-                    </button>
-                    <button @onclick="ToggleSubjectTemplateSelector"
-                            disabled="@CreatingSubject"
-                            class=" w-full shrink-0 lg:w-auto">
-                        Apply subject template
-                    </button>
+                    <div class="flex shrink-0 items-center gap-2">
+                        <button @onclick="AddSubject" disabled="@CreatingSubject" class="shrink-0 whitespace-nowrap">+ Add</button>
+                        <button @onclick="ToggleSubjectTemplateSelector"
+                                disabled="@CreatingSubject"
+                                class="shrink-0 whitespace-nowrap !border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]">
+                            Template
+                        </button>
+                    </div>
                 </div>
+
                 @if (SelectedSemester?.Subjects is null || SelectedSemester.Subjects.Count == 0)
                 {
                     <div>No subjects available for this semester.</div>
@@ -156,10 +150,10 @@
                 {
                     <TemplateSelectorCard Type="TemplateType.SUBJECT" ParentId="@SelectedSemester.Id" />
                 }
-                    @if (CreatingSubject)
-				    {
-					    <SubjectCreator SemesterId="@SelectedSemester!.Id" OnCancelClicked="CancelSubjectCreation" />
-				    }
+                @if (CreatingSubject)
+                {
+                    <SubjectCreator SemesterId="@SelectedSemester!.Id" OnCancelClicked="CancelSubjectCreation" />
+                }
 
                 <div class="flex w-full flex-col gap-3">
                     @if (SelectedSemester is not null && SelectedSemester.Subjects is not null)
@@ -170,7 +164,7 @@
                                class="group flex w-full flex-col gap-4 rounded-xl border-2 border-[#c8d3ce] bg-white p-5 duration-200 hover:border-[#216869] hover:shadow-md lg:flex-row lg:items-center lg:justify-between">
                                 <div class="flex items-center gap-3.5">
                                     <div>
-                                        <div class="font-bold text-lg text-[#216869] transition-colors">@subject.Name</div>
+                                        <div class="text-lg font-bold text-[#216869] transition-colors">@subject.Name</div>
                                         <div class="text-xs text-gray-500">Click to view details</div>
                                     </div>
                                 </div>

@@ -35,19 +35,31 @@
 			<div>
 				<p class="text-xs font-bold tracking-wider text-[#5c756a] uppercase">Requirement</p>
 				<h3 class="mt-0.5 text-xl font-bold text-[#164b4b]">@(string.IsNullOrWhiteSpace(Requirement.Name) ? "Unnamed requirement" : Requirement.Name)</h3>
-			</div>
-			<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-				<div class="rounded-[10px] bg-[#e9edea] px-3.5 py-3">
-					<span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Type</span>
-					<span class="mt-0.5 block font-bold text-[#164b4b]">@Requirement.GetType()</span>
-				</div>
-				<div class="rounded-[10px] bg-[#e9edea] px-3.5 py-3">
-					<span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Result</span>
-					<span class="mt-0.5 block font-bold text-[#164b4b]">@Requirement.Result/ @Requirement.MaxScore</span>
-				</div>
-				<div class="rounded-[10px] bg-[#e9edea] px-3.5 py-3">
-					<span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Prediction</span>
-					<span class="mt-0.5 block font-bold text-[#164b4b]"><input type="number" placeholder="@Requirement.PredictedResult" @onchange="(e) => FieldChanged(e)" /> / @Requirement.MaxScore</span>
+				<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+					<div class="flex h-full flex-col justify-between rounded-[10px] bg-[#e9edea] px-3.5 py-3">
+						<span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Type</span>
+						<div class="mt-1 flex flex-1 items-center">
+							<span class="font-bold text-[#164b4b]">@Requirement.GetType()</span>
+						</div>
+					</div>
+
+					<div class="flex h-full flex-col justify-between rounded-[10px] bg-[#e9edea] px-3.5 py-3">
+						<span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Result</span>
+						<div class="mt-1 flex flex-1 items-center">
+							<span class="font-bold text-[#164b4b]">@Requirement.Result / @Requirement.MaxScore</span>
+						</div>
+					</div>
+
+					<div class="flex h-full flex-col justify-between rounded-[10px] bg-[#e9edea] px-3.5 py-3">
+						<span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Prediction</span>
+						<div class="mt-1 flex flex-1 items-center gap-1.5 font-bold text-[#164b4b]">
+							<input class="w-20 min-w-0 !px-2.5 !py-1 text-center font-bold"
+								   type="number"
+								   placeholder="@Requirement.PredictedResult"
+								   @onchange="(e) => FieldChanged(e)" />
+							<span class="shrink-0 whitespace-nowrap">/ @Requirement.MaxScore</span>
+						</div>
+					</div>
 				</div>
 			</div>
 		}
@@ -195,10 +207,7 @@ private async Task FieldChanged(ChangeEventArgs args)
 	string? newValue = args.Value?.ToString();
 	if (!Parser.IsNullOrWhiteSpace(newValue, "Prediction", out _) && Parser.TryParseIntClamp(newValue!, "Prediction", 0..(int)(Requirement.MaxScore), out int newScore))
 	{
-
 		await requirementService.AddScoreToRequirement(Requirement.Id, newScore, true);
 	}
-
 }
-
 }

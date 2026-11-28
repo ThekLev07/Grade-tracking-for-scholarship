@@ -1,68 +1,87 @@
 ﻿@using Grade_tracking_for_scholarship.Models.Tables
 @using Grade_tracking_for_scholarship.Services
 
-<section class="reusable-component__card template-selector" aria-labelledby="template-selector-title">
-    <div class="template-selector__header">
+<section class="flex min-w-0 flex-col gap-4 rounded-xl border-2 border-[#a8c9ad] bg-white p-4 shadow-sm sm:p-5" aria-labelledby="template-selector-title">
+    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[#dce1de] pb-3.5">
         <div>
-            <p class="subject-page__eyebrow">Templates</p>
-            <h2 id="template-selector-title" class="subject-page__section-title">
+            <p class="text-xs font-bold tracking-wider text-[#5c756a] uppercase">Templates</p>
+            <h2 id="template-selector-title" class="mt-0.5 text-xl font-bold text-[#164b4b] sm:text-2xl">
                 Select a @Type.ToString().ToLowerInvariant() template
             </h2>
         </div>
-        <span class="template-selector__count">@FilteredTemplateCount available</span>
+        <span class="shrink-0 rounded-full border border-[#c8d3ce] bg-[#e9edea] px-3.5 py-1 text-xs font-bold text-[#216869]">
+            @FilteredTemplateCount available
+        </span>
     </div>
 
-    <div class="subject-page__field-grid template-selector__filters">
-        <div class="subject-page__field">
-            <label for="template-name-filter">@(Type == TemplateType.SEMESTER ? "Program name" : "Subject name")</label>
+    <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <div class="flex flex-col gap-1.5">
+            <label for="template-name-filter" class="text-xs font-bold tracking-wider text-[#216869] uppercase">
+                @(Type == TemplateType.SEMESTER ? "Program name" : "Subject name")
+            </label>
             <input id="template-name-filter"
                    type="search"
+                   class="w-full"
                    placeholder="Filter by name"
                    @bind="NameFilter"
                    @bind:event="oninput" />
         </div>
         @if (Type == TemplateType.SEMESTER)
         {
-            <div class="subject-page__field">
-                <label for="template-number-filter">Semester number</label>
-                <input id="template-number-filter" type="number" min="1" placeholder="Any number" @bind="NumberFilter" />
+            <div class="flex flex-col gap-1.5">
+                <label for="template-number-filter" class="text-xs font-bold tracking-wider text-[#216869] uppercase">Semester number</label>
+                <input id="template-number-filter"
+                       type="number"
+                       min="1"
+                       class="w-full"
+                       placeholder="Any number"
+                       @bind="NumberFilter" />
             </div>
         }
     </div>
 
     @if (!string.IsNullOrWhiteSpace(ErrorMessage))
     {
-        <div class="template-selector__error" role="alert">@ErrorMessage</div>
+        <div class="rounded-xl border border-[#e6a4a4] bg-[#fff1f1] px-4 py-3 text-sm font-semibold text-[#850707]" role="alert">
+            @ErrorMessage
+        </div>
     }
     else if (IsLoading)
     {
-        <div class="subject-page__empty-state">Loading templates...</div>
+        <div class="rounded-xl border border-dashed border-[#a8c9ad] bg-[#e9edea] p-4 text-sm font-medium text-[#5c756a]">
+            Loading templates...
+        </div>
     }
     else if (FilteredTemplateCount == 0)
     {
-        <div class="subject-page__empty-state">No matching templates found.</div>
+        <div class="rounded-xl border border-dashed border-[#a8c9ad] bg-[#e9edea] p-4 text-sm font-medium text-[#5c756a]">
+            No matching templates found.
+        </div>
     }
     else if (Type == TemplateType.SEMESTER)
     {
-        <div class="template-selector__results">
+        <div class="flex flex-col gap-3">
             @foreach (var semester in GetFilteredSemesters())
             {
-                <article class="template-selector__template-card">
-                    <div class="reusable-component__card-content">
-                        <h3>@semester.ProgramName</h3>
-                        <div class="reusable-component__metadata">
-                            <div class="reusable-component__metadata-item">
-                                <span class="reusable-component__metadata-label">Semester</span>
-                                <span class="reusable-component__metadata-value">@semester.Number</span>
+                <article class="flex flex-col gap-4 rounded-xl border border-[#c8d3ce] bg-[#f9fbfa] p-4 transition-colors hover:border-[#216869] lg:flex-row lg:items-center lg:justify-between">
+                    <div class="flex min-w-0 flex-1 flex-col gap-2.5">
+                        <h3 class="truncate text-lg font-bold text-[#164b4b]">@semester.ProgramName</h3>
+                        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <div class="rounded-[10px] bg-[#e9edea] px-3.5 py-2.5">
+                                <span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Semester</span>
+                                <span class="mt-0.5 block font-bold text-[#164b4b]">@semester.Number</span>
                             </div>
-                            <div class="reusable-component__metadata-item">
-                                <span class="reusable-component__metadata-label">Term</span>
-                                <span class="reusable-component__metadata-value">@semester.Year - @(semester.Fall ? "Fall" : "Spring")</span>
+                            <div class="rounded-[10px] bg-[#e9edea] px-3.5 py-2.5">
+                                <span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Term</span>
+                                <span class="mt-0.5 block font-bold text-[#164b4b]">@semester.Year - @(semester.Fall ? "Fall" : "Spring")</span>
                             </div>
                         </div>
                     </div>
-                    <div class="reusable-component__card-actions">
-                        <button @onclick="() => CloneSemesterTemplate(semester.Id)" disabled="@IsCloning">
+                    <div class="flex shrink-0 items-center justify-end">
+                        <button type="button"
+                                class="shrink-0 whitespace-nowrap"
+                                @onclick="() => CloneSemesterTemplate(semester.Id)"
+                                disabled="@IsCloning">
                             @(IsCloning ? "Cloning..." : "Use template")
                         </button>
                     </div>
@@ -72,21 +91,24 @@
     }
     else
     {
-        <div class="template-selector__results">
+        <div class="flex flex-col gap-3">
             @foreach (var subject in GetFilteredSubjects())
             {
-                <article class="template-selector__template-card">
-                    <div class="reusable-component__card-content">
-                        <h3>@subject.Name</h3>
-                        <div class="reusable-component__metadata">
-                            <div class="reusable-component__metadata-item">
-                                <span class="reusable-component__metadata-label">Credits</span>
-                                <span class="reusable-component__metadata-value">@subject.Credit</span>
+                <article class="flex flex-col gap-4 rounded-xl border border-[#c8d3ce] bg-[#f9fbfa] p-4 transition-colors hover:border-[#216869] lg:flex-row lg:items-center lg:justify-between">
+                    <div class="flex min-w-0 flex-1 flex-col gap-2.5">
+                        <h3 class="truncate text-lg font-bold text-[#164b4b]">@subject.Name</h3>
+                        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <div class="rounded-[10px] bg-[#e9edea] px-3.5 py-2.5">
+                                <span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Credits</span>
+                                <span class="mt-0.5 block font-bold text-[#164b4b]">@subject.Credit</span>
                             </div>
                         </div>
                     </div>
-                    <div class="reusable-component__card-actions">
-                        <button @onclick="() => CloneSubjectTemplate(subject.Id)" disabled="@IsCloning">
+                    <div class="flex shrink-0 items-center justify-end">
+                        <button type="button"
+                                class="shrink-0 whitespace-nowrap"
+                                @onclick="() => CloneSubjectTemplate(subject.Id)"
+                                disabled="@IsCloning">
                             @(IsCloning ? "Cloning..." : "Use template")
                         </button>
                     </div>

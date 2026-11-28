@@ -1,72 +1,95 @@
-﻿<div class="reusable-component">
-<div class="subject-page__field-grid">
-    <div class="subject-page__field">
-        <label for="new-subject-name">Subject name</label>
-        <input id="new-subject-name" placeholder="e.g. Mathematics" @bind="subjectName" />
+﻿<div class="flex min-w-0 flex-col gap-4 rounded-xl border-2 border-[#a8c9ad] bg-white p-4 shadow-sm sm:p-5">
+    <div class="flex flex-col gap-1 border-b border-[#dce1de] pb-3">
+        <p class="text-xs font-bold tracking-wider text-[#5c756a] uppercase">New Subject</p>
+        <h3 class="text-lg font-bold text-[#164b4b]">Add a subject to semester</h3>
+        <p class="text-sm text-[#5c756a]">Add the basic details for the subject. The code is optional.</p>
     </div>
-<p class="reusable-component__helper">Add the basic details for the subject. The code is optional.</p>
-</div>
-    <div class="subject-page__field">
-        <label for="new-subject-code">Subject code</label>
-        <input id="new-subject-code" placeholder="Optional" @bind="subjectCode" />
-    </div>
-    <div class="subject-page__field">
-        <label for="new-subject-credits">Credits</label>
-        <input id="new-subject-credits" type="number" placeholder="e.g. 5" @bind="subjectCreditCount" />
-    </div>
-    <div class="subject-page__action-row">
-        <button @onclick="CreateSubject" disabled="@isCreating">
-        Create
-        </button>
-        <button @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="">
-        Cancel
-        </button>
-    </div>
-</div>
 
+    @if (createError.Count > 0)
+    {
+        <div class="rounded-xl border border-[#e6a4a4] bg-[#fff1f1] px-4 py-3 text-sm font-semibold text-[#850707]" role="alert">
+            <ul class="list-disc pl-5">
+                @foreach (var err in createError)
+                {
+                    <li>@err</li>
+                }
+            </ul>
+        </div>
+    }
 
+    <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+        <div class="flex flex-col gap-1.5">
+            <label for="new-subject-name" class="text-xs font-bold tracking-wider text-[#216869] uppercase">Subject name</label>
+            <input id="new-subject-name" class="w-full" placeholder="e.g. Mathematics" @bind="subjectName" />
+        </div>
+        <div class="flex flex-col gap-1.5">
+            <label for="new-subject-code" class="text-xs font-bold tracking-wider text-[#216869] uppercase">Subject code</label>
+            <input id="new-subject-code" class="w-full" placeholder="Optional" @bind="subjectCode" />
+        </div>
+        <div class="flex flex-col gap-1.5">
+            <label for="new-subject-credits" class="text-xs font-bold tracking-wider text-[#216869] uppercase">Credits</label>
+            <input id="new-subject-credits" type="number" class="w-full" placeholder="e.g. 5" @bind="subjectCreditCount" />
+        </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+        <button type="button"
+                @onclick="CreateSubject"
+                disabled="@isCreating"
+                class="shrink-0 whitespace-nowrap">
+            @(isCreating ? "Creating..." : "Create")
+        </button>
+        <button type="button"
+                @onclick="() => OnCancelClicked.InvokeAsync()"
+                disabled="@isCreating"
+                class="shrink-0 whitespace-nowrap !border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]">
+            Cancel
+        </button>
+    </div>
+</div>
 
 @code {
-
 @using Grade_tracking_for_scholarship.Services;
 
     [Inject]
-    private ISubjectService subjectService { get; set; } = default!;
-    [Parameter]
-    public Guid SemesterId { get; set; }
-    [Parameter] public EventCallback OnCancelClicked { get; set; }
-    private string subjectCreditCount = string.Empty;
-    private string subjectName = string.Empty;
-    private string subjectCode = string.Empty;
-    private List<string> createError = new();
-    private bool isCreating = false;
+private ISubjectService subjectService { get; set; } = default!;
+[Parameter]
+public Guid SemesterId { get; set; }
+[Parameter]
+public EventCallback OnCancelClicked { get; set; }
 
-    private async Task CreateSubject()
+private string subjectCreditCount = string.Empty;
+private string subjectName = string.Empty;
+private string subjectCode = string.Empty;
+private List<string> createError = new();
+private bool isCreating = false;
+
+private async Task CreateSubject()
+{
+    isCreating = true;
+    createError = new();
+
+    if (Parser.IsNullOrWhiteSpace(subjectName, "Subject name", out string error))
     {
-        isCreating = true;
-        createError = new();
+        createError.Add(error);
+    }
 
-        if (Parser.IsNullOrWhiteSpace(subjectName,"Subject name", out string error))
-        {
-            createError.Add(error);
-        }
-        int creditCount;
-    if (!Parser.TryParseNatural(subjectCreditCount, "Credit count", out creditCount, out string creditError))
-        {
+    if (!Parser.TryParseNatural(subjectCreditCount, "Credit count", out int creditCount, out string creditError))
+    {
         createError.Add(creditError);
-        }
-        if (createError.Count > 0)
-        {
+    }
+
+    if (createError.Count > 0)
+    {
         isCreating = false;
         return;
-
-        }
-
-        await subjectService.AddSubjectToSemester(SemesterId, subjectName, creditCount);
-        subjectCode = string.Empty;
-        subjectName = string.Empty;
-        subjectCreditCount = string.Empty;
-        isCreating = false;
-        await OnCancelClicked.InvokeAsync();
     }
+
+    await subjectService.AddSubjectToSemester(SemesterId, subjectName, creditCount);
+    subjectCode = string.Empty;
+    subjectName = string.Empty;
+    subjectCreditCount = string.Empty;
+    isCreating = false;
+    await OnCancelClicked.InvokeAsync();
+}
 }
