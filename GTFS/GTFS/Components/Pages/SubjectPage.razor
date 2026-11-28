@@ -115,18 +115,45 @@
                 </div>
                 @if (CurrentSubject.GradeTable != null && CurrentSubject.GradeTable.ValueList.Count != 0)
                 {
-                    var orderedGrades = CurrentSubject.GradeTable.ValueList.Order().ToList();
+                    var orderedGrades = CurrentSubject.GradeTable.ValueList.Order().Take(4).ToList();
                     int count = orderedGrades.Count;
 
+                    string GetHeaderLabel(int index, int total) => (total, index) switch
+                    {
+                        (1, 0) => "Pass",
+                        (2, 0) => "Pass",
+                        (2, 1) => "Excelent",
+                        (3, 0) => "Pass",
+                        (3, 1) => "Good",
+                        (3, 2) => "Excelent",
+                        (4, 0) => "Pass",
+                        (4, 1) => "Satisfactory",
+                        (4, 2) => "Good",
+                        _ => "Excelent"
+                    };
+
+                    string GetCellClasses(int index, int total) => (total, index) switch
+                    {
+                        (1, 0) => "bg-emerald-200 text-emerald-950",
+                        (2, 0) => "bg-amber-200 text-amber-950",
+                        (2, 1) => "bg-emerald-200 text-emerald-950",
+                        (3, 0) => "bg-orange-200 text-orange-950",
+                        (3, 1) => "bg-amber-200 text-amber-950",
+                        (3, 2) => "bg-emerald-200 text-emerald-950",
+                        (4, 0) => "bg-orange-200 text-orange-950",
+                        (4, 1) => "bg-amber-200 text-amber-950",
+                        (4, 2) => "bg-teal-100 text-teal-950",
+                        _ => "bg-emerald-200 text-emerald-950"
+                    };
+
                     <div class="overflow-x-auto rounded-xl border border-[#c8d3ce]">
-                        <table class="w-full min-w-[360px] border-collapse text-center">
+                        <table class="w-full min-w-[360px] table-fixed border-collapse text-center">
                             <thead>
                                 <tr class="bg-[#e9edea] text-xs font-bold tracking-wider text-[#5c756a] uppercase">
                                     @for (int i = 0; i < count; i++)
                                     {
-                                        int gradeValue = i + 2;
-                                        <th class="border-r border-[#c8d3ce] px-4 py-2.5 last:border-r-0">
-                                            Grade @gradeValue
+                                        <th class="w-1/4 border-r border-[#c8d3ce] px-4 py-2.5 last:border-r-0">
+                                            @GetHeaderLabel(i, count)
                                         </th>
                                     }
                                 </tr>
@@ -136,32 +163,10 @@
                                     @for (int i = 0; i < count; i++)
                                     {
                                         float threshold = orderedGrades[i];
-                                        int gradeValue = i + 2;
 
-                                        if (gradeValue == 2)
-                                        {
-                                            <td class="border-t border-r border-[#c8d3ce] bg-orange-200 px-4 py-3 font-bold text-orange-950 last:border-r-0">
-                                                @threshold
-                                            </td>
-                                        }
-                                        else if (gradeValue == 3)
-                                        {
-                                            <td class="border-t border-r border-[#c8d3ce] bg-amber-200 px-4 py-3 font-bold text-amber-950 last:border-r-0">
-                                                @threshold
-                                            </td>
-                                        }
-                                        else if (gradeValue == 4)
-                                        {
-                                            <td class="border-t border-r border-[#c8d3ce] bg-teal-100 px-4 py-3 font-bold text-teal-950 last:border-r-0">
-                                                @threshold
-                                            </td>
-                                        }
-                                        else
-                                        {
-                                            <td class="border-t border-r border-[#c8d3ce] bg-emerald-200 px-4 py-3 font-bold text-emerald-950 last:border-r-0">
-                                                @threshold
-                                            </td>
-                                        }
+                                        <td class="@($"border-t border-r border-[#c8d3ce] px-4 py-3 text-base font-bold last:border-r-0 {GetCellClasses(i, count)}")">
+                                            @threshold
+                                        </td>
                                     }
                                 </tr>
                             </tbody>
