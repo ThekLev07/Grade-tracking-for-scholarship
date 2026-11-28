@@ -109,7 +109,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             if (CurrentSemester is not null)
             {
                 Guid programId = CurrentSemester.ProgramId;
-                NavigationManager.NavigateTo($"/programs/{programId}");
+                Guid semesterId = CurrentSemester.Id;
+                NavigationManager.NavigateTo($"/programs/{programId}/{semesterId}");
             }
         }
 

@@ -21,8 +21,12 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         [Parameter]
         public Guid ProgramId { get; set; }
 
+        [Parameter]
+        public Guid? SemesterId { get; set; }
+
         public UniversityProgram? ProgramData { get; private set; }
         public Semester? SelectedSemester { get; private set; }
+        private Guid? PreferredSemesterId { get; set; }
         private bool CreatingSubject { get; set; } = false;
         private bool SelectingSemesterTemplate { get; set; } = false;
         private bool SelectingSubjectTemplate { get; set; } = false;
@@ -35,21 +39,29 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         protected override void OnInitialized()
         {
             dsService.OnStateChanged += HandleStateChanged;
-            RefreshProgramState();
+            RefreshProgramState(resetPreferredToRoute: true);
             Ads.TryShowInterstitial();
         }
 
         protected override void OnParametersSet()
         {
-            RefreshProgramState();
+            RefreshProgramState(resetPreferredToRoute: true);
         }
 
-        private async void AddSemester()
+        private async Task AddSemester()
         {
+            var existingIds = ProgramData?.Semesters?.Select(s => s.Id).ToHashSet() ?? new HashSet<Guid>();
             await semesterService.AddSemesterToProgram(ProgramId);
+
+            var updatedProgram = dsService.Programs.FirstOrDefault(p => p.Id == ProgramId);
+            var newlyAdded = updatedProgram?.Semesters?.FirstOrDefault(s => !existingIds.Contains(s.Id))
+                ?? GetLatestSemester(updatedProgram);
+
+            PreferredSemesterId = newlyAdded?.Id;
+            RefreshProgramState(resetPreferredToRoute: false);
         }
 
-        private async void AddSubject()
+        private void AddSubject()
         {
             CreatingSubject = true;
         }
@@ -109,8 +121,12 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         {
             if (SelectedSemester is not null)
             {
+                if (PreferredSemesterId == SelectedSemester.Id)
+                {
+                    PreferredSemesterId = null;
+                }
                 await semesterService.RemoveSemesterFromProgram(ProgramId, SelectedSemester.Id);
-                RefreshProgramState();
+                RefreshProgramState(resetPreferredToRoute: false);
             }
         }
 
@@ -137,19 +153,34 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             EditingProgram = false;
         }
 
-
         private void CancelSubjectCreation()
         {
             CreatingSubject = false;
-            RefreshProgramState();
+            RefreshProgramState(resetPreferredToRoute: false);
         }
 
-        private void RefreshProgramState()
+        private static Semester? GetLatestSemester(UniversityProgram? program)
+        {
+            return program?.Semesters?
+                .OrderByDescending(s => s.Number)
+                .ThenByDescending(s => s.Id)
+                .FirstOrDefault();
+        }
+
+        private void RefreshProgramState(bool resetPreferredToRoute)
         {
             ProgramData = dsService.Programs.FirstOrDefault(p => p.Id == ProgramId);
-            SelectedSemester = ProgramData?.Semesters?
-                .OrderByDescending(s => s.Id)
-                .FirstOrDefault();
+
+            if (resetPreferredToRoute)
+            {
+                PreferredSemesterId = SemesterId;
+            }
+
+            var targetId = PreferredSemesterId ?? SelectedSemester?.Id;
+            SelectedSemester = ProgramData?.Semesters?.FirstOrDefault(s => s.Id == targetId)
+                ?? GetLatestSemester(ProgramData);
+
+            PreferredSemesterId = SelectedSemester?.Id;
             ProgramName = ProgramData?.Name ?? string.Empty;
             EditingProgram = false;
             ProgramDeleteConfirmationRequested = false;
@@ -162,7 +193,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         {
             _ = InvokeAsync(() =>
             {
-                RefreshProgramState();
+                RefreshProgramState(resetPreferredToRoute: false);
                 StateHasChanged();
             });
         }
@@ -171,6 +202,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         {
             if (Guid.TryParse(args.Value?.ToString(), out var semesterId))
             {
+                PreferredSemesterId = semesterId;
                 SelectedSemester = ProgramData?.Semesters?.FirstOrDefault(s => s.Id == semesterId);
             }
         }
