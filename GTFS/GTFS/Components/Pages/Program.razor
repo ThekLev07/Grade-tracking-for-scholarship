@@ -75,8 +75,16 @@
             <div>No semesters available for this program.</div>
             <div class="flex w-full flex-wrap items-center gap-2.5">
                 <button @onclick="AddSemester" class="shrink-0 whitespace-nowrap">+ Add</button>
-                <button @onclick="ToggleSemesterTemplateSelector" class="shrink-0 whitespace-nowrap !border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]">
-                    Template
+                <button @onclick="ToggleSemesterTemplateSelector"
+                        aria-expanded="@SelectingSemesterTemplate"
+                        class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap !border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]">
+                    <span>Template</span>
+                    <svg class="@($"h-4 w-4 shrink-0 transition-transform duration-200 {(SelectingSemesterTemplate ? "rotate-180" : "")}")"
+                         viewBox="0 0 20 20"
+                         fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
                 </button>
             </div>
             @if (SelectingSemesterTemplate)
@@ -102,8 +110,16 @@
                 <div class="flex w-full flex-nowrap items-center justify-end gap-3 lg:w-2/3">
                     <div class="flex items-center gap-2">
                         <button @onclick="AddSemester" class="shrink-0 whitespace-nowrap">+ Add</button>
-                        <button @onclick="ToggleSemesterTemplateSelector" class="shrink-0 whitespace-nowrap !border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]">
-                            Template
+                        <button @onclick="ToggleSemesterTemplateSelector"
+                                aria-expanded="@SelectingSemesterTemplate"
+                                class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap !border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]">
+                            <span>Template</span>
+                            <svg class="@($"h-4 w-4 shrink-0 transition-transform duration-200 {(SelectingSemesterTemplate ? "rotate-180" : "")}")"
+                                 viewBox="0 0 20 20"
+                                 fill="none"
+                                 xmlns="http://www.w3.org/2000/svg">
+                                <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
                         </button>
                     </div>
                     <button @onclick="RequestSemesterDelete" class="subject-page__danger-button shrink-0" aria-label="Delete semester">
@@ -136,16 +152,19 @@
                         <button @onclick="AddSubject" disabled="@CreatingSubject" class="shrink-0 whitespace-nowrap">+ Add</button>
                         <button @onclick="ToggleSubjectTemplateSelector"
                                 disabled="@CreatingSubject"
-                                class="shrink-0 whitespace-nowrap !border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]">
-                            Template
+                                aria-expanded="@SelectingSubjectTemplate"
+                                class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap !border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]">
+                            <span>Template</span>
+                            <svg class="@($"h-4 w-4 shrink-0 transition-transform duration-200 {(SelectingSubjectTemplate ? "rotate-180" : "")}")"
+                                 viewBox="0 0 20 20"
+                                 fill="none"
+                                 xmlns="http://www.w3.org/2000/svg">
+                                <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
                         </button>
                     </div>
                 </div>
 
-                @if (SelectedSemester?.Subjects is null || SelectedSemester.Subjects.Count == 0)
-                {
-                    <div>No subjects available for this semester.</div>
-                }
                 @if (SelectingSubjectTemplate && SelectedSemester is not null)
                 {
                     <TemplateSelectorCard Type="TemplateType.SUBJECT" ParentId="@SelectedSemester.Id" />
@@ -153,6 +172,10 @@
                 @if (CreatingSubject)
                 {
                     <SubjectCreator SemesterId="@SelectedSemester!.Id" OnCancelClicked="CancelSubjectCreation" />
+                }
+                @if (SelectedSemester?.Subjects is null || SelectedSemester.Subjects.Count == 0)
+                {
+                    <div>No subjects available for this semester.</div>
                 }
 
                 <div class="flex w-full flex-col gap-3">
