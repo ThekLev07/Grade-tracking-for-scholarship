@@ -116,79 +116,89 @@
 @using Grade_tracking_for_scholarship.Services;
 
 	[Inject]
-private IRequirementService requirementService { get; set; } = default!;
-[Parameter]
-public Requirement Requirement { get; set; } = default!;
-public bool EditingRequirement { get; set; } = false;
-public RequirementType Type = RequirementType.MIXED;
-public string ReqMaxScore = "";
-public string ReqScore = "";
-public string ReqPred = "";
-public string ReqName = "";
-private string OriginalReqMaxScore = "";
-private string OriginalReqScore = "";
-private string OriginalReqPred = "";
-private string OriginalReqName = "";
-private RequirementType OriginalType;
-private bool DeleteConfirmationRequested;
+	private IRequirementService requirementService { get; set; } = default!;
+	[Inject]
+	private ToastService toastService { get; set; } = default!;
+	[Parameter]
+	public Requirement Requirement { get; set; } = default!;
+	public bool EditingRequirement { get; set; } = false;
+	public RequirementType Type = RequirementType.MIXED;
+	public string ReqMaxScore = "";
+	public string ReqScore = "";
+	public string ReqPred = "";
+	public string ReqName = "";
+	private string OriginalReqMaxScore = "";
+	private string OriginalReqScore = "";
+	private string OriginalReqPred = "";
+	private string OriginalReqName = "";
+	private RequirementType OriginalType;
+	private bool DeleteConfirmationRequested;
 
-protected override void OnParametersSet()
-{
-	ReqScore = Requirement.Result.ToString();
-	ReqMaxScore = Requirement.MaxScore.ToString();
-	ReqPred = Requirement.PredictedResult.ToString();
-	Type = Requirement.GetType();
-	ReqName = Requirement.Name;
-}
-
-private void RequestRequirementDelete()
-{
-	DeleteConfirmationRequested = true;
-}
-
-private void CancelRequirementDelete()
-{
-	DeleteConfirmationRequested = false;
-}
-
-private async Task ConfirmRequirementDelete()
-{
-	DeleteConfirmationRequested = false;
-	await DeleteRequirement();
-}
-
-private async Task DeleteRequirement()
-{
-	await requirementService.RemoveRequirementFromSubject(Requirement.SubjectId, Requirement.Id);
-}
-
-private void OnTypeChange(ChangeEventArgs args)
-{
-	Parser.TryParseEnum<RequirementType>(args.Value?.ToString(), "Requirement Type", out RequirementType parsed);
-	Type = parsed;
-}
-
-private async Task ToggleEditRequirement()
-{
-	if (!EditingRequirement)
+	protected override void OnParametersSet()
 	{
-		OriginalReqMaxScore = ReqMaxScore;
-		OriginalReqScore = ReqScore;
-		OriginalReqPred = ReqPred;
-		OriginalReqName = ReqName;
-		OriginalType = Type;
-		EditingRequirement = true;
-		return;
+		ReqScore = Requirement.Result.ToString();
+		ReqMaxScore = Requirement.MaxScore.ToString();
+		ReqPred = Requirement.PredictedResult.ToString();
+		Type = Requirement.GetType();
+		ReqName = Requirement.Name;
 	}
 
-	if (EditingRequirement)
+	private void RequestRequirementDelete()
 	{
-		Parser.TryParseFloat(ReqScore, "Score", out float newScore);
-		Parser.TryParseFloat(ReqMaxScore, "Max Score", out float newMaxScore);
-		Parser.TryParseFloat(ReqPred, "Predicted Score", out float newPred);
-		await requirementService.ModifyRequirement(Requirement.Id, Type, ReqName, newMaxScore);
-		await requirementService.AddScoreToRequirement(Requirement.Id, newScore, false);
-		await requirementService.AddScoreToRequirement(Requirement.Id, newPred, true);
+		DeleteConfirmationRequested = true;
+	}
+
+	private void CancelRequirementDelete()
+	{
+		DeleteConfirmationRequested = false;
+	}
+
+	private async Task ConfirmRequirementDelete()
+	{
+		DeleteConfirmationRequested = false;
+		await DeleteRequirement();
+	}
+
+	private async Task DeleteRequirement()
+	{
+		await requirementService.RemoveRequirementFromSubject(Requirement.SubjectId, Requirement.Id);
+	}
+
+	private void OnTypeChange(ChangeEventArgs args)
+	{
+		Parser.TryParseEnum<RequirementType>(args.Value?.ToString(), "Requirement Type", out RequirementType parsed);
+		Type = parsed;
+	}
+
+	private async Task ToggleEditRequirement()
+	{
+		if (!EditingRequirement)
+		{
+			OriginalReqMaxScore = ReqMaxScore;
+			OriginalReqScore = ReqScore;
+			OriginalReqPred = ReqPred;
+			OriginalReqName = ReqName;
+			OriginalType = Type;
+			EditingRequirement = true;
+			return;
+		}
+
+		if (EditingRequirement)
+		{
+			if (Parser.TryParseFloat(ReqScore, "Score", out float newScore) &&
+			Parser.TryParseFloat(ReqMaxScore, "Max Score", out float newMaxScore) &&
+			Parser.TryParseFloat(ReqPred, "Predicted Score", out float newPred))
+			{
+				if (newMaxScore < newScore)
+				{
+					toastService.ShowWarning("Max score must be higer than score");
+					return;
+				}
+				await requirementService.ModifyRequirement(Requirement.Id, Type, ReqName, newMaxScore);
+			await requirementService.AddScoreToRequirement(Requirement.Id, newScore, false);
+			await requirementService.AddScoreToRequirement(Requirement.Id, newPred, true);
+
+		}
 	}
 	EditingRequirement = false;
 }
@@ -205,7 +215,7 @@ private void CancelEditRequirement()
 private async Task FieldChanged(ChangeEventArgs args)
 {
 	string? newValue = args.Value?.ToString();
-	if (!Parser.IsNullOrWhiteSpace(newValue, "Prediction", out _) && Parser.TryParseIntClamp(newValue!, "Prediction", 0..(int)(Requirement.MaxScore), out int newScore))
+	if (!Parser.IsNullOrWhiteSpace(newValue, "Prediction") && Parser.TryParseIntClamp(newValue!, "Prediction", 0,(int)Requirement.MaxScore, out int newScore))
 	{
 		await requirementService.AddScoreToRequirement(Requirement.Id, newScore, true);
 	}

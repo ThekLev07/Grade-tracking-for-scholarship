@@ -33,7 +33,7 @@
     {
         isCreating = true;
         
-        if (Parser.IsNullOrWhiteSpace(programName, "Program Name", out string nameError))
+        if (Parser.IsNullOrWhiteSpace(programName, "Program Name"))
         {
             isCreating = false;
             return;

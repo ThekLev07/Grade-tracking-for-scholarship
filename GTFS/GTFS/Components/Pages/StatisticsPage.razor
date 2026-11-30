@@ -20,21 +20,21 @@
                         class="@(SelectedCalculationMetric == 0
                             ? "!border-[#164b4b] !bg-[#216869] !text-white shadow-sm"
                             : "!border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]")">
-                    Metric 0
+                    Actual
                 </button>
                 <button type="button"
                         @onclick="() => SelectedCalculationMetric = 1"
                         class="@(SelectedCalculationMetric == 1
                             ? "!border-[#164b4b] !bg-[#216869] !text-white shadow-sm"
                             : "!border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]")">
-                    Metric 1
+                    Mixed
                 </button>
                 <button type="button"
                         @onclick="() => SelectedCalculationMetric = 2"
                         class="@(SelectedCalculationMetric == 2
                             ? "!border-[#164b4b] !bg-[#216869] !text-white shadow-sm"
                             : "!border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]")">
-                    Metric 2
+                    Predicted
                 </button>
             </div>
         </div>

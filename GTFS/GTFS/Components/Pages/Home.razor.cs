@@ -95,7 +95,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
                 return;
             }
 
-            if (!Parser.TryParseGuid(programUserId, "User ID", out Guid guid, out createError) || Parser.IsNullOrWhiteSpace(programName, "Program name",out createError))
+            if (!Parser.TryParseGuid(programUserId, "User ID", out Guid guid, out createError) || Parser.IsNullOrWhiteSpace(programName, "Program name"))
             {
                 return;
             }
@@ -127,7 +127,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         {
             if (!Parser.TryParseGuid(semesterProgramId, "Program ID", out Guid guid, out createError) ||
                 !Parser.TryParseNatural(subjectCreditCount, "Credit count", out var creditCount, out createError) ||
-                Parser.IsNullOrWhiteSpace(subjectName, "Subject name",out createError))
+                Parser.IsNullOrWhiteSpace(subjectName, "Subject name"))
             {
                 return;
             }
@@ -146,7 +146,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
                 !Parser.TryParseEnum(requirementType, "Requirement type", out RequirementType type, out createError) ||
                 !Parser.TryParseFloat(requirementMaxScore, "Maximum score", out var maxScore, out createError) ||
                 !Parser.TryParseFloat(requirementScore, "Score", out var scoreValue, out createError) ||
-                Parser.IsNullOrWhiteSpace(requirementName, "Requirement name", out createError))
+                Parser.IsNullOrWhiteSpace(requirementName, "Requirement name"))
             {
                 return;
             }

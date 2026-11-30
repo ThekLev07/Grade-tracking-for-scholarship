@@ -5,17 +5,6 @@
         <p class="text-sm text-[#5c756a]">Add the basic details for the subject. The code is optional.</p>
     </div>
 
-    @if (createError.Count > 0)
-    {
-        <div class="rounded-xl border border-[#e6a4a4] bg-[#fff1f1] px-4 py-3 text-sm font-semibold text-[#850707]" role="alert">
-            <ul class="list-disc pl-5">
-                @foreach (var err in createError)
-                {
-                    <li>@err</li>
-                }
-            </ul>
-        </div>
-    }
 
     <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         <div class="flex flex-col gap-1.5">
@@ -52,39 +41,31 @@
 @using Grade_tracking_for_scholarship.Services;
 
     [Inject]
-private ISubjectService subjectService { get; set; } = default!;
-[Parameter]
-public Guid SemesterId { get; set; }
-[Parameter]
-public EventCallback OnCancelClicked { get; set; }
+    private ISubjectService subjectService { get; set; } = default!;
+    [Parameter]
+    public Guid SemesterId { get; set; }
+    [Parameter]
+    public EventCallback OnCancelClicked { get; set; }
 
-private string subjectCreditCount = string.Empty;
-private string subjectName = string.Empty;
-private string subjectCode = string.Empty;
-private List<string> createError = new();
-private bool isCreating = false;
+    private string subjectCreditCount = string.Empty;
+    private string subjectName = string.Empty;
+    private string subjectCode = string.Empty;
+    private bool isCreating = false;
 
-private async Task CreateSubject()
-{
-    isCreating = true;
-    createError = new();
-
-    if (Parser.IsNullOrWhiteSpace(subjectName, "Subject name", out string error))
+    private async Task CreateSubject()
     {
-        createError.Add(error);
-    }
 
-    if (!Parser.TryParseNatural(subjectCreditCount, "Credit count", out int creditCount, out string creditError))
-    {
-        createError.Add(creditError);
-    }
+        if (Parser.IsNullOrWhiteSpace(subjectName, "Subject name"))
+        {
+            return;
+        }
 
-    if (createError.Count > 0)
-    {
-        isCreating = false;
-        return;
-    }
+        if (!Parser.TryParseNatural(subjectCreditCount, "Credit count", out int creditCount, out string creditError))
+        {
+            return;
+        }
 
+        isCreating = true;
     await subjectService.AddSubjectToSemester(SemesterId, subjectName, creditCount);
     subjectCode = string.Empty;
     subjectName = string.Empty;

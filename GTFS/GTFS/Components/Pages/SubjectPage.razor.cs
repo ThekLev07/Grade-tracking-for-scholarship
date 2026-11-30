@@ -164,9 +164,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
                 return;
             }
 
-            if (Parser.IsNullOrWhiteSpace(SubjectName,"Subject name", out string subjectNameError) | !Parser.TryParseNatural(SubjectCredit,"Credit number", out int newCredit, out string creditError))
+            if (Parser.IsNullOrWhiteSpace(SubjectName,"Subject name") | !Parser.TryParseNatural(SubjectCredit,"Credit number", out int newCredit, out string creditError))
             {
-                Errors.Add(subjectNameError);
                 Errors.Add(creditError);
                 return;
             }

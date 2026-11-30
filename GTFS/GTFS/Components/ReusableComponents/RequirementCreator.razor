@@ -43,6 +43,8 @@
 
     [Inject]
     private IRequirementService requirementService { get; set; } = default!;
+    [Inject]
+    private ToastService toastService{ get; set; } = default!;
     [Parameter]
     public Guid SubjectId { get; set; }
     [Parameter] public EventCallback OnCancelClicked { get; set; }
@@ -51,7 +53,7 @@
     private string requirementMaxScore = string.Empty;
     private string requirementScore = string.Empty;
 
-    private List<string> createError = new();
+
     private bool isCreating = false;
 
     private void CancelCreation()
@@ -60,38 +62,38 @@
         requirementName = string.Empty;
         requirementMaxScore = string.Empty;
         requirementScore = string.Empty;
-        createError = new();
     }
 
     private async Task CreateRequirement()
     {
-        isCreating = true;
-        createError = new();
+        System.Diagnostics.Debug.WriteLine("Sub name: " + requirementName);
         if (
-            !Parser.TryParseEnum(requirementType, "Requirement Type", out RequirementType type,out string enumError) |
-        Parser.IsNullOrWhiteSpace(requirementName, "Requirement Name", out string nameError))
+            !Parser.TryParseEnum(requirementType, "Requirement Type", out RequirementType type,out _) ||
+        Parser.IsNullOrWhiteSpace(requirementName, "Requirement Name"))
         {
-            createError.Add(enumError);
-            createError.Add(nameError);
+            return;
         }
-
+        System.Diagnostics.Debug.WriteLine("Sub name: " + requirementName);
         float maxScore = -1;
         float scoreValue = -1;
 
-    if (Parser.IsNullOrWhiteSpace(requirementMaxScore, "Max Score", out string maxScoreError) && !Parser.TryParseFloat(requirementMaxScore, "Max Score", out maxScore, out maxScoreError))
+        if (!Parser.IsNullOrWhiteSpace(requirementMaxScore, "Max Score",false) && !Parser.TryParseFloat(requirementMaxScore, "Max Score", out maxScore))
         {
-        createError.Add(maxScoreError);
-        }
-
-        if (Parser.IsNullOrWhiteSpace(requirementScore, "Score", out string scoreError) && !Parser.TryParseFloat(requirementScore,"Score", out scoreValue, out scoreError))
-        {
-        createError.Add(scoreError);
-        }
-        if (createError.Count > 0)
-        {
-        isCreating = false;
             return;
         }
+
+        if (!Parser.IsNullOrWhiteSpace(requirementScore, "Score", false) && !Parser.TryParseFloat(requirementScore,"Score", out scoreValue))
+        {
+            return;
+        }
+        if (maxScore < scoreValue)
+        {
+            toastService.ShowWarning("Max score must be bigger than score.");
+            return;
+        }
+
+        isCreating = true;
+
         await requirementService.AddRequirementToSubject(SubjectId, type, requirementName, maxScore, scoreValue);
         requirementName = string.Empty;
         requirementMaxScore = string.Empty;

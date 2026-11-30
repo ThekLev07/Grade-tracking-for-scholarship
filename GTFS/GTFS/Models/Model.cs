@@ -54,15 +54,15 @@ namespace Grade_tracking_for_scholarship
 
         }
         public static bool TryParseNatural(string value, string fieldName, out int result) => TryParseNatural(value, fieldName, out result, out _);
-        public static bool TryParseIntClamp(string value, string fieldName, Range range, out int result, out string errorMessage)
+        public static bool TryParseIntClamp(string value, string fieldName, int min, int max, out int result, out string errorMessage)
         {
 
-            errorMessage = $"{fieldName} must be a number between " + range.Start + " and " + range.End + ".";
+            errorMessage = $"{fieldName} must be a number between " + min + " and " + max + ".";
 
-            return TryParseWithError(value, ref errorMessage, (string a) => int.TryParse(a, out int result) && result >= range.Start.Value && result <= range.End.Value, (string a) => int.Parse(a), out result);
+            return TryParseWithError(value, ref errorMessage, (string a) => int.TryParse(a, out int result) && result >= min && result <= max, (string a) => int.Parse(a), out result);
 
         }
-        public static bool TryParseIntClamp(string value, string fieldName, Range range, out int result) => TryParseIntClamp(value, fieldName, range, out result, out _);
+        public static bool TryParseIntClamp(string value, string fieldName, int min, int max, out int result) => TryParseIntClamp(value, fieldName, min,max, out result, out _);
 
 
         public static bool TryParseFloat(string value, string fieldName, out float result, out string errorMessage)
@@ -86,11 +86,13 @@ namespace Grade_tracking_for_scholarship
         }
         public static bool TryParseEnum<TEnum>(string value, string fieldName, out TEnum result) where TEnum : struct, Enum => TryParseEnum<TEnum>(value, fieldName, out result, out _);
 
-        public static bool IsNullOrWhiteSpace(string? value, string fieldName, out string errorMessage)
+        public static bool IsNullOrWhiteSpace(string? value, string fieldName, bool throwMessage = true)
         {
             bool res = string.IsNullOrWhiteSpace(value);
-            errorMessage = res ? fieldName + " is required." : "";
-
+            if (res && throwMessage)
+            {
+                OnError?.Invoke(fieldName + " is required.");
+            }
             return res;
 
         }
