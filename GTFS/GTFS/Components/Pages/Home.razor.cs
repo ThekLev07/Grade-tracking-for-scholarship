@@ -239,7 +239,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             isLoadingPrograms = true;
 
                 //await dsService.LoadTemplateProgramsAsync(userId);
-                programs = await dsService.GetTemplatePrograms();
+                //programs = await dsService.GetTemplatePrograms();
+                programs = dsService.Programs;
             try
             {
                 Console.WriteLine(userId);

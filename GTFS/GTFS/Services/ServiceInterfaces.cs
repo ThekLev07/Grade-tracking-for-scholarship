@@ -39,18 +39,18 @@ namespace Grade_tracking_for_scholarship.Services
 
     public interface IRequirementService
     {
-        public Task<Requirement> AddRequirementToSubject(Guid subjectId, RequirementType type, string name, float maxScore = -1, float score = -1);
-        public Task<Requirement> ModifyRequirement(Guid requirementId, RequirementType? type, string name = "", float maxScore = -1, float score = -1);
-        public Task<Subject> RemoveRequirementFromSubject(Guid subjectId, Guid requirementId);
-        public Task<StatisticGroup> CreateStatisticGroup(Guid subjectId, GroupType type, float threshold);
-        public Task<StatisticGroup> ModifyStatisticGroup(Guid groupId, GroupType? type = null, float? threshold = -1);
-        public Task<StatisticGroup> RemoveStatisticGroupFromSubject(Guid subjectId, Guid groupId);
-        public Task<StatisticGroup> CreateGradeTable(Guid subjectId, List<float> value_list);
-        public Task<StatisticGroup> ModifyGradeTable(Guid subjectId, List<float> value_list);
-        public Task<StatisticGroup> RemoveGradeTableFromSubject(Guid subjectId, Guid gradeTableId);
-        public Task<Subject> AddRequirementToGroup(Guid groupId, Guid requirementId);
-        public Task<Subject> RemoveRequirementFromGroup(Guid groupId, Guid requirementId);
-        public Task<Requirement> AddScoreToRequirement(Guid reqId, float newScore, bool prediction = false);
+        public Task AddRequirementToSubject(Guid subjectId, RequirementType type, string name, float maxScore = -1, float score = -1);
+        public Task ModifyRequirement(Guid requirementId, RequirementType? type, string name = "", float maxScore = -1, float score = -1);
+        public Task RemoveRequirementFromSubject(Guid subjectId, Guid requirementId);
+        public Task CreateStatisticGroup(Guid subjectId, GroupType type, float threshold);
+        public Task ModifyStatisticGroup(Guid groupId, GroupType? type = null, float? threshold = -1);
+        public Task RemoveStatisticGroupFromSubject(Guid subjectId, Guid groupId);
+        public Task CreateGradeTable(Guid subjectId, List<float> value_list);
+        public Task ModifyGradeTable(Guid subjectId, List<float> value_list);
+        public Task RemoveGradeTableFromSubject(Guid subjectId, Guid gradeTableId);
+        public Task AddRequirementToGroup(Guid groupId, Guid requirementId);
+        public Task RemoveRequirementFromGroup(Guid groupId, Guid requirementId);
+        public Task AddScoreToRequirement(Guid reqId, float newScore, bool prediction = false);
     }
 
     public interface IQuerryService

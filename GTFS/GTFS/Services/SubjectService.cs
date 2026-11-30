@@ -20,57 +20,6 @@ namespace Grade_tracking_for_scholarship.Services
             this.toastService = toastService;
         }
 
-        //public async Task<bool> CheckSatisfaction(Guid subjectId)
-        //{
-        //    var subjectRes = await supabaseClient
-        //        .From<Subject>()
-        //        .Select("*, statistic_group(*, requirement_statistic_group(*, requirement(*)))")
-        //        .Where(s => s.Id == subjectId)
-        //        .Get();
-        //    Subject? existingSubject = subjectRes.Models.FirstOrDefault();
-        //    if (existingSubject == null)
-        //    {
-        //        throw new Exception("Subject not found");
-        //    }
-        //    if (existingSubject.StatisticGroups == null || existingSubject.StatisticGroups.Count == 0)
-        //    {
-        //        return true;
-        //    }
-        //    bool canSatisfy = true;
-        //    foreach (var reqGroup in existingSubject.StatisticGroups)
-        //    {
-        //        bool sumGroup = reqGroup.GetType() == GroupType.SUM;
-        //        float goal = reqGroup.Threshold;
-        //        float acc = 0;
-
-        //        var linkedRequirementIds = reqGroup.RequirementLinks.Select(link => link.RequirementId).ToList();
-        //        var requirementsInGroup = existingSubject.Requirements
-        //                                         .Where(req => linkedRequirementIds.Contains(req.Id))
-        //                                         .ToList();
-        //        foreach (var link in reqGroup.RequirementLinks)
-        //        {
-        //            Requirement? requirement = requirementsInGroup.Find(r => r.Id == link.RequirementId);
-        //            if (requirement == null)
-        //            {
-        //                throw new Exception("Requirement not found for the statistic group");
-        //            }
-        //            if (sumGroup)
-        //            {
-        //                acc += requirement.Result;
-        //            }
-        //            else if (requirement.Result < goal)
-        //            {
-        //                return false;
-        //            }
-
-        //        }
-        //        if (sumGroup && acc < goal)
-        //        {
-        //            return false;
-        //        }
-        //    }
-        //    return canSatisfy;
-        //}
 
         public async Task AddSubjectToSemester(Guid semesterId, string name, int creditCount)
         {
@@ -97,6 +46,7 @@ namespace Grade_tracking_for_scholarship.Services
                     .From<Subject>()
                     .Insert(newSub);
                 dsService.AddSubjectToSemester(semesterId, res.Models.First());
+                toastService.ShowSuccess($"Subject added to semester successfully.");
             }
             catch (Exception ex)
             {
@@ -178,34 +128,9 @@ namespace Grade_tracking_for_scholarship.Services
             }
             catch (Exception ex)
             {
-                throw new Exception($"Error toggling subject completion: {ex.Message}");
+                toastService.ShowError($"Error toggling subject completion: {ex.Message}");
             }
         }
-        //public async Task RemoveSubjectFromSemester(Guid subjectId, Guid semesterId)
-        //{
-        //    try
-        //    {
-        //        var res = await supabaseClient
-        //            .From<Subject>()
-        //            .Where(p => p.Id == subjectId)
-        //            .Delete();
-
-        //        if (res.Models.Count > 0)
-        //        {
-        //            dsService.RemoveSubjectFromSemester(semesterId, subjectId);
-        //            toastService.ShowSuccess($"Subject deleted successfully.");
-        //        }
-        //        else
-        //        {
-        //            throw new Exception("Subject not found");
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        throw new Exception($"Error deleting subject: {ex.Message}");
-        //    }
-        //}
-
         public async Task CloneSubjectTemplateAsync(Guid templateSubjectId, Guid targetSemesterId)
         {
             try
@@ -226,6 +151,13 @@ namespace Grade_tracking_for_scholarship.Services
 
                 if (clonedSubject != null)
                 {
+                    clonedSubject.StatisticGroups ??= new List<StatisticGroup>();
+                    StatisticGroup? gradeTable = clonedSubject.StatisticGroups.Find(s => s.GetType() == GroupType.GRADETABLE);
+                    if (gradeTable != null)
+                    {
+                        clonedSubject.StatisticGroups.Remove(gradeTable);
+                        clonedSubject.GradeTable = gradeTable;
+                    }
                     dsService.AddSubjectToSemester(clonedSubject.SemesterId, clonedSubject);
                     toastService.ShowSuccess($"Subject cloned successfully.");
                 }
