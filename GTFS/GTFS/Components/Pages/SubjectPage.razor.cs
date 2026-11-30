@@ -16,8 +16,6 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         [Inject]
         private ISubjectService SubjectService { get; set; } = default!;
         [Inject]
-        private PurchaseService _purchaseService { get; set; } = default!;
-        [Inject]
         Grade_tracking_for_scholarship.Models.Advertising.IAdService Ads { get; set; } = default!;
 
         [Parameter]
@@ -241,19 +239,5 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         }
 
         
-        private async void RemoveAds_Clicked()
-        {
-            bool success = await _purchaseService.PurchaseRemoveAdsAsync();
-
-            if (success)
-            {
-                System.Diagnostics.Debug.WriteLine("Purchase was completed");
-            }
-            else
-            {
-                Errors.Add("Purchase was not completed");
-                System.Diagnostics.Debug.WriteLine("Purchase was not completed");
-            }
-        }
     }
 }

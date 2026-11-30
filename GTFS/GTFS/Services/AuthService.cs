@@ -73,7 +73,7 @@ public class AuthService : IAuthService
         {
             return false;
         }
-        return currentUser.GetType() == UserType.PREMIUM;
+        return currentUser.GetType() == UserType.PREMIUM || currentUser.GetType() == UserType.TEMPLATE;
     }
 
     public async Task SetUserType(UserType userType)

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Grade_tracking_for_scholarship.Models.Tables;
 using Grade_tracking_for_scholarship.Services;
+using Microsoft.AspNetCore.Components;
 using Plugin.InAppBilling;
 
 
@@ -10,6 +11,7 @@ namespace Grade_tracking_for_scholarship.Models.Payment
 {
     public class PurchaseService
     {
+
         private const string ProductId = "remove_ads";
         private readonly IAuthService authService;
         public PurchaseService(IAuthService authService)
@@ -24,13 +26,13 @@ namespace Grade_tracking_for_scholarship.Models.Payment
             {
                 if (!await billing.ConnectAsync())
                 {
-                    return false;
+                    throw new Exception();
                 }
                 var purchase = await billing.PurchaseAsync( ProductId,ItemType.InAppPurchase);
 
                 if (purchase?.State != PurchaseState.Purchased)
                 {
-                    return false;
+                    throw new Exception();
                 }
 
                 await billing.FinalizePurchaseAsync([purchase.TransactionIdentifier]);
@@ -38,14 +40,8 @@ namespace Grade_tracking_for_scholarship.Models.Payment
 
                 return true;
             }
-            catch (InAppBillingPurchaseException ex)
+            catch (Exception)
             {
-                System.Diagnostics.Debug.WriteLine(ex);
-                return false;
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine(ex);
                 return false;
             }
             finally
