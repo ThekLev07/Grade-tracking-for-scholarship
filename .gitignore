@@ -367,3 +367,4 @@ FodyWeavers.xsd
 
 # graphify knowledge graph output
 graphify-out/
+/GTFS/GTFS/wwwroot/css/tailwind.css
