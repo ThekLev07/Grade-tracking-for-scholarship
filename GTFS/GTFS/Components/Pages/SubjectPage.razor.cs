@@ -10,6 +10,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         [Inject]
         private DataStorageService DataStorage { get; set; } = default!;
         [Inject]
+        private ToastService toastService { get; set; } = default!;
+        [Inject]
         private NavigationManager NavigationManager { get; set; } = default!;
         [Inject]
         private IRequirementService RequirementService { get; set; } = default!;
@@ -59,6 +61,11 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             List<Subject> allSub = DataStorage.GetAllSubjects();
             if (SubjectId is null)
             {
+                if (allSub.Select(s => s.Id).Count() <=0)
+                {
+                    toastService.ShowError("No subjects found!");
+                    return;
+                }
                 SubjectId = allSub.Select(s => s.Id).OrderDescending().First();
             }
             CurrentSubject = allSub.Find(s => s.Id == SubjectId);

@@ -18,14 +18,11 @@ namespace Grade_tracking_for_scholarship
         public static void HideAd()
         {
             ShowAds = false;
-            System.Diagnostics.Debug.WriteLine(ShowAds);
-
             instance.HideAdSingleton();
         }
         public static void ShowAd()
         {
             ShowAds = true;
-            System.Diagnostics.Debug.WriteLine(ShowAds);
             instance.ShowAdSingleton();
         }
     }

@@ -9,6 +9,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         [Inject]
         private DataStorageService DataStorage { get; set; } = default!;
         [Inject]
+        private ToastService ToastService { get; set; } = default!;
+        [Inject]
         private NavigationManager NavigationManager { get; set; } = default!;
         [Inject]
         private IRequirementService RequirementService { get; set; } = default!;
@@ -46,7 +48,17 @@ namespace Grade_tracking_for_scholarship.Components.Pages
         protected override void OnInitialized()
         {
             SelectedProgram = DataStorage.Programs.FirstOrDefault();
+            if(SelectedProgram == null)
+            {
+                ToastService.ShowError("No program found");
+                return;
+            }
             SelectedSemester = SelectedProgram?.Semesters?.FirstOrDefault();
+            if(SelectedSemester == null)
+            {
+                ToastService.ShowError("No semester found in program");
+                return;
+            }
             Ads.TryShowInterstitial();
         }
         private CalculationMetric IntToCalculationMetric(int metric)
@@ -81,6 +93,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             if (Guid.TryParse(args.Value?.ToString(), out var semesterId))
             {
                 SelectedProgram = DataStorage.Programs.FirstOrDefault(s => s.Id == semesterId);
+                SelectedSemester = SelectedProgram?.Semesters?.FirstOrDefault();
             }
         }
 

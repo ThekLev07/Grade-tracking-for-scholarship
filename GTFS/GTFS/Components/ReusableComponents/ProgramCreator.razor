@@ -4,7 +4,7 @@
         <input id="new-program-name" placeholder="e.g. Computer Science" @bind="programName" />
         <p class="reusable-component__helper">Use a name that will be easy to recognize in the navigation.</p>
     </div>
-    <div class="subject-page__action-row">
+    <div class="subject-page__action-row flex justify-center items-center">
         <button @onclick="CreateProgram" disabled="@isCreating">
             Create
         </button>

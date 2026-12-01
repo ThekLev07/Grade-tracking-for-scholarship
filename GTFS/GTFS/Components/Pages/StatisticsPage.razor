@@ -3,102 +3,118 @@
 @using Grade_tracking_for_scholarship.Components.ReusableComponents
 
 <div class="subject-page flex min-w-0 flex-col gap-5">
-    <div class="subject-page__card flex flex-col gap-4 p-4 sm:p-6">
-        <div class="flex flex-col gap-1">
-            <p class="text-xs font-bold tracking-wider text-[#5c756a] uppercase">Analytics</p>
-            <h1 class="!text-4xl font-bold text-[#164b4b]">Statistics page</h1>
-        </div>
+	<div class="subject-page__card flex flex-col gap-4 p-4 sm:p-6">
+		<div class="flex flex-col gap-1">
+			<p class="text-xs font-bold tracking-wider text-[#5c756a] uppercase">Analytics</p>
+			<h1 class="!text-4xl font-bold text-[#164b4b]">Statistics page</h1>
+		</div>
 
-        <div class="flex flex-col gap-2.5 rounded-xl bg-[#e9edea] p-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-bold tracking-wider text-[#216869] uppercase">Calculation metric</span>
-            </div>
+		<div class="flex flex-col gap-2.5 rounded-xl bg-[#e9edea] p-4">
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<span class="text-xs font-bold tracking-wider text-[#216869] uppercase">Calculation metric</span>
+			</div>
 
-            <div class="flex gap-2.5">
-                <button type="button"
-                        @onclick="() => SelectedCalculationMetric = 0"
-                        class="@(SelectedCalculationMetric == 0
-                            ? "!border-[#164b4b] !bg-[#216869] !text-white shadow-sm"
-                            : "!border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]")">
-                    Actual
-                </button>
-                <button type="button"
-                        @onclick="() => SelectedCalculationMetric = 1"
-                        class="@(SelectedCalculationMetric == 1
-                            ? "!border-[#164b4b] !bg-[#216869] !text-white shadow-sm"
-                            : "!border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]")">
-                    Mixed
-                </button>
-                <button type="button"
-                        @onclick="() => SelectedCalculationMetric = 2"
-                        class="@(SelectedCalculationMetric == 2
-                            ? "!border-[#164b4b] !bg-[#216869] !text-white shadow-sm"
-                            : "!border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]")">
-                    Predicted
-                </button>
-            </div>
-        </div>
-    </div>
+			<div class="flex gap-2.5">
+				<button type="button"
+						@onclick="() => SelectedCalculationMetric = 0"
+						class="@(SelectedCalculationMetric == 0
+												? "!border-[#164b4b] !bg-[#216869] !text-white shadow-sm"
+												: "!border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]")">
+					Actual
+				</button>
+				<button type="button"
+						@onclick="() => SelectedCalculationMetric = 1"
+						class="@(SelectedCalculationMetric == 1
+												? "!border-[#164b4b] !bg-[#216869] !text-white shadow-sm"
+												: "!border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]")">
+					Mixed
+				</button>
+				<button type="button"
+						@onclick="() => SelectedCalculationMetric = 2"
+						class="@(SelectedCalculationMetric == 2
+												? "!border-[#164b4b] !bg-[#216869] !text-white shadow-sm"
+												: "!border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]")">
+					Predicted
+				</button>
+			</div>
+		</div>
+	</div>
 
-    <div class="subject-page__section flex flex-col gap-4">
-        <div class="flex flex-col gap-1.5">
-            <label for="program-select" class="text-xs font-bold tracking-wider text-[#216869] uppercase">Program</label>
-            <select id="program-select"
-                    value="@SelectedProgram?.Id"
-                    class="w-full"
-                    @onchange="OnProgramChanged">
-                @foreach (var program in DataStorage.Programs)
-                {
-                    <option value="@program.Id">@program.Name</option>
-                }
-            </select>
-        </div>
+	<div class="subject-page__section flex flex-col gap-4">
+		@if (SelectedProgram is null)
+		{
+			<p>No program found</p>
+		}
+		else
+		{
 
-        <div class="flex flex-col gap-3">
-            <h2 class="!text-2xl font-bold text-[#164b4b]">Program info</h2>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div class="rounded-xl bg-[#e9edea] px-4 py-3.5">
-                    <span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Accumulated average</span>
-                    <span class="mt-1 block text-xl font-bold text-[#164b4b]">@ProgramAccumulatedAverage</span>
-                </div>
-                <div class="rounded-xl bg-[#e9edea] px-4 py-3.5">
-                    <span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Credit index</span>
-                    <span class="mt-1 block text-xl font-bold text-[#164b4b]">@ProgramCreditIndex</span>
-                </div>
-            </div>
-        </div>
-    </div>
+			<div class="flex flex-col gap-1.5">
+				<label for="program-select" class="text-xs font-bold tracking-wider text-[#216869] uppercase">Program</label>
+				<select id="program-select"
+						value="@SelectedProgram?.Id"
+						class="w-full"
+						@onchange="OnProgramChanged">
+					@foreach (var program in DataStorage.Programs)
+					{
+						<option value="@program.Id">@program.Name</option>
+					}
+				</select>
+			</div>
 
-    <div class="subject-page__section flex flex-col gap-4">
-        <div class="flex flex-col gap-1.5">
-            <label for="semester-select" class="text-xs font-bold tracking-wider text-[#216869] uppercase">Semester</label>
-            <select id="semester-select"
-                    value="@SelectedSemester?.Id"
-                    class="w-full"
-                    @onchange="OnSemesterChanged">
-                @foreach (var semester in SelectedProgram.Semesters.OrderByDescending(s => s.Number).Reverse())
-                {
-                    <option value="@semester.Id">@semester.Number - Credits: @semester.Subjects?.Select(s => s.Credit).Sum()</option>
-                }
-            </select>
-        </div>
+			<div class="flex flex-col gap-3">
+				<h2 class="!text-2xl font-bold text-[#164b4b]">Program info</h2>
+				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+					<div class="rounded-xl bg-[#e9edea] px-4 py-3.5">
+						<span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Accumulated average</span>
+						<span class="mt-1 block text-xl font-bold text-[#164b4b]">@ProgramAccumulatedAverage</span>
+					</div>
+					<div class="rounded-xl bg-[#e9edea] px-4 py-3.5">
+						<span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Credit index</span>
+						<span class="mt-1 block text-xl font-bold text-[#164b4b]">@ProgramCreditIndex</span>
+					</div>
+				</div>
+			</div>
+		}
+	</div>
 
-        <div class="flex flex-col gap-3">
-            <h2 class="!text-2xl font-bold text-[#164b4b]">Subject info</h2>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div class="rounded-xl bg-[#e9edea] px-4 py-3.5">
-                    <span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Average</span>
-                    <span class="mt-1 block text-xl font-bold text-[#164b4b]">@SemesterAverage</span>
-                </div>
-                <div class="rounded-xl bg-[#e9edea] px-4 py-3.5">
-                    <span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Weighted average</span>
-                    <span class="mt-1 block text-xl font-bold text-[#164b4b]">@SemesterWeightedAverage</span>
-                </div>
-                <div class="rounded-xl bg-[#e9edea] px-4 py-3.5">
-                    <span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Credit index</span>
-                    <span class="mt-1 block text-xl font-bold text-[#164b4b]">@SemesterCreditIndex</span>
-                </div>
-            </div>
-        </div>
-    </div>
+	<div class="subject-page__section flex flex-col gap-4">
+		@if (SelectedSemester is null)
+		{
+			<p>No semester found</p>
+		}
+		else
+		{
+
+			<div class="flex flex-col gap-1.5">
+				<label for="semester-select" class="text-xs font-bold tracking-wider text-[#216869] uppercase">Semester</label>
+				<select id="semester-select"
+						value="@SelectedSemester?.Id"
+						class="w-full"
+						@onchange="OnSemesterChanged">
+					@foreach (var semester in SelectedProgram.Semesters.OrderByDescending(s => s.Number).Reverse())
+					{
+						<option value="@semester.Id">@semester.Number - Credits: @semester.Subjects?.Select(s => s.Credit).Sum()</option>
+					}
+				</select>
+			</div>
+
+			<div class="flex flex-col gap-3">
+				<h2 class="!text-2xl font-bold text-[#164b4b]">Subject info</h2>
+				<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+					<div class="rounded-xl bg-[#e9edea] px-4 py-3.5">
+						<span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Average</span>
+						<span class="mt-1 block text-xl font-bold text-[#164b4b]">@SemesterAverage</span>
+					</div>
+					<div class="rounded-xl bg-[#e9edea] px-4 py-3.5">
+						<span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Weighted average</span>
+						<span class="mt-1 block text-xl font-bold text-[#164b4b]">@SemesterWeightedAverage</span>
+					</div>
+					<div class="rounded-xl bg-[#e9edea] px-4 py-3.5">
+						<span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Credit index</span>
+						<span class="mt-1 block text-xl font-bold text-[#164b4b]">@SemesterCreditIndex</span>
+					</div>
+				</div>
+			</div>
+		}
+	</div>
 </div>
