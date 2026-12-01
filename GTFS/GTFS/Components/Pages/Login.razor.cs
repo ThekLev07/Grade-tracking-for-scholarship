@@ -27,6 +27,15 @@ namespace Grade_tracking_for_scholarship.Components.Pages
             {
                 isLoading = true;
                 var session = await UserService.LoginAsync(email, password);
+                if (await UserService.IsPremiumUser())
+                {
+                    MainPage.HideAd();
+                }
+                else
+                {
+                    MainPage.ShowAd();
+                }
+                isLoading = true;
 
                 if (session is null)
                 {
@@ -39,14 +48,6 @@ namespace Grade_tracking_for_scholarship.Components.Pages
                 message = "Login successful.";
 
                 Navigation.NavigateTo("/");
-                if (await UserService.IsPremiumUser())
-                {
-                    MainPage.HideAd();
-                }
-                else
-                {
-                    MainPage.ShowAd();
-                }
             }
             catch (Exception ex)
             {
