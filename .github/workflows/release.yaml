@@ -41,6 +41,15 @@ jobs:
           if ($parentDir) { New-Item -ItemType Directory -Force -Path $parentDir | Out-Null }
           [IO.File]::WriteAllBytes($targetPath, [Convert]::FromBase64String("${{ secrets.DB_SECRET_FILE }}"))
 
+      - name: Node.js Setup
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Tailwind / npm Package Download
+        working-directory: GTFS/GTFS
+        run: npm install
+
       - name: Windows Build and Compression (.zip)
         run: |
           dotnet publish "${{ env.PROJECT_PATH }}" `
