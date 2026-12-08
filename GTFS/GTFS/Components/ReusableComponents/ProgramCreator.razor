@@ -1,14 +1,13 @@
-﻿<div class="reusable-component">
+﻿<div class="subject-page__inline-form flex min-w-0 flex-col gap-3" style="background-color:#91b99a" @onclick="PreventMenuToggle" @onclick:stopPropagation="true">
     <div class="subject-page__field">
-        <label for="new-program-name">Program name</label>
-        <input id="new-program-name" placeholder="e.g. Computer Science" @bind="programName" />
-        <p class="reusable-component__helper">Use a name that will be easy to recognize in the navigation.</p>
+        <label for="new-program-name" class="text-xs font-bold tracking-wider uppercase">Program name</label>
+        <input id="new-program-name" class="w-full" placeholder="e.g. Computer Science" @bind="programName" />
     </div>
-    <div class="subject-page__action-row flex justify-center items-center">
-        <button @onclick="CreateProgram" disabled="@isCreating">
-            Create
+    <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+        <button type="button" @onclick="CreateProgram" disabled="@isCreating" class="shrink-0 whitespace-nowrap">
+            @(isCreating ? "Creating..." : "Create")
         </button>
-        <button @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="">
+        <button type="button" @onclick="() => OnCancelClicked.InvokeAsync()" disabled="@isCreating" class="shrink-0 whitespace-nowrap !border-[#c8d3ce] !bg-white !text-[#216869] hover:!bg-[#f4f6f5]">
             Cancel
         </button>
     </div>
@@ -28,6 +27,10 @@
     [Parameter] public EventCallback OnCancelClicked { get; set; }
     private string programName = string.Empty;
     private bool isCreating = false;
+
+    private void PreventMenuToggle()
+    {
+    }
 
     private async Task CreateProgram()
     {

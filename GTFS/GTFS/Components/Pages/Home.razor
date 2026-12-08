@@ -1,181 +1,112 @@
 ﻿@page "/"
-<div class="flex w-full min-w-0 flex-col gap-5">
-    <div class="mb-5 flex w-full flex-col justify-between gap-4 lg:flex-row lg:items-center">
-        <h1 class="!text-4xl font-bold">
-            Create test data
-        </h1>
+@using Grade_tracking_for_scholarship.Models.Tables
 
-        <button @onclick="LoadPrograms"
-                disabled="@isLoadingPrograms"
-                class="w-full shrink-0 lg:w-auto">
-            LOAD PROGRAM HIERARCHY
-        </button>
-    </div>
-    <div class="flex w-full flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
-        <div class="shrink-0 lg:min-w-[150px]">Create program</div>
-        <input placeholder="Name" @bind="programName" class="min-w-0 flex-1" />
-        <input placeholder="User ID" @bind="programUserId" class="min-w-0 flex-1" />
-        <button @onclick="CreateProgram" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
-            Create
-        </button>
-    </div>
-    <div class="flex w-full flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
-        <div class="shrink-0 lg:min-w-[150px]">Create semester</div>
-        <input placeholder="Program ID" @bind="semesterProgramId" class="min-w-0 flex-1" />
-        <input type="number" placeholder="Number" @bind="semesterNumber" class="min-w-0 flex-1" />
-        <button @onclick="CreateSemester" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
-            Create
-        </button>
-    </div>
-    <div class="flex w-full flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
-        <div class="shrink-0 lg:min-w-[150px]">Create subject</div>
-        <input placeholder="Semester ID" @bind="subjectSemesterId" class="min-w-0 flex-1" />
-        <input placeholder="Name" @bind="subjectName" class="min-w-0 flex-1" />
-        <input type="number" placeholder="Credit count" @bind="subjectCreditCount" class="min-w-0 flex-1" />
-        <button @onclick="CreateSubject" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
-            Create
-        </button>
-    </div>
-    <div class="flex w-full flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
-        <div class="shrink-0 lg:min-w-[150px]">Create requirement</div>
-        <input placeholder="Subject ID" @bind="requirementSubjectId" class="min-w-0 flex-1" />
-        <select @bind="requirementType" class="min-w-0 flex-1">
-            <option value="ORAL">ORAL</option>
-            <option value="WRITTEN">WRITTEN</option>
-            <option value="MIXED">MIXED</option>
-            <option value="TEST">TEST</option>
-            <option value="TASK">TASK</option>
-        </select>
-        <input placeholder="Name" @bind="requirementName" class="min-w-0 flex-1" />
-        <input type="number" placeholder="Maximum score" @bind="requirementMaxScore" class="min-w-0 flex-1" />
-        <input type="number" placeholder="Score" @bind="requirementScore" class="min-w-0 flex-1" />
-        <button @onclick="CreateRequirement" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
-            Create
-        </button>
-    </div>
-    <div class="flex w-full flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
-        <div class="shrink-0 lg:min-w-[150px]">Create statistic group</div>
-        <input placeholder="Subject ID" @bind="statisticGroupSubjectId" class="min-w-0 flex-1" />
-        <select @bind="statisticGroupType" class="min-w-0 flex-1">
-            <option value="SUM">SUM</option>
-            <option value="INDIVIDUAL">INDIVIDUAL</option>
-        </select>
-        <input type="number" placeholder="Threshold" @bind="statisticGroupThreshold" class="min-w-0 flex-1" />
-        <button @onclick="CreateStatisticGroup" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
-            Create
-        </button>
-    </div>
-    <div class="flex w-full flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-5">
-        <div class="shrink-0 lg:min-w-[150px]">Create grade table</div>
-        <input placeholder="Subject ID" @bind="gradeTableSubjectId" class="min-w-0 flex-1" />
-        <input placeholder="Values, comma-separated" @bind="gradeTableValues" class="min-w-0 flex-1" />
-        <button @onclick="CreateGradeTable" disabled="@isCreating" class="w-full shrink-0 lg:w-auto">
-            Create
-        </button>
-    </div>
-
-</div>
-
-
-@if (createError is not null)
-{
-    <div>Error: @createError</div>
-} else if (isLoadingPrograms)
-{
-    <div>Loading programs...</div>
-} else if (programsError is not null)
-{
-    <div>Error: @programsError</div>
-} else if (!isLoadingPrograms && programs.Count == 0 && programsError is null)
-{
-    <div>No programs found.</div>
-} else
-{
-    foreach (var program in programs)
+<div class="subject-page flex min-w-0 flex-col gap-5">
+    @if (LatestProgram is null)
     {
-        <ul class="pl-2">
-            <li>
-                Program: @program.Id - @program.Name
+        <div class="subject-page__card p-6">
+            <p class="text-xs font-bold tracking-wider text-[#5c756a] uppercase">Dashboard</p>
+            <h1 class="!text-4xl font-bold text-[#164b4b]">Welcome back</h1>
+            <p class="mt-2 text-[#5c756a]">No university programs are available yet.</p>
+        </div>
+    }
+    else
+    {
+        <div class="subject-page__card flex flex-col gap-4 p-4 sm:p-6">
+            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div class="min-w-0">
+                    <p class="text-xs font-bold tracking-wider text-[#5c756a] uppercase">Latest program</p>
+                    <h1 class="!text-4xl font-bold break-words text-[#164b4b]">@LatestProgram.Name</h1>
+                </div>
+                <a class="inline-flex shrink-0 items-center justify-center rounded-[15px] border-2 border-[#82a98a] bg-[#a8c9ad] px-[13px] py-[9px] font-semibold text-white no-underline hover:border-[#729c7c] hover:bg-[#91b99a]"
+                   href="@($"/programs/{LatestProgram.Id}")">Open program</a>
+            </div>
 
-                @if (program.Semesters is null || program.Semesters.Count == 0)
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div class="rounded-xl bg-[#e9edea] px-4 py-3.5">
+                    <span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Accumulated average</span>
+                    <span class="mt-1 block text-xl font-bold text-[#164b4b]">@ProgramAccumulatedAverage</span>
+                </div>
+                <div class="rounded-xl bg-[#e9edea] px-4 py-3.5">
+                    <span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Credit index</span>
+                    <span class="mt-1 block text-xl font-bold text-[#164b4b]">@ProgramCreditIndex</span>
+                </div>
+            </div>
+        </div>
+
+        @if (LatestSemester is null)
+        {
+            <div class="subject-page__empty-state">No semesters are available in this program.</div>
+        }
+        else
+        {
+            <div class="subject-page__section flex flex-col gap-4">
+                <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                    <div>
+                        <p class="text-xs font-bold tracking-wider text-[#5c756a] uppercase">Latest semester</p>
+                        <h2 class="!text-2xl font-bold text-[#164b4b]">Semester @LatestSemester.Number</h2>
+                        <p class="text-[#5c756a]">@SemesterPeriod</p>
+                    </div>
+                    <a class="text-sm font-bold text-[#216869] underline" href="@($"/programs/{LatestProgram.Id}/{LatestSemester.Id}")">Open semester</a>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <div class="rounded-xl bg-[#e9edea] px-4 py-3.5"><span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Subjects</span><span class="mt-1 block text-xl font-bold text-[#164b4b]">@SubjectCount</span></div>
+                    <div class="rounded-xl bg-[#e9edea] px-4 py-3.5"><span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Credits</span><span class="mt-1 block text-xl font-bold text-[#164b4b]">@TotalCredits</span></div>
+                    <div class="rounded-xl bg-[#e9edea] px-4 py-3.5"><span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Subjects done</span><span class="mt-1 block text-xl font-bold text-[#164b4b]">@CompletedSubjectCount / @SubjectCount</span></div>
+                    <div class="rounded-xl bg-[#e9edea] px-4 py-3.5"><span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Requirements done</span><span class="mt-1 block text-xl font-bold text-[#164b4b]">@CompletedRequirementCount / @RequirementCount</span></div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div class="rounded-xl bg-[#e9edea] px-4 py-3.5"><span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Average</span><span class="mt-1 block text-xl font-bold text-[#164b4b]">@SemesterAverage</span></div>
+                    <div class="rounded-xl bg-[#e9edea] px-4 py-3.5"><span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Weighted average</span><span class="mt-1 block text-xl font-bold text-[#164b4b]">@SemesterWeightedAverage</span></div>
+                    <div class="rounded-xl bg-[#e9edea] px-4 py-3.5"><span class="block text-xs font-bold tracking-wider text-[#5c756a] uppercase">Credit index</span><span class="mt-1 block text-xl font-bold text-[#164b4b]">@SemesterCreditIndex</span></div>
+                </div>
+            </div>
+
+            <div class="subject-page__section flex flex-col gap-4">
+                <div class="flex items-end justify-between gap-3">
+                    <div><p class="text-xs font-bold tracking-wider text-[#5c756a] uppercase">Progress</p><h2 class="!text-2xl font-bold text-[#164b4b]">Subjects</h2></div>
+                    <span class="text-sm font-bold text-[#216869]">@CompletedSubjectCount of @SubjectCount completed</span>
+                </div>
+                @if (!LatestSemesterSubjects.Any())
                 {
-                    <div>No semesters.</div>
+                    <div class="subject-page__empty-state">No subjects are available for this semester.</div>
                 }
                 else
                 {
-                    <ul class="pl-4">
-                        @foreach (var semester in program.Semesters)
+                    <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                        @foreach (var subject in LatestSemesterSubjects)
                         {
-                            <li>
-                                Semester: @semester.Id - Number: @semester.Number
-
-                                @if (semester.Subjects is null || semester.Subjects.Count == 0)
-                                {
-                                    <div>No subjects.</div>
-                                }
-                                else
-                                {
-                                    <ul class="pl-6">
-                                        @foreach (var subject in semester.Subjects)
-                                        {
-                                            <li>
-                                                Subject: @subject.Id - @subject.Name
-
-                                                <ul class="pl-8">
-                                                    <li>
-                                                        Requirements
-                                                        @if (subject.Requirements is null || subject.Requirements.Count == 0)
-                                                        {
-                                                            <div>None.</div>
-                                                        }
-                                                        else
-                                                        {
-                                                            <ul class="pl-10">
-                                                                @foreach (var requirement in subject.Requirements)
-                                                                {
-                                                                    <li>Requirement: @requirement.Id - @requirement.Name - Type: @requirement.GetType()</li>
-                                                                }
-                                                            </ul>
-                                                        }
-                                                    </li>
-                                                    <li>
-                                                        Statistic groups
-                                                        @if (subject.StatisticGroups is null || subject.StatisticGroups.Count == 0)
-                                                        {
-                                                            <div>None.</div>
-                                                        }
-                                                        else
-                                                        {
-                                                            <ul class="pl-10">
-                                                                @foreach (var statisticGroup in subject.StatisticGroups.Where(s => s.GetType() != Models.Tables.GroupType.GRADETABLE))
-                                                                {
-                                                                    <li>Statistic group: @statisticGroup.Id - Type: @statisticGroup.GetType() - Threshold: @statisticGroup.Threshold</li>
-                                                                }
-                                                            </ul>
-                                                        }
-                                                    </li>
-                                                    <li>
-                                                        Grade table
-                                                        @if (subject.GradeTable is null)
-                                                        {
-                                                            <div>(null)</div>
-                                                        }
-                                                        else
-                                                        {
-                                                            <div class="pl-10">Grade table: @subject.GradeTable.Id - Type: GRADETABLE - Threshold: @subject.GradeTable.ValueList.Count()</div>
-                                                        }
-                                                    </li>
-                                                </ul>
-                                            </li>
-                                        }
-                                    </ul>
-                                }
-                            </li>
+                            <a class="rounded-xl border border-[#c8d3ce] bg-[#e9edea] p-4 no-underline transition hover:border-[#82a98a] hover:bg-[#f4f6f5]" href="@($"/subjectPage/{subject.Id}")">
+                                <div class="flex items-start justify-between gap-3"><h3 class="font-bold text-[#164b4b]">@subject.Name</h3><span class="shrink-0 text-sm font-bold text-[#216869]">@(subject.Completed ? "Completed" : "In progress")</span></div>
+                                <p class="mt-2 text-sm text-[#5c756a]">@subject.Credit credit(s) · @GetRequirementCount(subject) requirement(s)</p>
+                                <p class="mt-1 text-sm font-bold text-[#216869]">@GetCompletedRequirementCount(subject) of @GetRequirementCount(subject) requirements complete</p>
+                            </a>
                         }
-                    </ul>
+                    </div>
                 }
-            </li>
-        </ul>
+            </div>
 
+            <div class="subject-page__section flex flex-col gap-4">
+                <div><p class="text-xs font-bold tracking-wider text-[#5c756a] uppercase">Assessment tracking</p><h2 class="!text-2xl font-bold text-[#164b4b]">Requirements</h2></div>
+                @if (!LatestRequirements.Any())
+                {
+                    <div class="subject-page__empty-state">No requirements are available for this semester.</div>
+                }
+                else
+                {
+                    <div class="flex flex-col gap-3">
+                        @foreach (var item in LatestRequirements)
+                        {
+                            <a class="rounded-xl border border-[#c8d3ce] bg-[#e9edea] p-4 no-underline transition hover:border-[#82a98a] hover:bg-[#f4f6f5]" href="@($"/subjectPage/{item.Subject.Id}")">
+                                <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center"><div><p class="text-xs font-bold tracking-wider text-[#5c756a] uppercase">@item.Subject.Name</p><h3 class="font-bold text-[#164b4b]">@item.Requirement.Name</h3></div><span class="text-sm font-bold text-[#216869]">@(item.Requirement.Result == -1 ? "Not graded" : $"{item.Requirement.Result} / {item.Requirement.MaxScore}")</span></div>
+                                <p class="mt-2 text-sm text-[#5c756a]">@item.Requirement.GetType() · @(item.Requirement.Result == -1 ? "Outstanding" : "Complete")</p>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        }
     }
-}
+</div>
