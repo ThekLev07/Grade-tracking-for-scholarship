@@ -70,7 +70,12 @@ jobs:
 
       - name: Android Keystore Decode
         run: |
-          [IO.File]::WriteAllBytes("release.keystore", [Convert]::FromBase64String("${{ secrets.ANDROID_KEYSTORE }}"))
+          if ([string]::IsNullOrWhiteSpace("${{ secrets.ANDROID_KEYSTORE }}")) {
+            throw "Az ANDROID_KEYSTORE Is Empty or Not Set!"
+          }
+          $keystorePath = Join-Path $PWD "release.keystore"
+          [IO.File]::WriteAllBytes($keystorePath, [Convert]::FromBase64String("${{ secrets.ANDROID_KEYSTORE }}"))
+          echo "KEYSTORE_PATH=$keystorePath" >> $env:GITHUB_ENV
 
       - name: Building APK with Android Signature
         run: |
@@ -79,7 +84,7 @@ jobs:
             -c Release `
             -p:AndroidPackageFormats=apk `
             -p:AndroidKeyStore=true `
-            -p:AndroidSigningKeyStore=release.keystore `
+            -p:AndroidSigningKeyStore="${{ env.KEYSTORE_PATH }}" `
             -p:AndroidSigningKeyAlias="${{ secrets.ANDROID_KEY_ALIAS }}" `
             -p:AndroidSigningKeyPass="${{ secrets.ANDROID_KEY_PASSWORD }}" `
             -p:AndroidSigningStorePass="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
@@ -94,7 +99,7 @@ jobs:
 
       - name: Deleting Temporary Keystore
         if: always()
-        run: Remove-Item -Path "release.keystore" -Force -ErrorAction SilentlyContinue
+        run: Remove-Item -Path "${{ env.KEYSTORE_PATH }}" -Force -ErrorAction SilentlyContinue
 
       - name: Publishing and Uploading Files (GitHub Release)
         uses: softprops/action-gh-release@v3
