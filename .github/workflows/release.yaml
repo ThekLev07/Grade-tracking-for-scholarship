@@ -3,15 +3,15 @@ name: Build & Release (Windows + Android)
 on:
   push:
     tags:
-      - 'v*' # Pl. v1.0.0, v1.1.0 tag push esetén indul el
+      - 'v*'
 
 permissions:
-  contents: write # Szükséges a GitHub Release létrehozásához
+  contents: write
 
 env:
   APP_NAME: GTFS
-  PROJECT_PATH: GTFS/GTFS/GTFS.csproj # Írd át a .csproj pontos elérési útjára
-  DOTNET_VERSION: '10.0.x' # Egyezzen a projekt .NET verziójával (pl. '8.0.x', '9.0.x', '10.0.x')
+  PROJECT_PATH: GTFS/GTFS/GTFS.csproj
+  DOTNET_VERSION: '10.0.x'
   WINDOWS_TFM: net10.0-windows10.0.19041.0
   ANDROID_TFM: net10.0-android
 
@@ -33,6 +33,13 @@ jobs:
 
       - name: Creating Output Folder
         run: New-Item -ItemType Directory -Force -Path dist
+
+      - name: Restore Database Secret File
+        run: |
+          $targetPath = "GTFS/GTFS/Components/SupabaseSecrets.cs"
+          $parentDir = Split-Path -Path $targetPath -Parent
+          if ($parentDir) { New-Item -ItemType Directory -Force -Path $parentDir | Out-Null }
+          [IO.File]::WriteAllBytes($targetPath, [Convert]::FromBase64String("${{ secrets.DB_SECRET_FILE }}"))
 
       - name: Windows Build and Compression (.zip)
         run: |
