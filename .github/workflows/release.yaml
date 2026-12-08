@@ -1,0 +1,91 @@
+name: Build & Release (Windows + Android)
+
+on:
+  push:
+    tags:
+      - 'v*' # Pl. v1.0.0, v1.1.0 tag push esetén indul el
+
+permissions:
+  contents: write # Szükséges a GitHub Release létrehozásához
+
+env:
+  APP_NAME: GTFS
+  PROJECT_PATH: GTFS/GTFS/GTFS.csproj # Írd át a .csproj pontos elérési útjára
+  DOTNET_VERSION: '10.0.x' # Egyezzen a projekt .NET verziójával (pl. '8.0.x', '9.0.x', '10.0.x')
+  WINDOWS_TFM: net10.0-windows10.0.19041.0
+  ANDROID_TFM: net10.0-android
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download Code
+        uses: actions/checkout@v7
+
+      - name: Setting Up .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Downloading .NET MAUI Workload
+        run: dotnet workload install maui
+
+      - name: Creating Output Folder
+        run: New-Item -ItemType Directory -Force -Path dist
+
+      - name: Windows Build and Compression (.zip)
+        run: |
+          dotnet publish "${{ env.PROJECT_PATH }}" `
+            -f "${{ env.WINDOWS_TFM }}" `
+            -c Release `
+            -p:RuntimeIdentifierOverride=win-x64 `
+            -p:WindowsPackageType=None `
+            -p:WindowsAppSDKSelfContained=true `
+            -p:SelfContained=true
+
+          $winPublishDir = Get-ChildItem -Path . -Directory -Recurse -Filter "publish" |
+            Where-Object { $_.FullName -like "*Release*win*publish" } |
+            Select-Object -First 1 -ExpandProperty FullName
+
+          if (-not $winPublishDir) { throw "Windows Publish Folder Not Found!" }
+
+          Compress-Archive -Path "$winPublishDir\*" -DestinationPath "dist/${{ env.APP_NAME }}-Windows-x64.zip" -Force
+
+      - name: Android Keystore Decode
+        run: |
+          [IO.File]::WriteAllBytes("release.keystore", [Convert]::FromBase64String("${{ secrets.ANDROID_KEYSTORE }}"))
+
+      - name: Building APK with Android Signature
+        run: |
+          dotnet publish "${{ env.PROJECT_PATH }}" `
+            -f "${{ env.ANDROID_TFM }}" `
+            -c Release `
+            -p:AndroidPackageFormats=apk `
+            -p:AndroidKeyStore=true `
+            -p:AndroidSigningKeyStore=release.keystore `
+            -p:AndroidSigningKeyAlias="${{ secrets.ANDROID_KEY_ALIAS }}" `
+            -p:AndroidSigningKeyPass="${{ secrets.ANDROID_KEY_PASSWORD }}" `
+            -p:AndroidSigningStorePass="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+
+          $signedApk = Get-ChildItem -Path . -File -Recurse -Filter "*-Signed.apk" |
+            Where-Object { $_.FullName -like "*Release*" } |
+            Select-Object -First 1 -ExpandProperty FullName
+
+          if (-not $signedApk) { throw "Android APK Not Found!" }
+
+          Copy-Item -Path $signedApk -Destination "dist/${{ env.APP_NAME }}-Android.apk" -Force
+
+      - name: Deleting Temporary Keystore
+        if: always()
+        run: Remove-Item -Path "release.keystore" -Force -ErrorAction SilentlyContinue
+
+      - name: Publishing and Uploading Files (GitHub Release)
+        uses: softprops/action-gh-release@v3
+        with:
+          repository: theklev07/Grade-tracking-for-scholarship-download
+          token: ${{ secrets.RELEASE_REPO_TOKEN }}
+          generate_release_notes: true
+          files: |
+            dist/${{ env.APP_NAME }}-Windows-x64.zip
+            dist/${{ env.APP_NAME }}-Android.apk
