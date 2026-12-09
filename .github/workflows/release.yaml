@@ -48,7 +48,9 @@ jobs:
 
       - name: Tailwind / npm Package Download
         working-directory: GTFS/GTFS
-        run: npm install
+        run: |
+          npm install
+          npm run build:css
 
       - name: Windows Build and Compression (.zip)
         run: |

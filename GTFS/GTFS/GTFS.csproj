@@ -98,7 +98,11 @@
         <Version>7.2.0</Version>
       </PackageReference>
     </ItemGroup>
-    <Target Name="Tailwind" BeforeTargets="Build">
+    <Target Name="Tailwind" BeforeTargets="BeforeBuild;AssignTargetPaths;ResolveStaticWebAssetsInputs">
       <Exec Command="npm run build:css" />
+      <ItemGroup>
+        <Content Remove="wwwroot\css\tailwind.css" />
+        <Content Include="wwwroot\css\tailwind.css" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+      </ItemGroup>
     </Target>
 </Project>
