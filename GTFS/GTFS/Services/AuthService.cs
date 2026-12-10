@@ -2,6 +2,7 @@
 using DBUser = Grade_tracking_for_scholarship.Models.Tables.User;
 using Supabase.Gotrue;
 using Grade_tracking_for_scholarship.Models.Tables;
+using System.Text.Json;
 namespace Grade_tracking_for_scholarship.Services;
 
 
@@ -32,12 +33,13 @@ public class AuthService : IAuthService
 
             if (session?.User is not null)
             {
+                toastService.ShowSuccess($"Registration successful for {session.User.Email}");
                 return session;
             }
         }
         catch (Exception ex)
         {
-            toastService.ShowError($"Error during registration: {ex.Message}");
+            toastService.ShowError(GetErrorMessage(ex));
         }
         return null;
     }
@@ -51,14 +53,33 @@ public class AuthService : IAuthService
             if (session?.User is not null)
             {
                 await ds.LoadProgramsAsync(Guid.Parse(session.User.Id!));
+                toastService.ShowSuccess($"Welcome back, {session.User.Email}!");
                 return session;
             }
         }
         catch (Exception ex)
         {
-            toastService.ShowError($"Error during login: {ex.Message}");
+            toastService.ShowError(GetErrorMessage(ex));
         }
         return null;
+    }
+
+    private static string GetErrorMessage(Exception exception)
+    {
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(exception.Message);
+            if (document.RootElement.TryGetProperty("msg", out JsonElement message) &&
+                message.ValueKind == JsonValueKind.String)
+            {
+                return message.GetString() ?? exception.Message;
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return exception.Message;
     }
 
     public async Task<bool> IsPremiumUser()

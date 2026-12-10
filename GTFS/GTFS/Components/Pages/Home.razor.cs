@@ -1,6 +1,8 @@
 using Grade_tracking_for_scholarship.Models.Tables;
 using Grade_tracking_for_scholarship.Services;
 using Microsoft.AspNetCore.Components;
+using Supabase;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Grade_tracking_for_scholarship.Components.Pages
 {
@@ -8,6 +10,8 @@ namespace Grade_tracking_for_scholarship.Components.Pages
     {
         [Inject]
         private DataStorageService DataStorage { get; set; } = default!;
+        [Inject]
+        private Client supabaseClient { get; set; } = default!;
 
         private const int DisplayPrecision = 3;
         private const CalculationMetric DashboardMetric = CalculationMetric.ACTUAL;
@@ -52,6 +56,7 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
         protected override void OnInitialized()
         {
+
             DataStorage.OnStateChanged += HandleStateChanged;
             RefreshDashboard();
         }

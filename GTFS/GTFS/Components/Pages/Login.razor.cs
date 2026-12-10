@@ -16,72 +16,46 @@ namespace Grade_tracking_for_scholarship.Components.Pages
 
         private string email = string.Empty;
         private string password = string.Empty;
-        private string message = string.Empty;
+        //private string message = string.Empty;
         private bool isLoading = false;
 
         private async Task LoginUser()
         {
             if (isLoading) return;
-
-            try
+            isLoading = true;
+            var session = await UserService.LoginAsync(email, password);
+            if (await UserService.IsPremiumUser())
             {
-                isLoading = true;
-                var session = await UserService.LoginAsync(email, password);
-                if (await UserService.IsPremiumUser())
-                {
-                    MainPage.HideAd();
-                }
-                else
-                {
-                    MainPage.ShowAd();
-                }
-                isLoading = true;
-
-                if (session is null)
-                {
-                    message = "Login failed.";
-                    return;
-                }
-
-                await AuthStateProvider.RefreshAuthenticationStateAsync();
-
-                message = "Login successful.";
-
-                Navigation.NavigateTo("/");
+                MainPage.HideAd();
             }
-            catch (Exception ex)
+            else
             {
-                message = $"Login failed: {ex.Message}";
+                MainPage.ShowAd();
             }
-            finally
+            isLoading = true;
+
+            if (session is null)
             {
                 isLoading = false;
+                return;
             }
+            await AuthStateProvider.RefreshAuthenticationStateAsync();
+            Navigation.NavigateTo("/");
+
+            isLoading = false;
         }
 
         private async Task LogoutUser()
         {
             if (isLoading) return;
-            try
-            {
-                isLoading = true;
+            isLoading = true;
 
-                await UserService.LogoutAsync();
+            await UserService.LogoutAsync();
 
-                await AuthStateProvider.RefreshAuthenticationStateAsync();
+            await AuthStateProvider.RefreshAuthenticationStateAsync();
 
-                message = "Logout successful.";
-
-                Navigation.NavigateTo("/login");
-            }
-            catch (Exception ex)
-            {
-                message = $"Logout failed: {ex.Message}";
-            }
-            finally
-            {
-                isLoading = false;
-            }
+            Navigation.NavigateTo("/login");
+            isLoading = false;
         }
     }
 }

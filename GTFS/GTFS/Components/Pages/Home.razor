@@ -1,7 +1,12 @@
 ﻿@page "/"
+@inject NavigationManager Navigation
 @using Grade_tracking_for_scholarship.Models.Tables
 
 <div class="subject-page flex min-w-0 flex-col gap-5">
+    @if (supabaseClient.Auth.CurrentUser == null)
+    {
+        Navigation.NavigateTo("/login");
+    }
     @if (LatestProgram is null)
     {
         <div class="subject-page__card p-6">

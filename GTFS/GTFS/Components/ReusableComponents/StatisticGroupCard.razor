@@ -42,7 +42,10 @@
         <div class="subject-page__field">
             <label for="group-requirement-@statGroup.Id">Add requirement</label>
             <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                <select id="group-requirement-@statGroup.Id" @onchange="OnRequirementSelected" class="min-w-0 flex-1">
+                <select id="group-requirement-@statGroup.Id"
+                        value="@(selectedReqId == Guid.Empty ? string.Empty : selectedReqId.ToString())"
+                        @onchange="OnRequirementSelected"
+                        class="min-w-0 flex-1">
                     <option value="">Select a requirement</option>
                     @foreach (var requirement in requirementsNotInGroup)
                     {
@@ -145,6 +148,7 @@ protected override void OnParametersSet()
 public void AddToGroup()
 {
     requirementService.AddRequirementToGroup(statGroup.Id, selectedReqId);
+    selectedReqId = Guid.Empty;
 }
 
 private void OnRequirementSelected(ChangeEventArgs args)
