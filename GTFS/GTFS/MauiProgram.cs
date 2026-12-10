@@ -6,6 +6,8 @@ using Supabase;
 using Microsoft.AspNetCore.Components.Authorization;
 using Grade_tracking_for_scholarship.Models.Payment;
 using Supabase.Gotrue;
+using System.Globalization;
+
 
 
 #if ANDROID || IOS
@@ -21,6 +23,7 @@ namespace Grade_tracking_for_scholarship
     {
         public static MauiApp CreateMauiApp()
         {
+            Thread.CurrentThread.CurrentCulture = CultureInfo.CreateSpecificCulture("");
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()

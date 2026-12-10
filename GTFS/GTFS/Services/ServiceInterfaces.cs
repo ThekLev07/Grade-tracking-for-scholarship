@@ -50,7 +50,7 @@ namespace Grade_tracking_for_scholarship.Services
         public Task RemoveGradeTableFromSubject(Guid subjectId, Guid gradeTableId);
         public Task AddRequirementToGroup(Guid groupId, Guid requirementId);
         public Task RemoveRequirementFromGroup(Guid groupId, Guid requirementId);
-        public Task AddScoreToRequirement(Guid reqId, float newScore, bool prediction = false);
+        public Task AddPredictionToRequirement(Guid reqId, float newScore, bool prediction = false);
     }
 
     public interface IQuerryService

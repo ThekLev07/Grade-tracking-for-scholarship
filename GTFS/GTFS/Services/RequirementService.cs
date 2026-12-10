@@ -52,7 +52,7 @@ namespace Grade_tracking_for_scholarship.Services
             }
         }
 
-        public async Task AddScoreToRequirement(Guid reqId, float newScore, bool prediction = false)
+        public async Task AddPredictionToRequirement(Guid reqId, float newScore, bool hideToast = false)
         {
             try
             {
@@ -65,8 +65,12 @@ namespace Grade_tracking_for_scholarship.Services
                 {
                     throw new Exception($"New score must be smaller or equal to max score: {existingRequirement.MaxScore}");
                 }
-                Requirement updated = dsService.AddScoreToRequirement(reqId, newScore, prediction);
+                Requirement updated = dsService.AddScoreToRequirement(reqId, newScore, true);
+                if (!hideToast)
+                {
                 toastService.ShowSuccess("Score updated");
+
+                }
             }
             catch (Exception ex)
             {

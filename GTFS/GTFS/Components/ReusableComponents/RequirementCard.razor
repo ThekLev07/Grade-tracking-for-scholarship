@@ -185,18 +185,20 @@
 
 		if (EditingRequirement)
 		{
+		
+		System.Diagnostics.Debug.WriteLine(ReqScore);
+
 			if (Parser.TryParseFloat(ReqScore, "Score", out float newScore) &&
 			Parser.TryParseFloat(ReqMaxScore, "Max Score", out float newMaxScore) &&
 			Parser.TryParseFloat(ReqPred, "Predicted Score", out float newPred))
 			{
 				if (newMaxScore < newScore)
 				{
-					toastService.ShowWarning("Max score must be higer than score");
+					toastService.ShowWarning("Max score must be higer than score(" + newScore +">" +newMaxScore+")");
 					return;
 				}
-				await requirementService.ModifyRequirement(Requirement.Id, Type, ReqName, newMaxScore);
-			await requirementService.AddScoreToRequirement(Requirement.Id, newScore, false);
-			await requirementService.AddScoreToRequirement(Requirement.Id, newPred, true);
+			await requirementService.ModifyRequirement(Requirement.Id, Type, ReqName, newMaxScore, newScore);
+			await requirementService.AddPredictionToRequirement(Requirement.Id, newPred, true);
 
 		}
 	}
@@ -217,7 +219,7 @@ private async Task FieldChanged(ChangeEventArgs args)
 	string? newValue = args.Value?.ToString();
 	if (!Parser.IsNullOrWhiteSpace(newValue, "Prediction") && Parser.TryParseIntClamp(newValue!, "Prediction", 0,(int)Requirement.MaxScore, out int newScore))
 	{
-		await requirementService.AddScoreToRequirement(Requirement.Id, newScore, true);
+		await requirementService.AddPredictionToRequirement(Requirement.Id, newScore, false);
 	}
 }
 }
